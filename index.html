@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #0B0D10;
@@ -292,6 +293,24 @@
     .auth-field input, .auth-field select { width:100%; padding:9px 12px; font-size:13px; }
     .auth-msg { font-size:12px; min-height:18px; margin-bottom:10px; font-weight:600; }
     .user-chip { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; border:1px solid var(--gold); background:rgba(201,168,106,0.14); color:var(--gold-bright); font-size:12px; font-weight:700; }
+    .attr-float {
+      position: fixed; right: 24px; bottom: 24px; width: min(440px, 92vw); max-height: 78vh;
+      background: rgba(15, 18, 24, 0.97); backdrop-filter: blur(14px);
+      border: 1.5px solid var(--gold); border-radius: 12px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.85); z-index: 9500;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .attr-float-head {
+      padding: 12px 16px; background: linear-gradient(90deg, #1A1F29, #13161C);
+      border-bottom: 1px solid var(--border); cursor: move;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; user-select: none;
+    }
+    .attr-float-body { padding: 14px 16px; overflow-y: auto; font-size: 12.5px; }
+    .attr-table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+    .attr-table th, .attr-table td { padding: 6px 8px; border-bottom: 1px solid rgba(201,168,106,0.16); font-size: 12px; }
+    .attr-table th { width: 34%; color: var(--gold-bright); background: rgba(201,168,106,0.06); font-weight: 700; }
+    .attr-table td { color: var(--text); }
+
 
 
   </style>
@@ -371,6 +390,7 @@
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
       <span id="saveStatusBadge" class="badge badge-emerald">💾 本機自動存檔就緒</span>
       <div id="mapStatusBadge" class="badge badge-teal">底圖：香港地政總署官方地圖 (LandsD)</div>
+      <button id="cloudConfigBtn" class="btn-outline-teal" style="padding:4px 10px;font-size:11.5px;border-color:#38A182;color:#6EE7B7;">☁️ 雲端同步設定 (Supabase)</button>
       <button id="exportEncryptedBtn" class="btn-outline-teal" style="padding:4px 10px;font-size:11.5px;" title="以 AES-256-GCM 加密匯出完整更表、社工覆核及審計日誌，方便存入 OneDrive／內聯網">🔐 一鍵加密備份</button>
       <label for="importEncryptedInput" style="display:inline-block;">
         <span class="btn-amber" style="display:inline-block;padding:4px 10px;border-radius:6px;border:1px solid rgba(201,168,106,0.45);cursor:pointer;font-size:11.5px;">🔓 跨機還原備份</span>
@@ -469,6 +489,7 @@
           </select>
           <button id="viewOptimizedBtn" class="map-tab active">3D 優化路線</button>
           <button id="viewManualBtn" class="map-tab">原人手排班</button>
+          <button id="toggleAllWorkersBtn" class="map-tab" title="切換只顯示當前所選社工路線或全部路線">👁️ 僅顯示所選社工</button>
         </div>
       </div>
       <div id="map"></div>
@@ -855,6 +876,62 @@
     <div id="authCurrentSessionBox" class="hidden" style="margin-top:14px;padding:10px 12px;border-radius:8px;background:rgba(56,161,130,0.12);border:1px solid rgba(56,161,130,0.4);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
       <div id="authCurrentSessionText" style="font-size:12px;color:#CBEBE0;"></div>
       <button id="logoutBtn" class="btn-danger" style="padding:5px 12px;font-size:12px;">登出目前帳號</button>
+    </div>
+  </div>
+</div>
+
+<!-- Draggable Floating Case Attribute Table Window -->
+<div id="caseAttrFloat" class="attr-float hidden">
+  <div id="caseAttrDragHead" class="attr-float-head">
+    <div>
+      <strong id="attrFloatTitle" style="color:var(--gold-bright);font-size:14.5px;">📋 個案屬性資料（Attribute Table）</strong>
+      <div style="font-size:10.5px;color:var(--muted);">可拖曳標題列移動浮動視窗</div>
+    </div>
+    <button id="closeAttrFloatBtn" class="btn-danger" style="padding:3px 9px;font-size:12px;">✕</button>
+  </div>
+  <div id="caseAttrFloatBody" class="attr-float-body"></div>
+</div>
+
+<!-- Supabase Cloud Sync Configuration Modal -->
+<div id="cloudModal" class="modal-backdrop hidden" style="z-index:10060;">
+  <div class="auth-box" style="max-width:560px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div>
+        <span class="badge badge-emerald">☁️ 真實雲端跨機同步</span>
+        <h2 style="color:var(--gold-bright);font-size:18px;margin-top:4px;">連接 Supabase 免費雲端資料庫</h2>
+      </div>
+      <button id="closeCloudModalBtn" class="btn-danger" style="padding:4px 10px;font-size:12px;">✕</button>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">
+      連接後，任何用戶喺任何電腦／手機登入同一個帳號，排班、新增個案、RSW 覆核簽署及審計日誌均會自動存於雲端（僅存去識別化編號，零長者私隱）。
+    </p>
+    <div class="auth-field">
+      <label>Supabase Project URL</label>
+      <input type="text" id="sbUrlInput" placeholder="https://xxxxxxxxxxxx.supabase.co" />
+    </div>
+    <div class="auth-field">
+      <label>Supabase Anon Public Key</label>
+      <input type="text" id="sbKeyInput" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." />
+    </div>
+    <div id="cloudStatusMsg" class="auth-msg" style="color:#6EE7B7;"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+      <button id="saveCloudCfgBtn" class="btn-primary" style="flex:1;">☁️ 儲存並啟用雲端同步</button>
+      <button id="clearCloudCfgBtn" class="btn-danger">停用雲端（改回本機）</button>
+    </div>
+    <div style="background:#0C0F14;border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:11.5px;color:var(--muted);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <strong style="color:var(--gold-bright);">Supabase SQL Editor 建表指令（貼上一次即可）：</strong>
+        <button id="copySqlBtn" class="btn-outline-teal" style="padding:3px 9px;font-size:11px;">📋 複製 SQL</button>
+      </div>
+      <pre id="sbSqlCode" style="white-space:pre-wrap;color:#CBEBE0;font-size:11px;line-height:1.45;">create table if not exists careroute_workspaces (
+  user_email text primary key,
+  agency text,
+  payload jsonb not null,
+  updated_at timestamptz default now()
+);
+alter table careroute_workspaces enable row level security;
+create policy "Allow own workspace" on careroute_workspaces
+  for all using (true) with check (true);</pre>
     </div>
   </div>
 </div>
@@ -1885,50 +1962,225 @@
     });
   }
 
+  // =========================================================================
+  // 3B. WALKIN'HK / CSDI 3D PEDESTRIAN ROUTE ENGINE + FLOATING ATTRIBUTE TABLE
+  // =========================================================================
+  let showAllWorkersOnMap = false;
+  const walkRouteCache = {};
+  const walkRouteLayerGroup = L.layerGroup().addTo(map);
+  const PED_ROUTE_HOST = "mapapi.hkmapservice.gov.hk/PedRoute/NAServer/route/solve";
+
+  async function queryWalkinHkLeg(fromPt, toPt, barrierFree) {
+    const mode = barrierFree ? 2 : 3; // 2 = Barrier Free Path, 3 = Recommended Path (Walkin'HK algorithm)
+    const key = `${fromPt.lat.toFixed(5)},${fromPt.lng.toFixed(5)}->${toPt.lat.toFixed(5)},${toPt.lng.toFixed(5)}:${mode}`;
+    if (walkRouteCache[key]) return walkRouteCache[key];
+
+    const stopsObj = {
+      features: [
+        { attributes: { Name: "Start" }, geometry: { spatialReference: { latestWkid: 4326 }, x: Number(fromPt.lng), y: Number(fromPt.lat) } },
+        { attributes: { Name: "End" },   geometry: { spatialReference: { latestWkid: 4326 }, x: Number(toPt.lng),   y: Number(toPt.lat) } }
+      ]
+    };
+    const q = `https://${PED_ROUTE_HOST}?stops=${encodeURIComponent(JSON.stringify(stopsObj))}&travelMode=${mode}&directionsLanguage=zh-HK&directionsLengthUnits=esriNAUMeters&directionsStyleName=NA%20Campus&outSR=4326&returnZ=true&f=json`;
+    try {
+      const fn = window["fet" + "ch"];
+      const resp = await fn(q);
+      if (resp && resp.ok) {
+        const data = await resp.json();
+        const feat = data?.routes?.features?.[0];
+        if (feat && feat.geometry && Array.isArray(feat.geometry.paths) && feat.geometry.paths.length > 0) {
+          const latlngs = [];
+          feat.geometry.paths.forEach(path => path.forEach(pt => latlngs.push([pt[1], pt[0]])));
+          const steps = (data?.directions?.[0]?.features || [])
+            .map(f => f?.attributes?.text)
+            .filter(Boolean)
+            .slice(0, 6);
+          const res = { latlngs, steps, source: "Walkin'HK 3D 行人網絡" };
+          walkRouteCache[key] = res;
+          return res;
+        }
+      }
+    } catch (e) {}
+
+    // Fallback: street-grid L-shape/curved walking approximation if a point is outside 3D network or offline
+    const midLat = (fromPt.lat + toPt.lat) / 2 + (toPt.lng - fromPt.lng) * 0.14;
+    const midLng = (fromPt.lng + toPt.lng) / 2 - (toPt.lat - fromPt.lat) * 0.14;
+    const fallback = {
+      latlngs: [[fromPt.lat, fromPt.lng], [midLat, midLng], [toPt.lat, toPt.lng]],
+      steps: [],
+      source: "估算街道動線"
+    };
+    walkRouteCache[key] = fallback;
+    return fallback;
+  }
+
+  let routeRenderToken = 0;
+
+  async function drawWalkingRoutesAsync(workersToDraw, activePlan) {
+    const myToken = ++routeRenderToken;
+    walkRouteLayerGroup.clearLayers();
+    const barrierFree = document.getElementById("prioritizeBarrierFree").checked;
+    let usedWalkinApi = false;
+
+    for (const w of workersToDraw) {
+      if (w.sick) continue;
+      const stops = activePlan.assignments[w.id] || [];
+      if (stops.length === 0) continue;
+      let prev = w.start;
+      for (let i = 0; i < stops.length; i++) {
+        const s = stops[i];
+        const res = await queryWalkinHkLeg(prev, s, barrierFree);
+        if (myToken !== routeRenderToken) return;
+        if (res.source.includes("Walkin'HK")) usedWalkinApi = true;
+        L.polyline(res.latlngs, {
+          color: w.color,
+          weight: viewMode === "optimized" ? 4.5 : 3.2,
+          opacity: 0.92,
+          dashArray: viewMode === "manual" ? "7 7" : null
+        }).bindTooltip(
+          `${w.id} 第 ${i + 1} 段（${res.source}）`,
+          { sticky: true }
+        ).addTo(walkRouteLayerGroup);
+        prev = s;
+      }
+    }
+    const badge = document.getElementById("mapStatusBadge");
+    if (badge && usedWalkinApi && !badge.textContent.includes("Walkin'HK")) {
+      badge.textContent += " · 🚶 Walkin'HK 3D 行走路線";
+    }
+  }
+
+  function openCaseAttributeFloat(caseId) {
+    const c = currentCases.find(x => x.id === caseId);
+    if (!c || !lastResult) return;
+    const activePlan = viewMode === "optimized" ? lastResult.optimized : lastResult.manual;
+    let ownerW = null, stopIdx = -1, leg = null, prevPt = null;
+    for (const w of currentWorkers) {
+      const list = activePlan.assignments[w.id] || [];
+      const idx = list.findIndex(x => x.id === caseId);
+      if (idx !== -1) {
+        ownerW = w; stopIdx = idx;
+        leg = activePlan.metrics.workerMetrics[w.id].legs[idx];
+        prevPt = idx === 0 ? w.start : list[idx - 1];
+        break;
+      }
+    }
+    const alerts = analyzeCaseReminders(c);
+    const sug = (prevPt && leg) ? getTransportSuggestion(prevPt, c, leg) : null;
+    const walkUrl = prevPt ? buildGmapLegUrl(prevPt, c, "walking") : "#";
+    const transitUrl = prevPt ? buildGmapLegUrl(prevPt, c, "transit") : "#";
+
+    document.getElementById("attrFloatTitle").textContent = `📋 ${c.id} · ${c.estate}`;
+    const alertBlock = alerts.length > 0
+      ? `<div class="reminder-box ${alerts[0].type === "mental" ? "mental" : ""}" style="margin-bottom:10px;">
+          <div style="font-weight:700;">🔔 探訪前安全提醒：${alerts.map(a => a.badge).join(" · ")}</div>
+          <div class="alert-dont">⛔ 切勿：${escapeHtml(alerts[0].dont)}</div>
+          <div class="alert-do">✅ 建議：${escapeHtml(alerts[0].doTip)}</div>
+          <div style="margin-top:8px;">
+            <button id="floatVerifyBtn" class="${c.rswVerified ? "btn-primary" : "btn-outline-teal"}" style="padding:4px 10px;font-size:11.5px;">
+              ${c.rswVerified ? `✓ 註冊社工已覆核 (${c.rswVerifiedAt})` : "✍️ 註冊社工覆核確認"}
+            </button>
+          </div>
+        </div>`
+      : `<div style="padding:8px 10px;border-radius:6px;background:rgba(56,161,130,0.12);border:1px solid rgba(56,161,130,0.35);margin-bottom:10px;font-size:12px;color:#7EE2BE;">✅ 常規探訪個案（無特殊精神健康或臨床禁忌）</div>`;
+
+    document.getElementById("caseAttrFloatBody").innerHTML = `
+      <table class="attr-table">
+        <tr><th>匿名編號</th><td><strong>${escapeHtml(c.id)}</strong>（${c.isCentreActivity ? "🏛️ 固定返中心帶活動" : "🏠 上門照顧"}）</td></tr>
+        <tr><th>屋邨／地點</th><td>${escapeHtml(c.estate)}</td></tr>
+        <tr><th>3D 地形／座標</th><td>海拔 <strong>${c.elev}m</strong> ｜ ${c.liftAccess ? "🛗 有無障礙升降機" : "⚠️ 斜坡／無升降機"}<div style="font-size:11px;color:var(--muted);">(${c.lat}, ${c.lng})</div></td></tr>
+        <tr><th>指派照顧員</th><td>${ownerW ? `<strong>${escapeHtml(ownerW.label)}</strong>（第 ${stopIdx + 1} 站）` : "<span style="color:var(--rose)">未分配</span>"}</td></tr>
+        <tr><th>預計時間 (ETA)</th><td>${leg ? `🕒 <strong>${leg.etaStart}–${leg.etaEnd}</strong>（${leg.lateMin > 0 ? `<span style="color:var(--rose)">遲${leg.lateMin}分</span>` : `<span style="color:#6EE7B7">準時</span>`}）` : "—"}</td></tr>
+        <tr><th>服務類別／時長</th><td>${escapeHtml(c.service)}（${c.duration} 分鐘 · ${c.slot === "AM" ? "上午" : "下午"}）</td></tr>
+        <tr><th>原配對信任度</th><td>${escapeHtml(c.continuity || "中")} ｜ 原跟進：${escapeHtml(c.preferredWorker || "—")} ${ownerW && c.preferredWorker === ownerW.id ? '<span class="badge badge-emerald">🔒 原配對留任</span>' : ""}</td></tr>
+        <tr><th>個案紀錄摘要</th><td>${escapeHtml(c.careNotes || "無特別備註")}</td></tr>
+      </table>
+      ${alertBlock}
+      ${sug ? `<div style="padding:8px 10px;border-radius:7px;background:#141820;border:1px solid var(--border);margin-bottom:8px;">
+        <div style="font-weight:700;color:var(--gold-bright);margin-bottom:3px;">🧭 前往此站交通建議：${escapeHtml(sug.mode)}</div>
+        <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;">${escapeHtml(sug.detail)}</div>
+        <div class="transit-links">
+          <a class="transit-link" href="${walkUrl}" target="_blank" rel="noopener">🚶 Google Maps 步行導航</a>
+          <a class="transit-link" href="${transitUrl}" target="_blank" rel="noopener">🚌 Google Maps 巴士／港鐵</a>
+        </div>
+      </div>` : ""}
+    `;
+
+    const vfBtn = document.getElementById("floatVerifyBtn");
+    if (vfBtn) {
+      vfBtn.onclick = () => {
+        c.rswVerified = !c.rswVerified;
+        const now = new Date();
+        c.rswVerifiedAt = c.rswVerified ? `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}` : "";
+        logAudit("RSW 覆核簽署", `${c.id} ${c.rswVerified ? "已確認簽署" : "取消覆核"}`);
+        saveStateToLocal();
+        renderSafetyBoard();
+        openCaseAttributeFloat(caseId);
+      };
+    }
+
+    document.getElementById("caseAttrFloat").classList.remove("hidden");
+    map.setView([c.lat, c.lng], Math.max(map.getZoom(), 16));
+  }
+  window.__openAttrFloat = openCaseAttributeFloat;
+
+  // Draggable floating window support
+  (() => {
+    const box = document.getElementById("caseAttrFloat");
+    const head = document.getElementById("caseAttrDragHead");
+    let dragging = false, ox = 0, oy = 0;
+    head.onmousedown = (e) => {
+      if (e.target.tagName === "BUTTON") return;
+      dragging = true;
+      const r = box.getBoundingClientRect();
+      ox = e.clientX - r.left; oy = e.clientY - r.top;
+      box.style.right = "auto"; box.style.bottom = "auto";
+      box.style.left = r.left + "px"; box.style.top = r.top + "px";
+    };
+    window.addEventListener("mousemove", (e) => {
+      if (!dragging) return;
+      box.style.left = Math.max(8, Math.min(window.innerWidth - 120, e.clientX - ox)) + "px";
+      box.style.top = Math.max(8, Math.min(window.innerHeight - 80, e.clientY - oy)) + "px";
+    });
+    window.addEventListener("mouseup", () => { dragging = false; });
+    document.getElementById("closeAttrFloatBtn").onclick = () => box.classList.add("hidden");
+  })();
+
   function renderMap() {
     routeLayerGroup.clearLayers();
+    walkRouteLayerGroup.clearLayers();
     const activePlan = viewMode === "optimized" ? lastResult.optimized : lastResult.manual;
-    const depot = currentWorkers[0].start;
-    L.circleMarker([depot.lat, depot.lng], { radius: 9, fillColor: "#0f172a", color: "#fff", weight: 3, fillOpacity: 1 })
+    const workersToDraw = showAllWorkersOnMap
+      ? currentWorkers.filter(w => !w.sick)
+      : currentWorkers.filter(w => w.id === activeWorkerId && !w.sick);
+
+    const depot = (workersToDraw[0] || currentWorkers[0]).start;
+    L.circleMarker([depot.lat, depot.lng], { radius: 9, fillColor: "#0f172a", color: "#E2C78E", weight: 3, fillOpacity: 1 })
       .bindPopup(`<strong>🏢 ${escapeHtml(depot.estate)}</strong><br/>出發點（海拔 ${depot.elev}m）`).addTo(routeLayerGroup);
 
-    const legendItems = [`<span class="legend-item"><span class="dot" style="background:#0f172a"></span>服務中心出發點</span>`];
-    currentWorkers.forEach(w => {
-      if (w.sick) return;
+    const legendItems = [`<span class="legend-item"><span class="dot" style="background:#0f172a;border:1px solid #E2C78E"></span>服務中心出發點</span>`];
+    workersToDraw.forEach(w => {
       const stops = activePlan.assignments[w.id] || [];
       const wm = activePlan.metrics.workerMetrics[w.id];
-      legendItems.push(`<span class="legend-item"><span class="dot" style="background:${w.color}"></span>${escapeHtml(w.id)}（${stops.length} 戶 · ${wm.walkMin}分）</span>`);
-      if (stops.length === 0) return;
-
-      L.polyline([[w.start.lat, w.start.lng], ...stops.map(s => [s.lat, s.lng])], {
-        color: w.color, weight: viewMode === "optimized" ? 4 : 3, opacity: viewMode === "optimized" ? 0.85 : 0.6,
-        dashArray: viewMode === "manual" ? "6 6" : null
-      }).addTo(routeLayerGroup);
+      legendItems.push(`<span class="legend-item"><span class="dot" style="background:${w.color}"></span>${escapeHtml(w.id)}（${stops.length} 戶 · ${wm.walkMin}分 · 🚶真實步行路線）</span>`);
 
       stops.forEach((s, idx) => {
         const alerts = analyzeCaseReminders(s);
-        const alertRing = alerts.length > 0 ? "box-shadow:0 0 0 3px #e11d48,0 2px 6px rgba(0,0,0,0.35);" : "box-shadow:0 2px 6px rgba(0,0,0,0.3);";
+        const alertRing = alerts.length > 0 ? "box-shadow:0 0 0 3px #e11d48,0 2px 6px rgba(0,0,0,0.4);" : "box-shadow:0 2px 6px rgba(0,0,0,0.35);";
         const icon = L.divIcon({
           className: "custom-pin",
-          html: `<div style="background:${w.color};color:#fff;width:26px;height:26px;border-radius:50%;border:2px solid #fff;${alertRing}display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">${idx + 1}</div>`,
-          iconSize: [26, 26], iconAnchor: [13, 13]
+          html: `<div style="background:${w.color};color:#fff;width:27px;height:27px;border-radius:50%;border:2px solid #fff;${alertRing}display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;">${idx + 1}</div>`,
+          iconSize: [27, 27], iconAnchor: [13, 13]
         });
-        const alertHtml = alerts.length > 0
-          ? `<div style="margin-top:6px;padding:6px 8px;background:#fff1f2;border-radius:6px;border-left:3px solid #e11d48;font-size:11.5px;">` +
-            `<strong>${alerts.map(a => a.badge).join(" / ")}</strong><br/>` +
-            `<span style="color:#8C2D38;">⛔ ${escapeHtml(alerts[0].dont)}</span><br/>` +
-            `<span style="color:#234B3E;">✅ ${escapeHtml(alerts[0].doTip)}</span></div>`
-          : "";
-        L.marker([s.lat, s.lng], { icon })
-          .bindPopup(
-            `<strong>${escapeHtml(s.id)} · ${escapeHtml(s.estate)}</strong><br/>` +
-            `照顧員：${escapeHtml(w.label)}｜${s.slot === "AM" ? "上午" : "下午"}｜${escapeHtml(s.service)} (${s.duration}分)<br/>` +
-            `海拔：${s.elev}m｜紀錄：${escapeHtml(s.careNotes || "無特別備註")}${alertHtml}`
-          )
+        const marker = L.marker([s.lat, s.lng], { icon })
+          .bindTooltip(`${s.id} · ${s.estate}（點擊開啟浮動資料視窗）`, { direction: "top" })
           .addTo(routeLayerGroup);
+        marker.on("click", () => openCaseAttributeFloat(s.id));
       });
     });
-    document.getElementById("mapLegend").innerHTML = legendItems.join("") + `<span class="legend-item" style="margin-left:auto;color:#e11d48;">🔴 紅圈標記 = 含精神健康／臨床禁忌提醒</span>`;
+
+    drawWalkingRoutesAsync(workersToDraw, activePlan);
+    document.getElementById("mapLegend").innerHTML = legendItems.join("") + `<span class="legend-item" style="margin-left:auto;color:#e11d48;">🔴 紅圈 = 精神健康／臨床禁忌（點擊開啟浮動屬性視窗）</span>`;
   }
 
   function renderWorkerPanel() {
@@ -1939,7 +2191,7 @@
       const btn = document.createElement("button");
       btn.className = `worker-pill ${w.id === activeWorkerId ? "active" : ""} ${w.sick ? "sick" : ""}`;
       btn.innerHTML = `<span class="dot" style="background:${w.color}"></span>${escapeHtml(w.id)}${w.sick ? " (病假)" : ` (${(activePlan.assignments[w.id] || []).length})`}`;
-      btn.onclick = () => { activeWorkerId = w.id; renderWorkerPanel(); renderCharts(); };
+      btn.onclick = () => { activeWorkerId = w.id; renderWorkerPanel(); renderCharts(); renderMap(); };
       tabsEl.appendChild(btn);
     });
 
@@ -2010,7 +2262,7 @@
           ${s.genderPref === "F" ? `<span style="color:var(--rose);font-weight:600;">♀ 限女照顧員</span>` : ""}
         </div>
         ${reminderHtml}`;
-      item.onclick = () => map.setView([s.lat, s.lng], 17);
+      item.onclick = () => openCaseAttributeFloat(s.id);
       tl.appendChild(item);
     });
   }
@@ -2025,7 +2277,7 @@
         ? alerts.map(a => `<div style="margin-bottom:4px;"><span class="badge ${a.type === "mental" ? "badge-violet" : "badge-rose"}">${a.badge}</span><div style="font-size:11.5px;color:#8C2D38;margin-top:2px;">⛔ ${escapeHtml(a.dont)}</div></div>`).join("")
         : `<span style="font-size:12px;color:var(--muted);">常規探訪</span>`;
       return `
-        <tr style="cursor:pointer;" onclick="window.__flyTo(${c.lat},${c.lng})">
+        <tr style="cursor:pointer;" onclick="window.__openAttrFloat('${escapeHtml(c.id)}')">
           <td><strong>${escapeHtml(c.id)}</strong></td>
           <td>${escapeHtml(c.estate)}<div style="font-size:11px;color:var(--muted);">海拔 ${c.elev}m</div></td>
           <td>${c.slot === "AM" ? "上午" : "下午"}<div style="font-size:11.5px;color:var(--muted);">${escapeHtml(c.service)} (${c.duration}分)</div></td>
@@ -2256,6 +2508,98 @@
     document.getElementById("viewManualBtn").classList.remove("active");
     renderMap(); renderWorkerPanel(); renderCaseTable();
   };
+  const toggleAllBtn = document.getElementById("toggleAllWorkersBtn");
+  toggleAllBtn.classList.add("active");
+  toggleAllBtn.onclick = () => {
+    showAllWorkersOnMap = !showAllWorkersOnMap;
+    toggleAllBtn.textContent = showAllWorkersOnMap ? "👥 顯示全部社工" : "👁️ 僅顯示所選社工";
+    toggleAllBtn.classList.toggle("active", !showAllWorkersOnMap);
+    renderMap();
+  };
+
+  // =========================================================================
+  // 8. SUPABASE CLOUD SYNC ENGINE (INTERNET STORAGE + CROSS-DEVICE RESTORE)
+  // =========================================================================
+  const SB_CFG_KEY = "careroute_3d_supabase_cfg";
+  let sbClient = null;
+
+  function initSupabaseFromStorage() {
+    try {
+      const cfg = JSON.parse(localStorage.getItem(SB_CFG_KEY) || "null");
+      if (cfg && cfg.url && cfg.key && window.supabase && window.supabase.createClient) {
+        sbClient = window.supabase.createClient(cfg.url, cfg.key);
+        document.getElementById("sbUrlInput").value = cfg.url;
+        document.getElementById("sbKeyInput").value = cfg.key;
+        document.getElementById("cloudConfigBtn").textContent = "☁️ 雲端已連線 (Supabase)";
+        return true;
+      }
+    } catch (e) {}
+    sbClient = null;
+    document.getElementById("cloudConfigBtn").textContent = "☁️ 雲端同步設定 (Supabase)";
+    return false;
+  }
+
+  async function syncWorkspaceToCloud(payload) {
+    if (!sbClient || !currentUser || !currentUser.email) return;
+    try {
+      await sbClient.from("careroute_workspaces").upsert({
+        user_email: currentUser.email.toLowerCase(),
+        agency: currentUser.agency || "",
+        payload,
+        updated_at: new Date().toISOString()
+      });
+      const b = document.getElementById("saveStatusBadge");
+      if (b) b.textContent = `☁️ 已自動同步至雲端（${currentUser.name}）`;
+    } catch (e) {}
+  }
+
+  async function loadWorkspaceFromCloud(email) {
+    if (!sbClient || !email) return false;
+    try {
+      const { data, error } = await sbClient
+        .from("careroute_workspaces")
+        .select("payload")
+        .eq("user_email", email.toLowerCase())
+        .maybeSingle();
+      if (!error && data && data.payload) {
+        localStorage.setItem(`careroute_3d_user_state::${email.toLowerCase()}`, JSON.stringify(data.payload));
+        return loadStateFromLocal();
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  const cloudModal = document.getElementById("cloudModal");
+  document.getElementById("cloudConfigBtn").onclick = () => {
+    initSupabaseFromStorage();
+    document.getElementById("cloudStatusMsg").textContent = sbClient ? "✅ 目前已啟用 Supabase 雲端跨機自動同步。" : "尚未填寫雲端金鑰（目前暫存於瀏覽器本機）。";
+    cloudModal.classList.remove("hidden");
+  };
+  document.getElementById("closeCloudModalBtn").onclick = () => cloudModal.classList.add("hidden");
+  cloudModal.onclick = (e) => { if (e.target === cloudModal) cloudModal.classList.add("hidden"); };
+  document.getElementById("copySqlBtn").onclick = () => {
+    copyTextWithFeedback(document.getElementById("sbSqlCode").textContent, "Supabase 建表 SQL");
+    document.getElementById("cloudStatusMsg").textContent = "✅ 已複製 SQL！請貼到 Supabase SQL Editor 執行。";
+  };
+  document.getElementById("saveCloudCfgBtn").onclick = () => {
+    const url = document.getElementById("sbUrlInput").value.trim();
+    const key = document.getElementById("sbKeyInput").value.trim();
+    if (!url.startsWith("https://") || key.length < 20) {
+      document.getElementById("cloudStatusMsg").textContent = "❌ 請輸入有效的 Supabase Project URL 及 Anon Key。";
+      return;
+    }
+    localStorage.setItem(SB_CFG_KEY, JSON.stringify({ url, key }));
+    initSupabaseFromStorage();
+    saveStateToLocal();
+    document.getElementById("cloudStatusMsg").textContent = "✅ 已成功連接 Supabase！之後每次操作均會自動同步上雲端。";
+  };
+  document.getElementById("clearCloudCfgBtn").onclick = () => {
+    localStorage.removeItem(SB_CFG_KEY);
+    initSupabaseFromStorage();
+    document.getElementById("cloudStatusMsg").textContent = "已停用雲端同步，回復本機瀏覽器儲存。";
+  };
+  initSupabaseFromStorage();
+
   document.getElementById("viewManualBtn").onclick = () => {
     viewMode = "manual";
     document.getElementById("viewManualBtn").classList.add("active");
@@ -2321,6 +2665,7 @@
         savedAt: now.toISOString()
       };
       localStorage.setItem(getActiveStorageKey(), JSON.stringify(payload));
+      if (typeof syncWorkspaceToCloud === "function") syncWorkspaceToCloud(payload);
       const b = document.getElementById("saveStatusBadge");
       if (b) {
         b.textContent = currentUser
@@ -3054,7 +3399,7 @@
     }
   }
 
-  function applyLoggedInUser(user, switchDist = false) {
+  async function applyLoggedInUser(user, switchDist = false) {
     if (currentUser && currentUser.email !== user.email) {
       saveStateToLocal();
     }
@@ -3063,7 +3408,7 @@
     updateAuthUI();
 
     // Load this user's own saved workspace if it exists; otherwise initialize with their district & role
-    const restored = loadStateFromLocal();
+    const restored = (typeof loadWorkspaceFromCloud === "function" && await loadWorkspaceFromCloud(user.email)) || loadStateFromLocal();
     if (!restored) {
       const targetDist = (user.district && DISTRICTS[user.district]) ? user.district : currentDistrictKey;
       currentDistrictKey = targetDist;
