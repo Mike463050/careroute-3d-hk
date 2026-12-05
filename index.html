@@ -9,7 +9,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #0B0D10;
@@ -310,6 +309,19 @@
     .attr-table th, .attr-table td { padding: 6px 8px; border-bottom: 1px solid rgba(201,168,106,0.16); font-size: 12px; }
     .attr-table th { width: 34%; color: var(--gold-bright); background: rgba(201,168,106,0.06); font-weight: 700; }
     .attr-table td { color: var(--text); }
+    .nav-tab { padding: 8px 16px; font-size: 13.5px; font-weight: 700; border-radius: 7px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--muted); }
+    .nav-tab.active { background: linear-gradient(135deg, #B59252, #D8BA7C); color: #0B0D10; border-color: var(--gold-bright); }
+    .stop-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 9px; padding-top: 8px; border-top: 1px dashed rgba(201,168,106,0.22); }
+    .checkin-btn { padding: 4px 9px; font-size: 11.5px; border-radius: 6px; border: 1px solid var(--border); background: #12151C; color: var(--muted); font-weight: 600; }
+    .checkin-btn.active-arrived { background: rgba(217,164,65,0.22); color: #F5C96B; border-color: #D9A441; }
+    .checkin-btn.active-done { background: rgba(56,161,130,0.25); color: #6EE7B7; border-color: #38A182; }
+    .checkin-btn.active-noanswer { background: rgba(223,110,120,0.22); color: #F59BA3; border-color: #DF6E78; }
+    .stop-item.status-done { border-left: 3.5px solid #38A182; }
+    .stop-item.status-arrived { border-left: 3.5px solid #D9A441; }
+    .stop-item.status-noanswer { border-left: 3.5px solid #DF6E78; }
+    .reassign-sel { padding: 3px 7px; font-size: 11.5px; border-radius: 6px; background: #101318; color: var(--gold-bright); border: 1px solid rgba(201,168,106,0.45); }
+    .paused-strip { margin-bottom: 10px; padding: 8px 10px; border-radius: 7px; background: rgba(223,110,120,0.1); border: 1px dashed rgba(223,110,120,0.45); font-size: 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
 
 
 
@@ -373,12 +385,14 @@
     <button id="authStatusBtn" class="user-chip" title="登入、註冊或切換機構帳號">🔐 登入／註冊</button>
   </div>
 </header>
-<nav style="background:#101318;border-bottom:1px solid var(--border);padding:10px 26px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-  <button id="tabMainSystem" class="btn-primary" style="padding:8px 18px;font-size:13.5px;">🗺️ 3D 排班與地圖系統</button>
-  <button id="tabTutorialGuide" class="btn-amber" style="padding:8px 18px;font-size:13.5px;">📖 圖解使用教學（按鈕對照）</button>
-  <button id="startVideoTourBtn" class="btn-outline-teal" style="padding:8px 18px;font-size:13.5px;">🎬 播放 30 秒實景互動教學影片</button>
-  <button id="startRswSimBtn" class="btn-outline-teal" style="padding:8px 18px;font-size:13.5px;border-color:#38A182;color:#6EE7B7;">👩‍💼 社工第一身實境模擬（RSW 教學）</button>
-  <span style="margin-left:auto;font-size:12px;color:var(--muted);">點擊右側按鈕可隨時切換「排班系統」與「完整使用教學」</span>
+<nav style="background:#101318;border-bottom:1px solid var(--border);padding:10px 26px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+  <button id="tabMainSystem" class="nav-tab active">🗺️ 今日排班工作台</button>
+  <button id="tabCasesMgmt" class="nav-tab">📁 個案管理與入機</button>
+  <button id="tabAnalytics" class="nav-tab">📊 營運數據與審計</button>
+  <span style="width:1px;height:22px;background:var(--border);margin:0 4px;"></span>
+  <button id="startRswSimBtn" class="btn-outline-teal" style="padding:7px 13px;font-size:12.5px;border-color:#38A182;color:#6EE7B7;">👩‍💼 社工實境模擬</button>
+  <button id="tabTutorialGuide" class="btn-amber" style="padding:7px 13px;font-size:12.5px;">📖 圖解教學</button>
+  <button id="startVideoTourBtn" class="btn-outline-teal" style="padding:7px 13px;font-size:12.5px;">🎬 30秒演示</button>
 </nav>
 
 <div class="container">
@@ -390,7 +404,6 @@
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
       <span id="saveStatusBadge" class="badge badge-emerald">💾 本機自動存檔就緒</span>
       <div id="mapStatusBadge" class="badge badge-teal">底圖：香港地政總署官方地圖 (LandsD)</div>
-      <button id="cloudConfigBtn" class="btn-outline-teal" style="padding:4px 10px;font-size:11.5px;border-color:#38A182;color:#6EE7B7;">☁️ 雲端同步設定 (Supabase)</button>
       <button id="exportEncryptedBtn" class="btn-outline-teal" style="padding:4px 10px;font-size:11.5px;" title="以 AES-256-GCM 加密匯出完整更表、社工覆核及審計日誌，方便存入 OneDrive／內聯網">🔐 一鍵加密備份</button>
       <label for="importEncryptedInput" style="display:inline-block;">
         <span class="btn-amber" style="display:inline-block;padding:4px 10px;border-radius:6px;border:1px solid rgba(201,168,106,0.45);cursor:pointer;font-size:11.5px;">🔓 跨機還原備份</span>
@@ -400,80 +413,7 @@
     </div>
   </div>
 
-  <!-- Pre-Visit Social Worker Safety & Mental Health Reminder Board -->
-  <div id="safetyBoard" class="alert-board">
-    <div class="alert-board-head">
-      <div>
-        <strong style="font-size:15px;color:#E2C78E;">🔔 社工及照顧員探訪前安全簡報（根據檔案紀錄自動生成）</strong>
-        <span id="safetyCountBadge" class="badge badge-rose" style="margin-left:8px;">0 個高關注個案</span>
-      </div>
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-        <span id="rswProgressBadge" class="badge badge-teal">✍️ 社工覆核進度：0 / 0</span>
-        <span style="font-size:11.5px;color:var(--muted);">* 輔助提示工具（Decision Support）：所有臨床與精神健康禁忌須由註冊社工（RSW）覆核確認方作實。</span>
-      </div>
-    </div>
-    <div id="safetyGrid" class="alert-grid"></div>
-  </div>
-
-  <!-- KPI Grid -->
-  <div class="kpi-grid">
-    <div class="kpi-card">
-      <div class="kpi-label"><span>每日總步行／轉乘時間</span><span id="kpiTimePct" class="badge badge-emerald">-0%</span></div>
-      <div id="kpiTimeSaved" class="kpi-value positive">-- 分鐘</div>
-      <div id="kpiTimeSub" class="kpi-sub">原人手更表 -- 分鐘 → 優化後 -- 分鐘</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label"><span>3D 累計爬坡高度對比</span><span class="badge badge-teal">LSGS 3D 指標</span></div>
-      <div id="kpiElevSaved" class="kpi-value">-- 米</div>
-      <div id="kpiElevSub" class="kpi-sub">優先利用屋邨升降機天橋及平路群組</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label"><span>每日釋放額外服務容量</span><span class="badge badge-amber">CCSV 產能</span></div>
-      <div id="kpiExtraSlots" class="kpi-value">+-- 節／日</div>
-      <div id="kpiExtraSub" class="kpi-sub">以每節 45 分鐘上門照顧計算</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label"><span>估計每月可增收 CCSV 營運額</span><span class="badge badge-emerald">直接 ROI</span></div>
-      <div id="kpiRevenue" class="kpi-value positive">HK$ --</div>
-      <div id="kpiRevSub" class="kpi-sub">
-        CCSV 單價 HK$ <input type="number" id="voucherPrice" value="180" min="80" max="600" step="10" style="width:68px;padding:2px 6px;font-size:12px;" /> ／節
-      </div>
-    </div>
-  </div>
-
-    <!-- Luxury Watch-Dial Triple Performance Gauges -->
-  <div class="card" style="margin-bottom:16px;">
-    <div class="card-header">
-      <div class="card-title">📊 核心營運效能指標（效率 × 準時 × 社工關係保留）</div>
-      <span class="badge badge-teal">實時互動視覺化</span>
-    </div>
-    <div class="card-body">
-      <div id="tripleGaugeViz" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:center;"></div>
-    </div>
-  </div>
-
-  <!-- Luxury Visual Analytics: Workload Comparison & 3D Elevation Profile -->
-  <div class="viz-grid">
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">📊 照顧員負荷與步程視覺化對比（原人手 vs 3D 優化）</div>
-        <span class="badge badge-emerald">實時動態更新</span>
-      </div>
-      <div class="card-body">
-        <div id="workloadChart"></div>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">⛰️ 3D 路線海拔地形剖面圖（當前所選照顧員）</div>
-        <span id="elevChartBadge" class="badge badge-teal">PCW-A 坡度剖面</span>
-      </div>
-      <div class="card-body">
-        <div id="elevChart"></div>
-      </div>
-    </div>
-  </div>
-
+  <div id="paneSchedule">
   <!-- Main Workspace -->
   <div class="workspace">
     <div class="card">
@@ -523,9 +463,28 @@
           <a id="openFullGmapBtn" href="#" target="_blank" rel="noopener" class="btn-amber" style="padding:6px 12px;font-size:12px;border-radius:6px;border:1px solid rgba(201,168,106,0.45);text-decoration:none;display:inline-flex;align-items:center;gap:4px;">🧭 開啟全日 Google Maps 導航</a>
           <span id="waCopyFeedback" style="font-size:11.5px;color:#6EE7B7;font-weight:600;"></span>
         </div>
+        <div id="pausedStrip" class="paused-strip hidden"></div>
         <div id="timeline" class="timeline"></div>
       </div>
     </div>
+  </div>
+
+  </div>
+
+  <div id="paneCases" class="hidden">
+  <!-- Pre-Visit Social Worker Safety & Mental Health Reminder Board -->
+  <div id="safetyBoard" class="alert-board">
+    <div class="alert-board-head">
+      <div>
+        <strong style="font-size:15px;color:#E2C78E;">🔔 社工及照顧員探訪前安全簡報（根據檔案紀錄自動生成）</strong>
+        <span id="safetyCountBadge" class="badge badge-rose" style="margin-left:8px;">0 個高關注個案</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span id="rswProgressBadge" class="badge badge-teal">✍️ 社工覆核進度：0 / 0</span>
+        <span style="font-size:11.5px;color:var(--muted);">* 輔助提示工具（Decision Support）：所有臨床與精神健康禁忌須由註冊社工（RSW）覆核確認方作實。</span>
+      </div>
+    </div>
+    <div id="safetyGrid" class="alert-grid"></div>
   </div>
 
     <!-- WhatsApp AI Zero-PII Cantonese Intake Simulator + SWD Audit Trail -->
@@ -659,6 +618,70 @@
       </thead>
       <tbody id="caseTableBody"></tbody>
     </table>
+  </div>
+
+  </div>
+
+  <div id="paneAnalytics" class="hidden">
+  <!-- KPI Grid -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label"><span>每日總步行／轉乘時間</span><span id="kpiTimePct" class="badge badge-emerald">-0%</span></div>
+      <div id="kpiTimeSaved" class="kpi-value positive">-- 分鐘</div>
+      <div id="kpiTimeSub" class="kpi-sub">原人手更表 -- 分鐘 → 優化後 -- 分鐘</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label"><span>3D 累計爬坡高度對比</span><span class="badge badge-teal">LSGS 3D 指標</span></div>
+      <div id="kpiElevSaved" class="kpi-value">-- 米</div>
+      <div id="kpiElevSub" class="kpi-sub">優先利用屋邨升降機天橋及平路群組</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label"><span>每日釋放額外服務容量</span><span class="badge badge-amber">CCSV 產能</span></div>
+      <div id="kpiExtraSlots" class="kpi-value">+-- 節／日</div>
+      <div id="kpiExtraSub" class="kpi-sub">以每節 45 分鐘上門照顧計算</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label"><span>估計每月可增收 CCSV 營運額</span><span class="badge badge-emerald">直接 ROI</span></div>
+      <div id="kpiRevenue" class="kpi-value positive">HK$ --</div>
+      <div id="kpiRevSub" class="kpi-sub">
+        CCSV 單價 HK$ <input type="number" id="voucherPrice" value="180" min="80" max="600" step="10" style="width:68px;padding:2px 6px;font-size:12px;" /> ／節
+      </div>
+    </div>
+  </div>
+
+    <!-- Luxury Watch-Dial Triple Performance Gauges -->
+  <div class="card" style="margin-bottom:16px;">
+    <div class="card-header">
+      <div class="card-title">📊 核心營運效能指標（效率 × 準時 × 社工關係保留）</div>
+      <span class="badge badge-teal">實時互動視覺化</span>
+    </div>
+    <div class="card-body">
+      <div id="tripleGaugeViz" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:center;"></div>
+    </div>
+  </div>
+
+  <!-- Luxury Visual Analytics: Workload Comparison & 3D Elevation Profile -->
+  <div class="viz-grid">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📊 照顧員負荷與步程視覺化對比（原人手 vs 3D 優化）</div>
+        <span class="badge badge-emerald">實時動態更新</span>
+      </div>
+      <div class="card-body">
+        <div id="workloadChart"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">⛰️ 3D 路線海拔地形剖面圖（當前所選照顧員）</div>
+        <span id="elevChartBadge" class="badge badge-teal">PCW-A 坡度剖面</span>
+      </div>
+      <div class="card-body">
+        <div id="elevChart"></div>
+      </div>
+    </div>
+  </div>
+
   </div>
 
   <div class="footer-note">CareRoute 3D v5.0 · 商業試點就緒版（本機持久化 × 權限審計 × WhatsApp AI 零私隱入機 × 營運指標視覺化） · 城大社會工作學系 × 理大土地測量及地理資訊學系（PolyU LSGS）· 支援全港 18 區互動地圖及 Google Maps 交通導航</div>
@@ -890,50 +913,6 @@
     <button id="closeAttrFloatBtn" class="btn-danger" style="padding:3px 9px;font-size:12px;">✕</button>
   </div>
   <div id="caseAttrFloatBody" class="attr-float-body"></div>
-</div>
-
-<!-- Supabase Cloud Sync Configuration Modal -->
-<div id="cloudModal" class="modal-backdrop hidden" style="z-index:10060;">
-  <div class="auth-box" style="max-width:560px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <div>
-        <span class="badge badge-emerald">☁️ 真實雲端跨機同步</span>
-        <h2 style="color:var(--gold-bright);font-size:18px;margin-top:4px;">連接 Supabase 免費雲端資料庫</h2>
-      </div>
-      <button id="closeCloudModalBtn" class="btn-danger" style="padding:4px 10px;font-size:12px;">✕</button>
-    </div>
-    <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">
-      連接後，任何用戶喺任何電腦／手機登入同一個帳號，排班、新增個案、RSW 覆核簽署及審計日誌均會自動存於雲端（僅存去識別化編號，零長者私隱）。
-    </p>
-    <div class="auth-field">
-      <label>Supabase Project URL</label>
-      <input type="text" id="sbUrlInput" placeholder="https://xxxxxxxxxxxx.supabase.co" />
-    </div>
-    <div class="auth-field">
-      <label>Supabase Anon Public Key</label>
-      <input type="text" id="sbKeyInput" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." />
-    </div>
-    <div id="cloudStatusMsg" class="auth-msg" style="color:#6EE7B7;"></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-      <button id="saveCloudCfgBtn" class="btn-primary" style="flex:1;">☁️ 儲存並啟用雲端同步</button>
-      <button id="clearCloudCfgBtn" class="btn-danger">停用雲端（改回本機）</button>
-    </div>
-    <div style="background:#0C0F14;border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:11.5px;color:var(--muted);">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-        <strong style="color:var(--gold-bright);">Supabase SQL Editor 建表指令（貼上一次即可）：</strong>
-        <button id="copySqlBtn" class="btn-outline-teal" style="padding:3px 9px;font-size:11px;">📋 複製 SQL</button>
-      </div>
-      <pre id="sbSqlCode" style="white-space:pre-wrap;color:#CBEBE0;font-size:11px;line-height:1.45;">create table if not exists careroute_workspaces (
-  user_email text primary key,
-  agency text,
-  payload jsonb not null,
-  updated_at timestamptz default now()
-);
-alter table careroute_workspaces enable row level security;
-create policy "Allow own workspace" on careroute_workspaces
-  for all using (true) with check (true);</pre>
-    </div>
-  </div>
 </div>
 
 <!-- Floating Interactive Walkthrough Video Player Bar -->
@@ -1647,7 +1626,16 @@ create policy "Allow own workspace" on careroute_workspaces
     const activeIds = new Set(activeWorkers.map(w => w.id));
     ["AM", "PM"].forEach(slot => {
       let remaining = cases.filter(c => c.slot === slot).sort((a, b) => (b.elev * 0.6 + b.lng * 1000) - (a.elev * 0.6 + a.lng * 1000));
-      // BUG FIX: Pre-assign hard-locked high-continuity cases to their exact preferredWorker FIRST
+      // Honour RSW manual reassignment overrides first
+      const afterManual = [];
+      remaining.forEach(c => {
+        const manW = c.manualWorker ? activeWorkers.find(w => w.id === c.manualWorker) : null;
+        if (manW) assignments[manW.id].push(c);
+        else afterManual.push(c);
+      });
+      remaining = afterManual;
+
+      // Pre-assign hard-locked high-continuity cases to their exact preferredWorker FIRST
       if (lockHighContinuity) {
         const stillOpen = [];
         remaining.forEach(c => {
@@ -1717,6 +1705,7 @@ create policy "Allow own workspace" on careroute_workspaces
             for (let j = 0; j < listB.length; j++) {
               const ca = listA[i], cb = listB[j];
               if (ca.slot !== cb.slot || !isWorkerEligible(wa, cb, enforceGender) || !isWorkerEligible(wb, ca, enforceGender)) continue;
+              if (ca.manualWorker || cb.manualWorker) continue;
               if (lockHighContinuity && ((ca.continuity === "高" && ca.preferredWorker === wa.id) || (cb.continuity === "高" && cb.preferredWorker === wb.id))) continue;
               const newA = [...listA], newB = [...listB]; newA[i] = cb; newB[j] = ca;
               if (routeObjective(wa, newA, prioritizeBarrierFree, switchPenalty, activeIds) + routeObjective(wb, newB, prioritizeBarrierFree, switchPenalty, activeIds) + 0.2 < baseCost) {
@@ -1765,12 +1754,13 @@ create policy "Allow own workspace" on careroute_workspaces
     const voucherPrice = Math.max(50, Number(document.getElementById("voucherPrice").value) || 180);
 
     ensureTimeWindows(currentCases);
-    const manual = buildManualSchedule(currentCases, currentWorkers, enforceGender, prioritizeBarrierFree);
+    const activeCases = currentCases.filter(c => !c.paused);
+    const manual = buildManualSchedule(activeCases, currentWorkers, enforceGender, prioritizeBarrierFree);
     const lockHighContinuity = document.getElementById("lockHighContinuity").checked;
     const switchPenalty = Number(document.getElementById("continuityWeight").value) || 0;
     document.getElementById("continuityWeightLabel").textContent =
       switchPenalty === 0 ? "純效率優先（0分門檻）" : (switchPenalty >= 30 ? `高度鎖定（+${switchPenalty}分轉人門檻）` : `平衡保護（+${switchPenalty}分轉人門檻）`);
-    const optimized = buildOptimizedSchedule(currentCases, currentWorkers, enforceGender, prioritizeBarrierFree, lockHighContinuity, switchPenalty);
+    const optimized = buildOptimizedSchedule(activeCases, currentWorkers, enforceGender, prioritizeBarrierFree, lockHighContinuity, switchPenalty);
 
     let keptCount = 0;
     Object.entries(optimized.assignments).forEach(([wid, list]) => list.forEach(c => { if (c.preferredWorker === wid) keptCount++; }));
@@ -2210,6 +2200,27 @@ create policy "Allow own workspace" on careroute_workspaces
     }
 
     summaryEl.innerHTML = `<strong>${escapeHtml(w.label)}</strong> ｜ 負責 <strong>${stops.length}</strong> 戶 ｜ 總服務 <strong>${wm.serviceMin} 分</strong> ｜ 步行 <strong>${wm.walkMin} 分</strong> ｜ 爬坡 <strong>${wm.elevGain}m</strong>`;
+    const pausedList = currentCases.filter(c => c.paused);
+    const pStrip = document.getElementById("pausedStrip");
+    if (pStrip) {
+      if (pausedList.length > 0) {
+        pStrip.classList.remove("hidden");
+        pStrip.innerHTML = `<strong style="color:#F59BA3;">⏸️ 今日臨時停訪（${pausedList.length} 戶）：</strong>` +
+          pausedList.map(pc => `<button class="restore-paused-btn btn-outline-teal" data-cid="${escapeHtml(pc.id)}" style="padding:3px 8px;font-size:11px;">↺ 恢復 ${escapeHtml(pc.id)} ${escapeHtml(pc.estate.split(" ")[0])}</button>`).join("");
+        pStrip.querySelectorAll(".restore-paused-btn").forEach(b => {
+          b.onclick = () => {
+            const target = currentCases.find(x => x.id === b.dataset.cid);
+            if (!target) return;
+            target.paused = false;
+            logAudit("恢復探訪", `${target.id} 已恢復納入今日 3D 排班`);
+            runAndRender();
+          };
+        });
+      } else {
+        pStrip.classList.add("hidden");
+      }
+    }
+
     const tl = document.getElementById("timeline");
     tl.innerHTML = "";
     const fullBtn = document.getElementById("openFullGmapBtn");
@@ -2248,8 +2259,15 @@ create policy "Allow own workspace" on careroute_workspaces
           `</div>`
         : "";
 
+      const stStatus = s.visitStatus || "";
+      const stCls = stStatus ? ` status-${stStatus}` : "";
+      const workerOpts = currentWorkers.filter(wk => !wk.sick).map(wk =>
+        `<option value="${escapeHtml(wk.id)}" ${wk.id === w.id ? "selected" : ""}>${escapeHtml(wk.id)}</option>`
+      ).join("");
+      const stTimeTag = s.visitStatusTime ? ` (${s.visitStatusTime})` : "";
+
       const item = document.createElement("div");
-      item.className = "stop-item";
+      item.className = "stop-item" + stCls;
       item.innerHTML = `
         <div class="stop-top">
           <div class="stop-title"><span class="stop-num" style="background:${w.color}">${idx + 1}</span>${escapeHtml(s.estate)} <span style="font-weight:500;color:var(--muted);font-size:12px;">(${escapeHtml(s.id)})</span></div>
@@ -2259,12 +2277,51 @@ create policy "Allow own workspace" on careroute_workspaces
           </div>
         </div>
         <div class="stop-meta">
-          <span>${s.isCentreActivity ? "🏛️" : "🩺"} ${escapeHtml(s.service)}${s.isCentreActivity ? " <strong style=\"color:var(--gold-bright)\">（固定返中心）</strong>" : ""}</span>
+          <span>${s.isCentreActivity ? "🏛️" : "🩺"} ${escapeHtml(s.service)}${s.isCentreActivity ? ' <strong style="color:var(--gold-bright)">（固定返中心）</strong>' : ""}</span>
           <span>⛰️ 海拔 ${s.elev}m</span>
-          ${s.preferredWorker === w.id ? `<span class="badge badge-emerald">🔒 原配對留任</span>` : `<span class="badge badge-amber">🔄 彈性調配（原:${escapeHtml(s.preferredWorker || "-")}）</span>`}
+          ${s.manualWorker ? `<span class="badge badge-violet">✋ 已手動改派</span>` : (s.preferredWorker === w.id ? `<span class="badge badge-emerald">🔒 原配對留任</span>` : `<span class="badge badge-amber">🔄 彈性調配（原:${escapeHtml(s.preferredWorker || "-")}）</span>`)}
           ${s.genderPref === "F" ? `<span style="color:var(--rose);font-weight:600;">♀ 限女照顧員</span>` : ""}
         </div>
-        ${reminderHtml}`;
+        ${reminderHtml}
+        <div class="stop-actions">
+          <button class="checkin-btn ${stStatus === "arrived" ? "active-arrived" : ""}" data-act="arrived">📍 已到步${stStatus === "arrived" ? stTimeTag : ""}</button>
+          <button class="checkin-btn ${stStatus === "done" ? "active-done" : ""}" data-act="done">✅ 已完成${stStatus === "done" ? stTimeTag : ""}</button>
+          <button class="checkin-btn ${stStatus === "noanswer" ? "active-noanswer" : ""}" data-act="noanswer">🚪 無人應門${stStatus === "noanswer" ? stTimeTag : ""}</button>
+          <select class="reassign-sel" title="手動改派此個案予另一位照顧員">
+            ${workerOpts}
+          </select>
+          <button class="checkin-btn pause-case-btn" style="margin-left:auto;border-color:rgba(223,110,120,0.45);color:#F59BA3;" title="長者臨時入院或取消今日探訪">⏸️ 臨時停訪</button>
+        </div>`;
+
+      item.querySelectorAll(".checkin-btn[data-act]").forEach(btn => {
+        btn.onclick = (ev) => {
+          ev.stopPropagation();
+          const act = btn.dataset.act;
+          const now = new Date();
+          const hhmm = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+          s.visitStatus = (s.visitStatus === act) ? "" : act;
+          s.visitStatusTime = s.visitStatus ? hhmm : "";
+          const labels = { arrived: "已到步", done: "已完成服務", noanswer: "長者無人應門" };
+          logAudit("前線打卡", `${s.id} ${s.visitStatus ? labels[s.visitStatus] + " (" + hhmm + ")" : "清除打卡狀態"}`);
+          saveStateToLocal();
+          renderWorkerPanel();
+        };
+      });
+      const reSel = item.querySelector(".reassign-sel");
+      reSel.onclick = (ev) => ev.stopPropagation();
+      reSel.onchange = (ev) => {
+        ev.stopPropagation();
+        s.manualWorker = ev.target.value;
+        logAudit("手動改派個案", `${s.id} 改派予 ${s.manualWorker}`);
+        runAndRender();
+      };
+      const pauseBtn = item.querySelector(".pause-case-btn");
+      pauseBtn.onclick = (ev) => {
+        ev.stopPropagation();
+        s.paused = true;
+        logAudit("臨時停訪", `${s.id}（${s.estate}）標記為今日停訪，已自動重算其餘路線`);
+        runAndRender();
+      };
       item.onclick = () => openCaseAttributeFloat(s.id);
       tl.appendChild(item);
     });
@@ -2482,7 +2539,7 @@ create policy "Allow own workspace" on careroute_workspaces
   };
 
   document.getElementById("basemapSelect").onchange = (e) => { switchBasemap(e.target.value); saveStateToLocal(); };
-  document.getElementById("scrollAddCaseBtn").onclick = () => document.getElementById("addCasePanel").scrollIntoView({ behavior: "smooth" });
+  document.getElementById("scrollAddCaseBtn").onclick = () => { switchWorkspaceTab("cases"); setTimeout(() => document.getElementById("addCasePanel").scrollIntoView({ behavior: "smooth" }), 60); };
   document.getElementById("districtSelect").onchange = (e) => {
     currentDistrictKey = e.target.value;
     currentCases = JSON.parse(JSON.stringify(DISTRICTS[currentDistrictKey].cases));
@@ -2520,89 +2577,6 @@ create policy "Allow own workspace" on careroute_workspaces
     toggleAllBtn.classList.toggle("active", !showAllWorkersOnMap);
     renderMap();
   };
-
-  // =========================================================================
-  // 8. SUPABASE CLOUD SYNC ENGINE (INTERNET STORAGE + CROSS-DEVICE RESTORE)
-  // =========================================================================
-  const SB_CFG_KEY = "careroute_3d_supabase_cfg";
-  let sbClient = null;
-
-  function initSupabaseFromStorage() {
-    try {
-      const cfg = JSON.parse(localStorage.getItem(SB_CFG_KEY) || "null");
-      if (cfg && cfg.url && cfg.key && window.supabase && window.supabase.createClient) {
-        sbClient = window.supabase.createClient(cfg.url, cfg.key);
-        document.getElementById("sbUrlInput").value = cfg.url;
-        document.getElementById("sbKeyInput").value = cfg.key;
-        document.getElementById("cloudConfigBtn").textContent = "☁️ 雲端已連線 (Supabase)";
-        return true;
-      }
-    } catch (e) {}
-    sbClient = null;
-    document.getElementById("cloudConfigBtn").textContent = "☁️ 雲端同步設定 (Supabase)";
-    return false;
-  }
-
-  async function syncWorkspaceToCloud(payload) {
-    if (!sbClient || !currentUser || !currentUser.email) return;
-    try {
-      await sbClient.from("careroute_workspaces").upsert({
-        user_email: currentUser.email.toLowerCase(),
-        agency: currentUser.agency || "",
-        payload,
-        updated_at: new Date().toISOString()
-      });
-      const b = document.getElementById("saveStatusBadge");
-      if (b) b.textContent = `☁️ 已自動同步至雲端（${currentUser.name}）`;
-    } catch (e) {}
-  }
-
-  async function loadWorkspaceFromCloud(email) {
-    if (!sbClient || !email) return false;
-    try {
-      const { data, error } = await sbClient
-        .from("careroute_workspaces")
-        .select("payload")
-        .eq("user_email", email.toLowerCase())
-        .maybeSingle();
-      if (!error && data && data.payload) {
-        localStorage.setItem(`careroute_3d_user_state::${email.toLowerCase()}`, JSON.stringify(data.payload));
-        return loadStateFromLocal();
-      }
-    } catch (e) {}
-    return false;
-  }
-
-  const cloudModal = document.getElementById("cloudModal");
-  document.getElementById("cloudConfigBtn").onclick = () => {
-    initSupabaseFromStorage();
-    document.getElementById("cloudStatusMsg").textContent = sbClient ? "✅ 目前已啟用 Supabase 雲端跨機自動同步。" : "尚未填寫雲端金鑰（目前暫存於瀏覽器本機）。";
-    cloudModal.classList.remove("hidden");
-  };
-  document.getElementById("closeCloudModalBtn").onclick = () => cloudModal.classList.add("hidden");
-  cloudModal.onclick = (e) => { if (e.target === cloudModal) cloudModal.classList.add("hidden"); };
-  document.getElementById("copySqlBtn").onclick = () => {
-    copyTextWithFeedback(document.getElementById("sbSqlCode").textContent, "Supabase 建表 SQL");
-    document.getElementById("cloudStatusMsg").textContent = "✅ 已複製 SQL！請貼到 Supabase SQL Editor 執行。";
-  };
-  document.getElementById("saveCloudCfgBtn").onclick = () => {
-    const url = document.getElementById("sbUrlInput").value.trim();
-    const key = document.getElementById("sbKeyInput").value.trim();
-    if (!url.startsWith("https://") || key.length < 20) {
-      document.getElementById("cloudStatusMsg").textContent = "❌ 請輸入有效的 Supabase Project URL 及 Anon Key。";
-      return;
-    }
-    localStorage.setItem(SB_CFG_KEY, JSON.stringify({ url, key }));
-    initSupabaseFromStorage();
-    saveStateToLocal();
-    document.getElementById("cloudStatusMsg").textContent = "✅ 已成功連接 Supabase！之後每次操作均會自動同步上雲端。";
-  };
-  document.getElementById("clearCloudCfgBtn").onclick = () => {
-    localStorage.removeItem(SB_CFG_KEY);
-    initSupabaseFromStorage();
-    document.getElementById("cloudStatusMsg").textContent = "已停用雲端同步，回復本機瀏覽器儲存。";
-  };
-  initSupabaseFromStorage();
 
   document.getElementById("viewManualBtn").onclick = () => {
     viewMode = "manual";
@@ -2669,7 +2643,6 @@ create policy "Allow own workspace" on careroute_workspaces
         savedAt: now.toISOString()
       };
       localStorage.setItem(getActiveStorageKey(), JSON.stringify(payload));
-      if (typeof syncWorkspaceToCloud === "function") syncWorkspaceToCloud(payload);
       const b = document.getElementById("saveStatusBadge");
       if (b) {
         b.textContent = currentUser
@@ -3042,7 +3015,24 @@ create policy "Allow own workspace" on careroute_workspaces
   };
   document.getElementById("openTutorialBtn").onclick = openTut;
   document.getElementById("tabTutorialGuide").onclick = openTut;
-  document.getElementById("tabMainSystem").onclick = () => tutModal.classList.add("hidden");
+  function switchWorkspaceTab(tabName) {
+    tutModal.classList.add("hidden");
+    const mapTabs = {
+      schedule: { pane: "paneSchedule", btn: "tabMainSystem" },
+      cases:    { pane: "paneCases",    btn: "tabCasesMgmt" },
+      analytics:{ pane: "paneAnalytics",btn: "tabAnalytics" }
+    };
+    Object.entries(mapTabs).forEach(([k, v]) => {
+      const p = document.getElementById(v.pane);
+      const b = document.getElementById(v.btn);
+      if (p) p.classList.toggle("hidden", k !== tabName);
+      if (b) b.classList.toggle("active", k === tabName);
+    });
+    if (tabName === "schedule") setTimeout(() => map.invalidateSize(), 120);
+  }
+  document.getElementById("tabMainSystem").onclick = () => switchWorkspaceTab("schedule");
+  document.getElementById("tabCasesMgmt").onclick = () => switchWorkspaceTab("cases");
+  document.getElementById("tabAnalytics").onclick = () => switchWorkspaceTab("analytics");
   const closeTut = () => tutModal.classList.add("hidden");
   document.getElementById("closeTutorialBtn").onclick = closeTut;
   document.getElementById("closeTutorialBottomBtn").onclick = closeTut;
@@ -3055,6 +3045,9 @@ create policy "Allow own workspace" on careroute_workspaces
     clearSpotlight();
     const el = document.getElementById(id);
     if (!el) return;
+    if (document.getElementById("paneCases")?.contains(el)) switchWorkspaceTab("cases");
+    else if (document.getElementById("paneAnalytics")?.contains(el)) switchWorkspaceTab("analytics");
+    else if (document.getElementById("paneSchedule")?.contains(el)) switchWorkspaceTab("schedule");
     el.scrollIntoView({ behavior: "smooth", block: "center" });
     el.classList.add("spotlight-active");
     spotlightEl = el;
@@ -3412,7 +3405,7 @@ create policy "Allow own workspace" on careroute_workspaces
     updateAuthUI();
 
     // Load this user's own saved workspace if it exists; otherwise initialize with their district & role
-    const restored = (typeof loadWorkspaceFromCloud === "function" && await loadWorkspaceFromCloud(user.email)) || loadStateFromLocal();
+    const restored = loadStateFromLocal();
     if (!restored) {
       const targetDist = (user.district && DISTRICTS[user.district]) ? user.district : currentDistrictKey;
       currentDistrictKey = targetDist;
