@@ -303,9 +303,34 @@
       <option value="rsw">👔 主任／註冊社工模式（完整權限）</option>
       <option value="pcw">🩺 前線照顧員模式（精簡檢視）</option>
     </select>
-    <select id="districtSelect">
-      <option value="ssp">深水埗區（家居照顧及支援服務隊）</option>
-      <option value="kt">觀塘區（家居照顧服務隊）</option>
+    <select id="districtSelect" title="切換全港 18 區服務隊">
+      <optgroup label="九龍（5 區）">
+        <option value="ssp">深水埗區（家居照顧及支援服務隊）</option>
+        <option value="kt">觀塘區（家居照顧服務隊）</option>
+        <option value="wts">黃大仙區（慈雲山／竹園斜坡服務隊）</option>
+        <option value="kc">九龍城區（愛民／何文田服務隊）</option>
+        <option value="ytm">油尖旺區（大角咀／旺角服務隊）</option>
+      </optgroup>
+      <optgroup label="香港島（4 區）">
+        <option value="cw">中西區（西環／半山斜坡服務隊）</option>
+        <option value="wc">灣仔區（大坑／勵德邨服務隊）</option>
+        <option value="e">東區（柴灣／耀東山坡服務隊）</option>
+        <option value="s">南區（華富／香港仔服務隊）</option>
+      </optgroup>
+      <optgroup label="新界（9 區）">
+        <option value="st">沙田區（廣源／馬鞍山服務隊）</option>
+        <option value="kwt">葵青區（石蔭／長亨山坡服務隊）</option>
+        <option value="tw">荃灣區（梨木樹／象山服務隊）</option>
+        <option value="tm">屯門區（友愛／山景服務隊）</option>
+        <option value="yl">元朗區（朗屏／天水圍服務隊）</option>
+        <option value="tp">大埔區（富善／廣福服務隊）</option>
+        <option value="n">北區（彩園／華明服務隊）</option>
+        <option value="sk">西貢區（將軍澳／寶林服務隊）</option>
+        <option value="is">離島區（東涌逸東／富東服務隊）</option>
+      </optgroup>
+      <optgroup label="全港跨區模式">
+        <option value="hk_all">🇭🇰 全港 18 區綜合示範（港九新界跨區）</option>
+      </optgroup>
     </select>
     <button id="openTutorialBtn" class="btn-outline-teal">📖 使用教學</button>
     <button id="scrollAddCaseBtn" class="btn-amber">➕ 社工新增／上載個案</button>
@@ -845,28 +870,151 @@
     return hits;
   }
 
-  // Hong Kong estate quick-lookup directory for social worker form autocomplete
+  // Comprehensive 18-District Hong Kong Estate & Care Hub Directory (WGS84 + Elevation m)
   const HK_ESTATES = [
-    { name: "白田邨 潤田樓", lat: 22.3368, lng: 114.1676, elev: 52 },
-    { name: "白田邨 健田樓", lat: 22.3380, lng: 114.1684, elev: 60 },
-    { name: "富昌邨 富韻樓", lat: 22.3270, lng: 114.1538, elev: 5 },
-    { name: "蘇屋邨 蘭花樓", lat: 22.3415, lng: 114.1578, elev: 44 },
-    { name: "南昌邨 昌安樓", lat: 22.3282, lng: 114.1575, elev: 6 },
-    { name: "澤安邨 華澤樓", lat: 22.3418, lng: 114.1652, elev: 85 },
-    { name: "海麗邨 海賢樓", lat: 22.3338, lng: 114.1470, elev: 5 },
-    { name: "石硤尾邨 美亮樓", lat: 22.3329, lng: 114.1672, elev: 28 },
-    { name: "石硤尾邨 美映樓", lat: 22.3344, lng: 114.1660, elev: 30 },
-    { name: "元州邨 元滿樓", lat: 22.3372, lng: 114.1566, elev: 12 },
-    { name: "麗閣邨 麗萱樓", lat: 22.3326, lng: 114.1558, elev: 6 },
-    { name: "李鄭屋邨 忠孝樓", lat: 22.3396, lng: 114.1598, elev: 24 },
-    { name: "順天邨 天權樓", lat: 22.3264, lng: 114.2268, elev: 112 },
-    { name: "秀茂坪邨 秀明樓", lat: 22.3198, lng: 114.2325, elev: 128 },
-    { name: "寶達邨 達喜樓", lat: 22.3186, lng: 114.2368, elev: 155 },
-    { name: "翠屏北邨 翠柏樓", lat: 22.3168, lng: 114.2312, elev: 45 },
-    { name: "牛頭角下邨 貴輝樓", lat: 22.3214, lng: 114.2148, elev: 12 },
-    { name: "順利邨 利康樓", lat: 22.3312, lng: 114.2264, elev: 132 },
-    { name: "樂華南邨 奐華樓", lat: 22.3212, lng: 114.2215, elev: 62 },
-    { name: "彩盈邨 盈安樓", lat: 22.3282, lng: 114.2156, elev: 42 }
+    // 深水埗 (ssp)
+    { d: "ssp", name: "白田邨 潤田樓", lat: 22.3368, lng: 114.1676, elev: 52, lift: false },
+    { d: "ssp", name: "白田邨 健田樓", lat: 22.3380, lng: 114.1684, elev: 60, lift: false },
+    { d: "ssp", name: "富昌邨 富韻樓", lat: 22.3270, lng: 114.1538, elev: 5, lift: true },
+    { d: "ssp", name: "蘇屋邨 蘭花樓", lat: 22.3415, lng: 114.1578, elev: 44, lift: true },
+    { d: "ssp", name: "南昌邨 昌安樓", lat: 22.3282, lng: 114.1575, elev: 6, lift: true },
+    { d: "ssp", name: "澤安邨 華澤樓", lat: 22.3418, lng: 114.1652, elev: 85, lift: false },
+    { d: "ssp", name: "海麗邨 海賢樓", lat: 22.3338, lng: 114.1470, elev: 5, lift: true },
+    { d: "ssp", name: "石硤尾邨 美亮樓", lat: 22.3329, lng: 114.1672, elev: 28, lift: true },
+    { d: "ssp", name: "石硤尾邨 美映樓", lat: 22.3344, lng: 114.1660, elev: 30, lift: true },
+    { d: "ssp", name: "元州邨 元滿樓", lat: 22.3372, lng: 114.1566, elev: 12, lift: true },
+    { d: "ssp", name: "麗閣邨 麗萱樓", lat: 22.3326, lng: 114.1558, elev: 6, lift: true },
+    { d: "ssp", name: "李鄭屋邨 忠孝樓", lat: 22.3396, lng: 114.1598, elev: 24, lift: true },
+    // 觀塘 (kt)
+    { d: "kt", name: "順天邨 天權樓", lat: 22.3264, lng: 114.2268, elev: 112, lift: true },
+    { d: "kt", name: "秀茂坪邨 秀明樓", lat: 22.3198, lng: 114.2325, elev: 128, lift: true },
+    { d: "kt", name: "寶達邨 達喜樓", lat: 22.3186, lng: 114.2368, elev: 155, lift: false },
+    { d: "kt", name: "翠屏北邨 翠柏樓", lat: 22.3168, lng: 114.2312, elev: 45, lift: true },
+    { d: "kt", name: "牛頭角下邨 貴輝樓", lat: 22.3214, lng: 114.2148, elev: 12, lift: true },
+    { d: "kt", name: "順利邨 利康樓", lat: 22.3312, lng: 114.2264, elev: 132, lift: false },
+    { d: "kt", name: "樂華南邨 奐華樓", lat: 22.3212, lng: 114.2215, elev: 62, lift: false },
+    { d: "kt", name: "彩盈邨 盈安樓", lat: 22.3282, lng: 114.2156, elev: 42, lift: true },
+    // 黃大仙 (wts)
+    { d: "wts", name: "慈正邨 正暉樓", lat: 22.3484, lng: 114.2016, elev: 118, lift: true },
+    { d: "wts", name: "慈樂邨 樂合樓", lat: 22.3496, lng: 114.1984, elev: 125, lift: false },
+    { d: "wts", name: "慈民邨 民健樓", lat: 22.3468, lng: 114.2028, elev: 105, lift: true },
+    { d: "wts", name: "竹園南邨 貴園樓", lat: 22.3452, lng: 114.1924, elev: 58, lift: true },
+    { d: "wts", name: "黃大仙下邨 龍光樓", lat: 22.3408, lng: 114.1942, elev: 18, lift: true },
+    { d: "wts", name: "彩虹邨 翠瓊樓", lat: 22.3354, lng: 114.2054, elev: 14, lift: true },
+    { d: "wts", name: "橫頭磡邨 宏禮樓", lat: 22.3422, lng: 114.1862, elev: 28, lift: true },
+    { d: "wts", name: "富山邨 富仁樓", lat: 22.3436, lng: 114.2098, elev: 48, lift: false },
+    // 九龍城 (kc)
+    { d: "kc", name: "愛民邨 昭民樓", lat: 22.3132, lng: 114.1784, elev: 56, lift: true },
+    { d: "kc", name: "何文田邨 景文樓", lat: 22.3168, lng: 114.1818, elev: 68, lift: false },
+    { d: "kc", name: "紅磡邨 紅暉樓", lat: 22.3092, lng: 114.1868, elev: 12, lift: true },
+    { d: "kc", name: "馬頭圍邨 芙蓉樓", lat: 22.3236, lng: 114.1872, elev: 18, lift: true },
+    { d: "kc", name: "啟晴邨 康晴樓", lat: 22.3324, lng: 114.2036, elev: 8, lift: true },
+    { d: "kc", name: "德朗邨 德瑜樓", lat: 22.3304, lng: 114.2044, elev: 8, lift: true },
+    { d: "kc", name: "家維邨 家義樓", lat: 22.3084, lng: 114.1886, elev: 10, lift: true },
+    // 油尖旺 (ytm)
+    { d: "ytm", name: "海富苑 海韻閣", lat: 22.3156, lng: 114.1642, elev: 5, lift: true },
+    { d: "ytm", name: "富榮花園 第 3 座", lat: 22.3144, lng: 114.1656, elev: 5, lift: true },
+    { d: "ytm", name: "駿發花園 第 1 座", lat: 22.3106, lng: 114.1684, elev: 8, lift: true },
+    { d: "ytm", name: "大角咀 富多來新邨", lat: 22.3212, lng: 114.1622, elev: 6, lift: true },
+    { d: "ytm", name: "旺角 麥花臣匯周邊唐樓", lat: 22.3188, lng: 114.1724, elev: 12, lift: false },
+    { d: "ytm", name: "佐敦 渡船角文英樓", lat: 22.3078, lng: 114.1668, elev: 6, lift: true },
+    // 中西區 (cw)
+    { d: "cw", name: "西環邨 東苑臺", lat: 22.2818, lng: 114.1286, elev: 68, lift: false },
+    { d: "cw", name: "觀龍樓 A 座", lat: 22.2804, lng: 114.1274, elev: 52, lift: true },
+    { d: "cw", name: "堅尼地城 士美菲路唐樓", lat: 22.2826, lng: 114.1288, elev: 18, lift: false },
+    { d: "cw", name: "西營盤 正街高街斜坡", lat: 22.2848, lng: 114.1422, elev: 46, lift: false },
+    { d: "cw", name: "上環 荷李活道周邊", lat: 22.2842, lng: 114.1498, elev: 34, lift: false },
+    { d: "cw", name: "半山 羅便臣道高地", lat: 22.2796, lng: 114.1514, elev: 105, lift: false },
+    // 灣仔 (wc)
+    { d: "wc", name: "勵德邨 勵潔樓", lat: 22.2788, lng: 114.1942, elev: 62, lift: false },
+    { d: "wc", name: "勵德邨 德全樓", lat: 22.2794, lng: 114.1948, elev: 66, lift: false },
+    { d: "wc", name: "大坑 浣紗街唐樓", lat: 22.2784, lng: 114.1922, elev: 18, lift: false },
+    { d: "wc", name: "灣仔 利東街周邊長者戶", lat: 22.2756, lng: 114.1724, elev: 10, lift: true },
+    { d: "wc", name: "銅鑼灣 維多利亞公園周邊", lat: 22.2812, lng: 114.1878, elev: 8, lift: true },
+    { d: "wc", name: "跑馬地 藍塘道斜坡", lat: 22.2684, lng: 114.1862, elev: 42, lift: false },
+    // 東區 (e)
+    { d: "e", name: "耀東邨 耀華樓", lat: 22.2768, lng: 114.2226, elev: 88, lift: true },
+    { d: "e", name: "興東邨 興祖樓", lat: 22.2794, lng: 114.2206, elev: 64, lift: true },
+    { d: "e", name: "愛東邨 愛平樓", lat: 22.2812, lng: 114.2288, elev: 8, lift: true },
+    { d: "e", name: "興華(二)邨 安興樓", lat: 22.2634, lng: 114.2362, elev: 68, lift: false },
+    { d: "e", name: "漁灣邨 漁豐樓", lat: 22.2654, lng: 114.2412, elev: 6, lift: true },
+    { d: "e", name: "小西灣邨 瑞喜樓", lat: 22.2624, lng: 114.2498, elev: 10, lift: true },
+    { d: "e", name: "環翠邨 喜翠樓", lat: 22.2626, lng: 114.2374, elev: 32, lift: true },
+    { d: "e", name: "模範邨 民康樓", lat: 22.2908, lng: 114.2082, elev: 16, lift: true },
+    // 南區 (s)
+    { d: "s", name: "華富(一)邨 華安樓", lat: 22.2512, lng: 114.1368, elev: 52, lift: false },
+    { d: "s", name: "華富(二)邨 華翠樓", lat: 22.2528, lng: 114.1384, elev: 68, lift: true },
+    { d: "s", name: "華貴邨 華賢樓", lat: 22.2488, lng: 114.1396, elev: 14, lift: true },
+    { d: "s", name: "田灣邨 田健樓", lat: 22.2504, lng: 114.1486, elev: 44, lift: true },
+    { d: "s", name: "漁光村 海港樓", lat: 22.2514, lng: 114.1566, elev: 56, lift: false },
+    { d: "s", name: "石排灣邨 碧朗樓", lat: 22.2508, lng: 114.1592, elev: 82, lift: true },
+    { d: "s", name: "利東邨 東平樓", lat: 22.2422, lng: 114.1562, elev: 65, lift: true },
+    { d: "s", name: "鴨脷洲邨 利福樓", lat: 22.2436, lng: 114.1482, elev: 8, lift: true },
+    // 沙田 (st)
+    { d: "st", name: "廣源邨 廣柏樓", lat: 22.3812, lng: 114.2156, elev: 54, lift: false },
+    { d: "st", name: "禾輋邨 厚和樓", lat: 22.3878, lng: 114.1952, elev: 10, lift: true },
+    { d: "st", name: "瀝源邨 榮瑞樓", lat: 22.3842, lng: 114.1916, elev: 10, lift: true },
+    { d: "st", name: "乙明邨 明恩樓", lat: 22.3772, lng: 114.1932, elev: 12, lift: true },
+    { d: "st", name: "博康邨 博達樓", lat: 22.3762, lng: 114.1968, elev: 18, lift: true },
+    { d: "st", name: "新翠邨 新明樓", lat: 22.3698, lng: 114.1812, elev: 22, lift: true },
+    { d: "st", name: "耀安邨 耀謙樓", lat: 22.4182, lng: 114.2298, elev: 16, lift: true },
+    // 葵青 (kwt)
+    { d: "kwt", name: "安蔭邨 康蔭樓", lat: 22.3724, lng: 114.1416, elev: 98, lift: true },
+    { d: "kwt", name: "石蔭邨 仁石樓", lat: 22.3702, lng: 114.1392, elev: 68, lift: true },
+    { d: "kwt", name: "葵涌邨 雅葵樓", lat: 22.3662, lng: 114.1288, elev: 42, lift: true },
+    { d: "kwt", name: "大窩口邨 富貴樓", lat: 22.3688, lng: 114.1246, elev: 36, lift: true },
+    { d: "kwt", name: "長亨邨 亨俊樓", lat: 22.3548, lng: 114.1006, elev: 86, lift: false },
+    { d: "kwt", name: "長康邨 康祥樓", lat: 22.3498, lng: 114.1058, elev: 52, lift: true },
+    { d: "kwt", name: "長安邨 安清樓", lat: 22.3612, lng: 114.1028, elev: 8, lift: true },
+    // 荃灣 (tw)
+    { d: "tw", name: "梨木樹邨 康樹樓", lat: 22.3778, lng: 114.1362, elev: 92, lift: true },
+    { d: "tw", name: "象山邨 樂山樓", lat: 22.3752, lng: 114.1286, elev: 76, lift: false },
+    { d: "tw", name: "石圍角邨 石蘭樓", lat: 22.3746, lng: 114.1228, elev: 38, lift: true },
+    { d: "tw", name: "福來邨 永寧樓", lat: 22.3732, lng: 114.1156, elev: 12, lift: true },
+    { d: "tw", name: "滿樂大廈 安寧樓", lat: 22.3708, lng: 114.1164, elev: 10, lift: true },
+    { d: "tw", name: "荃景圍 荃灣中心", lat: 22.3778, lng: 114.1098, elev: 54, lift: true },
+    // 屯門 (tm)
+    { d: "tm", name: "友愛邨 愛暉樓", lat: 22.3878, lng: 113.9734, elev: 10, lift: true },
+    { d: "tm", name: "安定邨 定泰樓", lat: 22.3894, lng: 113.9762, elev: 12, lift: true },
+    { d: "tm", name: "山景邨 景富樓", lat: 22.3964, lng: 113.9668, elev: 28, lift: true },
+    { d: "tm", name: "大興邨 興泰樓", lat: 22.4024, lng: 113.9718, elev: 14, lift: true },
+    { d: "tm", name: "蝴蝶邨 蝶心樓", lat: 22.3762, lng: 113.9622, elev: 8, lift: true },
+    { d: "tm", name: "良景邨 良傑樓", lat: 22.4068, lng: 113.9636, elev: 22, lift: true },
+    // 元朗 (yl)
+    { d: "yl", name: "朗屏邨 畫屏樓", lat: 22.4488, lng: 114.0226, elev: 12, lift: true },
+    { d: "yl", name: "水邊圍邨 康水樓", lat: 22.4452, lng: 114.0196, elev: 10, lift: true },
+    { d: "yl", name: "天耀邨 耀民樓", lat: 22.4518, lng: 114.0028, elev: 8, lift: true },
+    { d: "yl", name: "天瑞邨 瑞心樓", lat: 22.4568, lng: 113.9988, elev: 10, lift: true },
+    { d: "yl", name: "天逸邨 逸洋樓", lat: 22.4658, lng: 113.9998, elev: 10, lift: true },
+    { d: "yl", name: "洪福邨 洪歡樓", lat: 22.4356, lng: 113.9968, elev: 12, lift: true },
+    // 大埔 (tp)
+    { d: "tp", name: "富善邨 善景樓", lat: 22.4542, lng: 114.1752, elev: 12, lift: true },
+    { d: "tp", name: "廣福邨 廣禮樓", lat: 22.4478, lng: 114.1734, elev: 10, lift: true },
+    { d: "tp", name: "大元邨 泰樂樓", lat: 22.4548, lng: 114.1678, elev: 10, lift: true },
+    { d: "tp", name: "運頭塘邨 運來樓", lat: 22.4426, lng: 114.1662, elev: 16, lift: true },
+    { d: "tp", name: "富亨邨 亨榮樓", lat: 22.4596, lng: 114.1712, elev: 22, lift: true },
+    { d: "tp", name: "太和邨 麗和樓", lat: 22.4512, lng: 114.1604, elev: 12, lift: true },
+    // 北區 (n)
+    { d: "n", name: "彩園邨 彩華樓", lat: 22.5012, lng: 114.1258, elev: 12, lift: true },
+    { d: "n", name: "天平邨 天明樓", lat: 22.5036, lng: 114.1342, elev: 14, lift: true },
+    { d: "n", name: "祥華邨 祥禮樓", lat: 22.4922, lng: 114.1418, elev: 16, lift: true },
+    { d: "n", name: "華明邨 康明樓", lat: 22.4842, lng: 114.1422, elev: 26, lift: true },
+    { d: "n", name: "清河邨 清頌樓", lat: 22.4946, lng: 114.1282, elev: 14, lift: true },
+    { d: "n", name: "皇后山邨 皇樂樓", lat: 22.5038, lng: 114.1562, elev: 32, lift: true },
+    // 西貢 / 將軍澳 (sk)
+    { d: "sk", name: "寶林邨 寶仁樓", lat: 22.3264, lng: 114.2568, elev: 16, lift: true },
+    { d: "sk", name: "景林邨 景松樓", lat: 22.3208, lng: 114.2602, elev: 12, lift: true },
+    { d: "sk", name: "厚德邨 德富樓", lat: 22.3182, lng: 114.2646, elev: 10, lift: true },
+    { d: "sk", name: "尚德邨 尚明樓", lat: 22.3112, lng: 114.2588, elev: 8, lift: true },
+    { d: "sk", name: "健明邨 健華樓", lat: 22.3062, lng: 114.2524, elev: 14, lift: true },
+    { d: "sk", name: "翠林邨 雅林樓", lat: 22.3228, lng: 114.2496, elev: 82, lift: false },
+    // 離島 (is)
+    { d: "is", name: "逸東(一)邨 清逸樓", lat: 22.2816, lng: 113.9358, elev: 12, lift: true },
+    { d: "is", name: "逸東(二)邨 傑逸樓", lat: 22.2804, lng: 113.9338, elev: 14, lift: true },
+    { d: "is", name: "富東邨 東馬樓", lat: 22.2878, lng: 113.9412, elev: 10, lift: true },
+    { d: "is", name: "滿東邨 滿和樓", lat: 22.2794, lng: 113.9308, elev: 12, lift: true },
+    { d: "is", name: "迎東邨 迎趣樓", lat: 22.2952, lng: 113.9524, elev: 8, lift: true },
+    { d: "is", name: "長洲 雅寧苑", lat: 22.2036, lng: 114.0268, elev: 24, lift: false }
   ];
 
   const DISTRICTS = {
@@ -926,6 +1074,107 @@
         { id: "KT-ACT2", estate: "🏛️ 翠屏南邨服務中心（返中心帶活動）", lat: 22.3136, lng: 114.2305, elev: 22, liftAccess: true, service: "中心活動（認知障礙懷緬小組）", slot: "PM", duration: 60, twStart: 870, twEnd: 930, fixedTime: true, isCentreActivity: true, preferredWorker: "PCW-D", genderPref: "F", continuity: "高", careNotes: "固定時段 14:30–15:30 必須返回中心帶領認知障礙症懷緬小組。" }
       ]
     }
+  };
+
+  // Auto-build realistic presets for the remaining 16 HK districts + All-HK mode
+  const EXTRA_DISTRICT_META = {
+    wts: { name: "黃大仙區（慈雲山／竹園斜坡服務隊）", hub: "黃大仙下邨服務中心", center: [22.3435, 114.1975], zoom: 14, hubLat: 22.3412, hubLng: 114.1945, hubElev: 18 },
+    kc:  { name: "九龍城區（愛民／何文田服務隊）", hub: "愛民邨服務中心", center: [22.3195, 114.1885], zoom: 14, hubLat: 22.3135, hubLng: 114.1786, hubElev: 56 },
+    ytm: { name: "油尖旺區（大角咀／旺角服務隊）", hub: "海富苑綜合服務中心", center: [22.3145, 114.1670], zoom: 15, hubLat: 22.3156, hubLng: 114.1642, hubElev: 5 },
+    cw:  { name: "中西區（西環／半山斜坡服務隊）", hub: "西營盤社區綜合大樓中心", center: [22.2830, 114.1395], zoom: 14, hubLat: 22.2852, hubLng: 114.1426, hubElev: 22 },
+    wc:  { name: "灣仔區（大坑／勵德邨服務隊）", hub: "灣仔修頓社區服務中心", center: [22.2775, 114.1845], zoom: 14, hubLat: 22.2764, hubLng: 114.1728, hubElev: 10 },
+    e:   { name: "東區（柴灣／耀東山坡服務隊）", hub: "愛東邨長者服務中心", center: [22.2725, 114.2315], zoom: 14, hubLat: 22.2812, hubLng: 114.2288, hubElev: 8 },
+    s:   { name: "南區（華富／香港仔服務隊）", hub: "香港仔中心服務處", center: [22.2485, 114.1485], zoom: 14, hubLat: 22.2482, hubLng: 114.1542, hubElev: 10 },
+    st:  { name: "沙田區（廣源／馬鞍山服務隊）", hub: "禾輋邨綜合家居照顧中心", center: [22.3845, 114.2025], zoom: 13, hubLat: 22.3878, hubLng: 114.1952, hubElev: 10 },
+    kwt: { name: "葵青區（石蔭／長亨山坡服務隊）", hub: "葵涌邨服務中心", center: [22.3620, 114.1225], zoom: 13, hubLat: 22.3662, hubLng: 114.1288, hubElev: 42 },
+    tw:  { name: "荃灣區（梨木樹／象山服務隊）", hub: "福來邨服務中心", center: [22.3745, 114.1235], zoom: 14, hubLat: 22.3732, hubLng: 114.1156, hubElev: 12 },
+    tm:  { name: "屯門區（友愛／山景服務隊）", hub: "友愛邨綜合服務中心", center: [22.3925, 113.9700], zoom: 14, hubLat: 22.3878, hubLng: 113.9734, hubElev: 10 },
+    yl:  { name: "元朗區（朗屏／天水圍服務隊）", hub: "朗屏邨服務中心", center: [22.4510, 114.0105], zoom: 13, hubLat: 22.4488, hubLng: 114.0226, hubElev: 12 },
+    tp:  { name: "大埔區（富善／廣福服務隊）", hub: "富善邨服務中心", center: [22.4515, 114.1695], zoom: 14, hubLat: 22.4542, hubLng: 114.1752, hubElev: 12 },
+    n:   { name: "北區（彩園／華明服務隊）", hub: "彩園邨綜合服務中心", center: [22.4955, 114.1380], zoom: 13, hubLat: 22.5012, hubLng: 114.1258, hubElev: 12 },
+    sk:  { name: "西貢區（將軍澳／寶林服務隊）", hub: "寶林邨服務中心", center: [22.3185, 114.2575], zoom: 14, hubLat: 22.3264, hubLng: 114.2568, hubElev: 16 },
+    is:  { name: "離島區（東涌逸東／富東服務隊）", hub: "逸東邨服務中心", center: [22.2835, 113.9395], zoom: 14, hubLat: 22.2816, hubLng: 113.9358, hubElev: 12 }
+  };
+
+  const SAMPLE_PROFILES = [
+    { service: "個人照顧（沖涼）", slot: "AM", duration: 45, genderPref: "F", continuity: "高", careNotes: "長者有高跌倒風險及輕度焦慮情緒，沖涼前需先解釋步驟。" },
+    { service: "精神健康外展支援", slot: "AM", duration: 60, genderPref: "F", continuity: "高", careNotes: "思覺失調康復個案，對陌生人移動室內物品敏感，偶有拒門傾向，建議雙人探訪。" },
+    { service: "膳食送遞", slot: "AM", duration: 20, genderPref: "Any", continuity: "中", careNotes: "吞嚥困難個案，需軟餐及凝固粉，切勿直接飲清水。" },
+    { service: "復康運動", slot: "AM", duration: 45, genderPref: "Any", continuity: "中", careNotes: "中風康復期，使用輪椅轉位，需鎖緊煞車及留意血壓。" },
+    { service: "個人照顧（沖涼）", slot: "PM", duration: 45, genderPref: "F", continuity: "高", careNotes: "認知障礙症（遊走風險），離開前需確認大門防走失鎖及爐火。" },
+    { service: "認知障礙支援", slot: "PM", duration: 60, genderPref: "F", continuity: "高", careNotes: "中度認知障礙症，容易重複發問，切勿責怪。" },
+    { service: "家居清潔", slot: "PM", duration: 45, genderPref: "Any", continuity: "低", careNotes: "獨居長者，有輕度抑鬱病史，語氣需溫和避免催促。" },
+    { service: "膳食送遞", slot: "PM", duration: 20, genderPref: "Any", continuity: "低", careNotes: "糖尿病餐，切勿額外給予含糖飲品。" }
+  ];
+
+  Object.entries(EXTRA_DISTRICT_META).forEach(([key, meta]) => {
+    const startPt = { estate: meta.hub, lat: meta.hubLat, lng: meta.hubLng, elev: meta.hubElev };
+    const ests = HK_ESTATES.filter(e => e.d === key);
+    const code = key.toUpperCase();
+    const cases = ests.map((e, i) => {
+      const p = SAMPLE_PROFILES[i % SAMPLE_PROFILES.length];
+      return {
+        id: `${code}-${String(i + 1).padStart(3, "0")}`,
+        estate: e.name, lat: e.lat, lng: e.lng, elev: e.elev, liftAccess: e.lift !== false,
+        service: p.service, slot: p.slot, duration: p.duration,
+        genderPref: p.genderPref, continuity: p.continuity, careNotes: p.careNotes
+      };
+    });
+    cases.push({
+      id: `${code}-ACT1`, estate: `🏛️ ${meta.hub}（返中心帶活動）`,
+      lat: meta.hubLat, lng: meta.hubLng, elev: meta.hubElev, liftAccess: true,
+      service: "中心小組（長者認知訓練）", slot: "AM", duration: 60,
+      twStart: 630, twEnd: 690, fixedTime: true, isCentreActivity: true,
+      preferredWorker: "PCW-A", genderPref: "F", continuity: "高",
+      careNotes: "固定時段 10:30–11:30 必須返回中心帶領長者認知訓練小組。"
+    });
+    DISTRICTS[key] = {
+      name: meta.name, center: meta.center, zoom: meta.zoom,
+      workers: [
+        { id: "PCW-A", label: "PCW-A（女 · 資深）", gender: "F", color: "#0f766e", start: startPt, sick: false },
+        { id: "PCW-B", label: "PCW-B（女 · 護理）", gender: "F", color: "#2563eb", start: startPt, sick: false },
+        { id: "PCW-C", label: "PCW-C（男 · 復康/送飯）", gender: "M", color: "#d97706", start: startPt, sick: false },
+        { id: "PCW-D", label: "PCW-D（女 · 精神/認知）", gender: "F", color: "#7c3aed", start: startPt, sick: false }
+      ],
+      cases
+    };
+  });
+
+  // All-Hong Kong Cross-District Mode
+  const allHkHub = { estate: "香港社福總部協調中心（九龍塘／旺角樞紐）", lat: 22.3193, lng: 114.1694, elev: 12 };
+  const crossPicks = [
+    HK_ESTATES.find(e => e.name.includes("西環邨")),
+    HK_ESTATES.find(e => e.name.includes("華富(一)邨")),
+    HK_ESTATES.find(e => e.name.includes("耀東邨")),
+    HK_ESTATES.find(e => e.name.includes("白田邨 潤田樓")),
+    HK_ESTATES.find(e => e.name.includes("順天邨")),
+    HK_ESTATES.find(e => e.name.includes("慈正邨")),
+    HK_ESTATES.find(e => e.name.includes("廣源邨")),
+    HK_ESTATES.find(e => e.name.includes("安蔭邨")),
+    HK_ESTATES.find(e => e.name.includes("友愛邨")),
+    HK_ESTATES.find(e => e.name.includes("天耀邨")),
+    HK_ESTATES.find(e => e.name.includes("寶林邨")),
+    HK_ESTATES.find(e => e.name.includes("逸東(一)邨"))
+  ].filter(Boolean);
+
+  DISTRICTS.hk_all = {
+    name: "🇭🇰 全港 18 區綜合示範（港九新界跨區）",
+    center: [22.3350, 114.1550], zoom: 11,
+    workers: [
+      { id: "PCW-港島", label: "PCW-港島（女 · 港島組）", gender: "F", color: "#0f766e", start: { estate: "灣仔協調中心", lat: 22.2764, lng: 114.1728, elev: 10 }, sick: false },
+      { id: "PCW-九龍", label: "PCW-九龍（女 · 九龍組）", gender: "F", color: "#2563eb", start: allHkHub, sick: false },
+      { id: "PCW-新界東", label: "PCW-新界東（男 · 新東組）", gender: "M", color: "#d97706", start: { estate: "沙田協調中心", lat: 22.3878, lng: 114.1952, elev: 10 }, sick: false },
+      { id: "PCW-新界西", label: "PCW-新界西（女 · 新西組）", gender: "F", color: "#7c3aed", start: { estate: "荃灣協調中心", lat: 22.3732, lng: 114.1156, elev: 12 }, sick: false }
+    ],
+    cases: crossPicks.map((e, i) => {
+      const p = SAMPLE_PROFILES[i % SAMPLE_PROFILES.length];
+      return {
+        id: `HK-${String(i + 1).padStart(3, "0")}`,
+        estate: e.name, lat: e.lat, lng: e.lng, elev: e.elev, liftAccess: e.lift !== false,
+        service: p.service, slot: p.slot, duration: p.duration,
+        genderPref: p.genderPref, continuity: p.continuity, careNotes: p.careNotes
+      };
+    })
   };
 
   let currentDistrictKey = "ssp";
@@ -1815,10 +2064,11 @@
   document.getElementById("lockHighContinuity").onchange = runAndRender;
   document.getElementById("continuityWeight").oninput = runAndRender;
   document.getElementById("sickLeaveBtn").onclick = () => {
-    const t = currentWorkers.find(w => w.id === "PCW-B");
+    const t = currentWorkers.find(w => w.id === "PCW-B") || currentWorkers[1] || currentWorkers[0];
     if (!t) return;
     t.sick = !t.sick;
-    document.getElementById("sickLeaveBtn").textContent = t.sick ? "✅ 恢復 PCW-B 出勤" : "🚨 模擬 PCW-B 請病假";
+    document.getElementById("sickLeaveBtn").textContent = t.sick ? `✅ 恢復 ${t.id} 出勤` : `🚨 模擬 ${t.id} 請病假`;
+    logAudit("突發請病假重排", `${t.id} ${t.sick ? "請病假，個案已即時重派" : "恢復出勤"}`);
     runAndRender();
   };
   document.getElementById("viewOptimizedBtn").onclick = () => {
