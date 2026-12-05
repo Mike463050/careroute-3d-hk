@@ -409,9 +409,10 @@
         <div class="map-controls">
           <select id="basemapSelect" title="切換線上地圖底圖 API">
             <option value="hkgov">香港政府官方地圖（地政總署 LandsD）</option>
-            <option value="google">CARTO 清晰街道圖（備援）</option>
+            <option value="dark">典雅暗黑街道圖（CARTO Dark Matter）</option>
+            <option value="voyager">清晰日間街道圖（CARTO Voyager）</option>
             <option value="hksat">香港政府航拍衛星圖（地政總署）</option>
-            <option value="osm">OpenStreetMap 開放地圖</option>
+            <option value="esri">全球高清衛星圖（Esri World Imagery）</option>
           </select>
           <button id="viewOptimizedBtn" class="map-tab active">3D 優化路線</button>
           <button id="viewManualBtn" class="map-tab">原人手排班</button>
@@ -888,49 +889,63 @@
 
   const HKGOV = "mapapi.hkmapservice.gov.hk";
   const hkGovBase = L.tileLayer(`https://${HKGOV}/gs/api/v1.0.0/xyz/basemap/WGS84/{z}/{x}/{y}.png`, {
-    attribution: "Map from Lands Department (地政總署地圖)", maxZoom: 20
+    attribution: "Map from Lands Department (地政總署地圖)", minZoom: 10, maxNativeZoom: 18, maxZoom: 20
   });
   const hkGovLabel = L.tileLayer(`https://${HKGOV}/gs/api/v1.0.0/xyz/label/hk/tc/WGS84/{z}/{x}/{y}.png`, {
-    attribution: "Map from Lands Department", maxZoom: 20
+    attribution: "Map from Lands Department", minZoom: 10, maxNativeZoom: 18, maxZoom: 20, zIndex: 250
   });
   const hkGovGroup = L.layerGroup([hkGovBase, hkGovLabel]);
 
   const hkSatBase = L.tileLayer(`https://${HKGOV}/gs/api/v1.0.0/xyz/imagery/WGS84/{z}/{x}/{y}.png`, {
-    attribution: "Imagery from Lands Department (地政總署航拍圖)", maxZoom: 20
+    attribution: "Imagery from Lands Department (地政總署航拍圖)", minZoom: 10, maxNativeZoom: 19, maxZoom: 20
   });
-  const hkSatLabel = L.tileLayer(`https://${HKGOV}/gs/api/v1.0.0/xyz/label/hk/tc/WGS84/{z}/{x}/{y}.png`, { maxZoom: 20 });
+  const hkSatLabel = L.tileLayer(`https://${HKGOV}/gs/api/v1.0.0/xyz/label/hk/tc/WGS84/{z}/{x}/{y}.png`, {
+    minZoom: 10, maxNativeZoom: 19, maxZoom: 20, zIndex: 250
+  });
   const hkSatGroup = L.layerGroup([hkSatBase, hkSatLabel]);
 
-  const cartoLayer = L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-    attribution: "&copy; OpenStreetMap &copy; CARTO", maxZoom: 19
+  const darkLayer = L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+    attribution: "&copy; OpenStreetMap &copy; CARTO", subdomains: "abcd", maxZoom: 20
   });
-  const osmLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    attribution: "&copy; OpenStreetMap contributors", maxZoom: 19
+  const voyagerLayer = L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+    attribution: "&copy; OpenStreetMap &copy; CARTO", subdomains: "abcd", maxZoom: 20
+  });
+  const esriSatLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+    attribution: "Tiles &copy; Esri", maxNativeZoom: 18, maxZoom: 20
   });
 
-  const BASEMAPS = { hkgov: hkGovGroup, google: cartoLayer, hksat: hkSatGroup, osm: osmLayer };
+  const BASEMAPS = { hkgov: hkGovGroup, dark: darkLayer, voyager: voyagerLayer, hksat: hkSatGroup, esri: esriSatLayer };
   const BASEMAP_LABELS = {
-    hkgov: "底圖：香港地政總署官方地圖 (LandsD API)",
-    google: "底圖：CARTO 清晰街道圖",
+    hkgov: "底圖：香港地政總署官方地圖 (LandsD)",
+    dark: "底圖：典雅暗黑街道圖 (CARTO Dark)",
+    voyager: "底圖：清晰日間街道圖 (CARTO Voyager)",
     hksat: "底圖：香港地政總署航拍衛星圖 (LandsD)",
-    osm: "底圖：OpenStreetMap 開放地圖"
+    esri: "底圖：全球高清衛星圖 (Esri)"
   };
   let activeBasemap = hkGovGroup.addTo(map);
 
-  let tileErrorCount = 0;
+  // Automatic fallback if LandsD tiles fail to load
+  let hkErr = 0, satErr = 0;
   hkGovBase.on("tileerror", () => {
-    tileErrorCount++;
-    if (tileErrorCount === 4 && document.getElementById("basemapSelect").value === "hkgov") {
-      switchBasemap("osm");
-      document.getElementById("basemapSelect").value = "osm";
+    hkErr++;
+    if (hkErr === 4 && document.getElementById("basemapSelect").value === "hkgov") {
+      switchBasemap("dark");
+      document.getElementById("basemapSelect").value = "dark";
+    }
+  });
+  hkSatBase.on("tileerror", () => {
+    satErr++;
+    if (satErr === 4 && document.getElementById("basemapSelect").value === "hksat") {
+      switchBasemap("esri");
+      document.getElementById("basemapSelect").value = "esri";
     }
   });
 
   function switchBasemap(key) {
     if (activeBasemap) map.removeLayer(activeBasemap);
-    activeBasemap = BASEMAPS[key] || osmLayer;
+    activeBasemap = BASEMAPS[key] || darkLayer;
     activeBasemap.addTo(map);
-    document.getElementById("mapStatusBadge").textContent = BASEMAP_LABELS[key] || BASEMAP_LABELS.osm;
+    document.getElementById("mapStatusBadge").textContent = BASEMAP_LABELS[key] || BASEMAP_LABELS.dark;
   }
 
   const routeLayerGroup = L.layerGroup().addTo(map);
