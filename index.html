@@ -230,6 +230,16 @@
     .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #141820 !important; color: #F3EFE6 !important; border: 1px solid rgba(201,168,106,0.45); box-shadow: 0 8px 24px rgba(0,0,0,0.6) !important; }
     .hidden { display: none !important; }
     .footer-note { margin-top: 26px; text-align: center; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 16px; }
+
+    .modal-backdrop { position:fixed; inset:0; background:rgba(5,7,10,0.82); backdrop-filter:blur(6px); z-index:9999; display:flex; align-items:center; justify-content:center; padding:20px; }
+    .modal-box { background:linear-gradient(180deg,#161A22 0%,#0E1117 100%); border:1px solid var(--gold); border-radius:12px; max-width:920px; width:100%; max-height:88vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,0.75); }
+    .modal-head { padding:18px 24px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; background:#141820; z-index:2; }
+    .modal-body { padding:22px 24px; }
+    .tut-step { background:var(--surface-alt); border:1px solid var(--border); border-left:3px solid var(--gold); border-radius:8px; padding:14px 16px; margin-bottom:12px; }
+    .tut-step h4 { color:var(--gold-bright); font-size:15px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+    .tut-step p, .tut-step li { font-size:13px; color:var(--text); line-height:1.65; }
+    .tut-step ul { padding-left:18px; margin-top:4px; }
+    .tut-jump { font-size:11.5px; padding:4px 10px; border-radius:999px; border:1px solid var(--gold); color:var(--gold-bright); background:rgba(201,168,106,0.12); }
   </style>
 </head>
 <body>
@@ -255,6 +265,7 @@
       <option value="ssp">深水埗區（家居照顧及支援服務隊）</option>
       <option value="kt">觀塘區（家居照顧服務隊）</option>
     </select>
+    <button id="openTutorialBtn" class="btn-outline-teal">📖 使用教學</button>
     <button id="scrollAddCaseBtn" class="btn-amber">➕ 社工新增／上載個案</button>
     <label for="csvUpload" style="display:inline-block;">
       <span class="btn-outline-teal" style="display:inline-block;padding:8px 12px;border-radius:8px;border:1px solid var(--primary);cursor:pointer;font-size:13px;">📂 匯入 CSV／個案紀錄</span>
@@ -469,6 +480,7 @@
             <option value="膳食送遞">膳食送遞</option>
             <option value="復康運動">復康運動</option>
             <option value="家居清潔">家居清潔</option>
+            <option value="中心小組（返中心帶活動）">🏛️ 中心小組（返中心帶活動）</option>
           </select>
         </div>
         <div class="field">
@@ -531,6 +543,80 @@
   </div>
 
   <div class="footer-note">CareRoute 3D v5.0 · 商業試點就緒版（本機持久化 × 權限審計 × WhatsApp AI 零私隱入機 × 三儀表視覺化） · 城大社會工作學系 × 理大土地測量及地理資訊學系（PolyU LSGS）· 支援香港地政總署官方地圖 API（Map from Lands Department）及 Google 地圖</div>
+</div>
+
+<!-- Integrated In-Page Interactive Tutorial Modal -->
+<div id="tutorialModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <h2 style="color:var(--gold-bright);font-size:19px;">📖 CareRoute 3D 使用教學指南（2 分鐘快速上手）</h2>
+        <p style="font-size:12px;color:var(--muted);">專為香港社福中心主任、註冊社工（RSW）及前線照顧員設計 · 全部功能整合於本頁內</p>
+      </div>
+      <button id="closeTutorialBtn" class="btn-danger" style="padding:6px 14px;">✕ 關閉教學</button>
+    </div>
+    <div class="modal-body">
+      <div class="tut-step">
+        <h4>
+          <span>第一步：檢視三聯腕錶儀表、視覺化圖表與香港官方地圖</span>
+          <button class="tut-jump" data-target="tripleGaugeViz">前往查看 ↘</button>
+        </h4>
+        <ul>
+          <li><strong>三聯錶盤：</strong> 即時呈現「3D 步程時間節省（%）」、「精準時間窗準時率（%）」及「原社工關係保留率（%）」。</li>
+          <li><strong>兩組動態圖表：</strong> 左方比較每位照顧員的服務工時與步程節省；右方繪製 3D 海拔地形剖面圖，紅點標示高風險站點。</li>
+          <li><strong>官方香港地圖：</strong> 預設載入香港地政總署官方地圖，可於地圖右上角切換航拍衛星圖，並對比「3D 優化路線（實線）」vs「原人手排班（虛線）」。</li>
+        </ul>
+      </div>
+
+      <div class="tut-step">
+        <h4>
+          <span>第二步：保住「A 用戶 ↔ X 社工」現行配對不拆散</span>
+          <button class="tut-jump" data-target="workerTabs">前往設定 ↘</button>
+        </h4>
+        <ul>
+          <li>勾選 <strong>「🔒 硬鎖定高信任關係」</strong>：思覺失調、認知障礙及獨居拒門等高信任個案會 100% 鎖定原社工，只優化其探訪次序。</li>
+          <li>拉動 <strong>「🤝 現行配對保留權重」滑桿（0 → +40 分轉人門檻）</strong>：數值愈高，系統愈堅持保留原社工，原配對保留率可即時由約 61% 提升至 94%+。</li>
+        </ul>
+      </div>
+
+      <div class="tut-step">
+        <h4>
+          <span>第三步：處理「固定返中心帶活動」與「突發請病假重排」</span>
+          <button class="tut-jump" data-target="timeline">前往檢視 ↘</button>
+        </h4>
+        <ul>
+          <li><strong>🏛️ 返中心帶活動：</strong> 系統內置 <code>SSP-ACT1</code>（10:30–11:30 認知訓練小組）及 <code>SSP-ACT2</code>（14:30–15:30 照顧者茶聚），演算法會自動預留折返中心步程。（如未見到新個案，請按頂部「重置示範數據」。）</li>
+          <li><strong>🚨 突發請病假：</strong> 按頂部紅色按鈕「模擬 PCW-B 請病假」，系統於毫秒內自動將個案重新分派並更新所有 ETA 時間。</li>
+        </ul>
+      </div>
+
+      <div class="tut-step">
+        <h4>
+          <span>第四步：新增個案、批量上載 CSV 及 WhatsApp AI 零私隱入機</span>
+          <button class="tut-jump" data-target="waAuditSection">前往試用 ↘</button>
+        </h4>
+        <ul>
+          <li><strong>💬 WhatsApp AI 廣東話模擬器：</strong> 點擊「填入示範廣東話訊息」再按「AI 解析」，系統會於本機自動遮蔽姓名、電話與室號（PDPO 合規），再自動定位屋邨並加入 3D 路線。</li>
+          <li><strong>➕ 手動／CSV 上載：</strong> 可直接點擊香港地圖選點，或上載機構中文 Excel／CSV（即使無經緯度亦會自動比對香港屋邨座標）。</li>
+        </ul>
+      </div>
+
+      <div class="tut-step">
+        <h4>
+          <span>第五步：精神健康安全提醒、RSW 覆核簽署與匯出精準時間 Excel</span>
+          <button class="tut-jump" data-target="safetyBoard">前往覆核 ↘</button>
+        </h4>
+        <ul>
+          <li><strong>🔔 探訪前安全簡報：</strong> 自動偵測 7 大精神健康／臨床禁忌並列出「⛔ 切勿做」與「✅ 建議做」；註冊社工按「✍️ 覆核確認」即寫入「📜 社署合規審計日誌」。</li>
+          <li><strong>📊 匯出 16 欄 Excel 更表：</strong> 按右上角「匯出 Excel 更表」，即下載含<strong>預計抵達時間、預計離開時間、規定時間窗、準時狀態與安全提醒</strong>的 UTF-8 BOM 表格。</li>
+        </ul>
+      </div>
+
+      <div style="text-align:center;margin-top:16px;">
+        <button id="closeTutorialBottomBtn" class="btn-primary" style="padding:10px 26px;font-size:14px;">明白，立即開始操作 CareRoute 3D</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -683,7 +769,9 @@
         { id: "SSP-015", estate: "澤安邨 富澤樓", lat: 22.3412, lng: 114.1645, elev: 82, liftAccess: false, service: "膳食送遞", slot: "PM", duration: 20, genderPref: "Any", continuity: "低", careNotes: "一般晚膳送遞，斜坡路段需注意保溫。" },
         { id: "SSP-016", estate: "元州邨 元泰樓", lat: 22.3366, lng: 114.1574, elev: 11, liftAccess: true, service: "家居清潔", slot: "PM", duration: 45, genderPref: "Any", continuity: "低", careNotes: "一般家居清潔。" },
         { id: "SSP-017", estate: "南昌邨 昌哲樓", lat: 22.3278, lng: 114.1582, elev: 6, liftAccess: true, service: "復康運動", slot: "PM", duration: 45, genderPref: "Any", continuity: "中", careNotes: "一般步行練習。" },
-        { id: "SSP-018", estate: "李鄭屋邨 忠孝樓", lat: 22.3396, lng: 114.1598, elev: 24, liftAccess: true, service: "個人照顧（沖涼）", slot: "PM", duration: 45, genderPref: "F", continuity: "高", careNotes: "獨居長者，有焦慮及情緒敏感記錄，敲門後請耐心等候。" }
+        { id: "SSP-018", estate: "李鄭屋邨 忠孝樓", lat: 22.3396, lng: 114.1598, elev: 24, liftAccess: true, service: "個人照顧（沖涼）", slot: "PM", duration: 45, genderPref: "F", continuity: "高", careNotes: "獨居長者，有焦慮及情緒敏感記錄，敲門後請耐心等候。" },
+        { id: "SSP-ACT1", estate: "🏛️ 麗閣邨服務中心（返中心帶活動）", lat: 22.3324, lng: 114.1560, elev: 6, liftAccess: true, service: "中心小組（長者認知訓練）", slot: "AM", duration: 60, twStart: 630, twEnd: 690, fixedTime: true, isCentreActivity: true, preferredWorker: "PCW-A", genderPref: "F", continuity: "高", careNotes: "固定時段 10:30–11:30 必須返回中心帶領 12 位長者認知訓練小組，需預留 10 分鐘準備物資。" },
+        { id: "SSP-ACT2", estate: "🏛️ 麗閣邨服務中心（返中心帶活動）", lat: 22.3324, lng: 114.1560, elev: 6, liftAccess: true, service: "中心活動（照顧者減壓茶聚）", slot: "PM", duration: 60, twStart: 870, twEnd: 930, fixedTime: true, isCentreActivity: true, preferredWorker: "PCW-D", genderPref: "F", continuity: "高", careNotes: "固定時段 14:30–15:30 必須返回中心帶領照顧者支援小組，組內有抑鬱及情緒敏感照顧者。" }
       ]
     },
     kt: {
@@ -706,7 +794,9 @@
         { id: "KT-009", estate: "秀茂坪南邨 秀旺樓", lat: 22.3174, lng: 114.2338, elev: 118, liftAccess: true, service: "復康運動", slot: "AM", duration: 45, genderPref: "Any", continuity: "中", careNotes: "一般復康運動。" },
         { id: "KT-010", estate: "啟業邨 啟賢樓", lat: 22.3292, lng: 114.2098, elev: 8, liftAccess: true, service: "膳食送遞", slot: "AM", duration: 20, genderPref: "Any", continuity: "低", careNotes: "一般午膳送遞。" },
         { id: "KT-011", estate: "順安邨 安逸樓", lat: 22.3278, lng: 114.2275, elev: 118, liftAccess: true, service: "個人照顧（沖涼）", slot: "PM", duration: 45, genderPref: "F", continuity: "高", careNotes: "抑鬱情緒低落，探訪時多加關懷傾聽。" },
-        { id: "KT-012", estate: "牛頭角上邨 常泰樓", lat: 22.3188, lng: 114.2178, elev: 26, liftAccess: true, service: "認知障礙支援", slot: "PM", duration: 60, genderPref: "F", continuity: "高", careNotes: "認知障礙症，用短句溝通。" }
+        { id: "KT-012", estate: "牛頭角上邨 常泰樓", lat: 22.3188, lng: 114.2178, elev: 26, liftAccess: true, service: "認知障礙支援", slot: "PM", duration: 60, genderPref: "F", continuity: "高", careNotes: "認知障礙症，用短句溝通。" },
+        { id: "KT-ACT1", estate: "🏛️ 翠屏南邨服務中心（返中心帶活動）", lat: 22.3136, lng: 114.2305, elev: 22, liftAccess: true, service: "中心小組（長者防跌健體操）", slot: "AM", duration: 60, twStart: 630, twEnd: 690, fixedTime: true, isCentreActivity: true, preferredWorker: "PCW-A", genderPref: "F", continuity: "高", careNotes: "固定時段 10:30–11:30 必須返回中心帶領防跌健體小組，留意參加者血壓與跌倒風險。" },
+        { id: "KT-ACT2", estate: "🏛️ 翠屏南邨服務中心（返中心帶活動）", lat: 22.3136, lng: 114.2305, elev: 22, liftAccess: true, service: "中心活動（認知障礙懷緬小組）", slot: "PM", duration: 60, twStart: 870, twEnd: 930, fixedTime: true, isCentreActivity: true, preferredWorker: "PCW-D", genderPref: "F", continuity: "高", careNotes: "固定時段 14:30–15:30 必須返回中心帶領認知障礙症懷緬小組。" }
       ]
     }
   };
@@ -1013,9 +1103,31 @@
       }
     }
 
+    function orderWithFixedCentre(startPt, slotStops, baseStartMin) {
+      const fixed = slotStops.filter(c => c.fixedTime).sort((a, b) => (a.twStart || 0) - (b.twStart || 0));
+      const flex = twoOptSlot(startPt, slotStops.filter(c => !c.fixedTime), prioritizeBarrierFree);
+      if (fixed.length === 0) return flex;
+      // Place flex stops that fit before the fixed centre activity, then the fixed activity, then remaining flex stops
+      const before = [], after = [];
+      let clk = baseStartMin, prev = startPt;
+      const firstFixedStart = fixed[0].twStart || (baseStartMin + 90);
+      flex.forEach(c => {
+        const legToC = calc3DWalk(prev, c, prioritizeBarrierFree).minutes;
+        const legBackToCentre = calc3DWalk(c, fixed[0], prioritizeBarrierFree).minutes;
+        if (clk + legToC + c.duration + legBackToCentre <= firstFixedStart) {
+          before.push(c);
+          clk += legToC + c.duration;
+          prev = c;
+        } else {
+          after.push(c);
+        }
+      });
+      return [...before, ...fixed, ...after];
+    }
+
     activeWorkers.forEach(w => {
-      const am = twoOptSlot(w.start, assignments[w.id].filter(c => c.slot === "AM"), prioritizeBarrierFree);
-      const pm = twoOptSlot(am.length > 0 ? am[am.length - 1] : w.start, assignments[w.id].filter(c => c.slot === "PM"), prioritizeBarrierFree);
+      const am = orderWithFixedCentre(w.start, assignments[w.id].filter(c => c.slot === "AM"), 540);
+      const pm = orderWithFixedCentre(am.length > 0 ? am[am.length - 1] : w.start, assignments[w.id].filter(c => c.slot === "PM"), 810);
       assignments[w.id] = [...am, ...pm];
     });
     return { assignments, unassigned, metrics: evaluatePlan(assignments, workers, prioritizeBarrierFree) };
@@ -1323,7 +1435,7 @@
           </div>
         </div>
         <div class="stop-meta">
-          <span>🩺 ${escapeHtml(s.service)}</span>
+          <span>${s.isCentreActivity ? "🏛️" : "🩺"} ${escapeHtml(s.service)}${s.isCentreActivity ? " <strong style=\"color:var(--gold-bright)\">（固定返中心）</strong>" : ""}</span>
           <span>⛰️ 海拔 ${s.elev}m</span>
           ${s.preferredWorker === w.id ? `<span class="badge badge-emerald">🔒 原配對留任</span>` : `<span class="badge badge-amber">🔄 彈性調配（原:${escapeHtml(s.preferredWorker || "-")}）</span>`}
           ${s.genderPref === "F" ? `<span style="color:var(--rose);font-weight:600;">♀ 限女照顧員</span>` : ""}
@@ -1458,18 +1570,26 @@
 
   document.getElementById("exportExcelBtn").onclick = () => {
     const plan = lastResult.optimized;
-    const headers = ["照顧員","次序","時段","匿名編號","屋邨／地點","服務類別","時長(分)","步行(分)","個案紀錄","系統安全禁忌提醒"];
+    const headers = ["照顧員","次序","時段","預計抵達時間","預計離開時間","規定時間窗","準時狀態","匿名編號","屋邨／地點","服務類別","時長(分)","上一段步行(分)","原配對狀態","社工覆核","個案紀錄","系統安全禁忌提醒"];
     const rows = [];
     currentWorkers.forEach(w => {
       const stops = plan.assignments[w.id] || [];
       const legs = plan.metrics.workerMetrics[w.id].legs;
       stops.forEach((s, idx) => {
+        const leg = legs[idx];
         const alerts = analyzeCaseReminders(s);
         const rem = alerts.map(a => `[${a.badge}] 切勿：${a.dont}`).join(" | ");
-        rows.push([w.label, idx+1, s.slot==="AM"?"上午":"下午", s.id, s.estate, s.service, s.duration, legs[idx].minutes, s.careNotes||"", rem].map(csvCell).join(","));
+        const twStr = `${fmtClock(s.twStart || 540)}-${fmtClock(s.twEnd || 1065)}`;
+        const statusStr = leg.lateMin > 0 ? `預計遲到 ${leg.lateMin} 分鐘` : "準時";
+        const relStr = s.preferredWorker === w.id ? "原配對留任" : `彈性調配(原:${s.preferredWorker || "-"})`;
+        const rswStr = alerts.length === 0 ? "常規" : (s.rswVerified ? `已覆核(${s.rswVerifiedAt})` : "待社工覆核");
+        rows.push([
+          w.label, idx+1, s.slot==="AM"?"上午":"下午", leg.etaStart, leg.etaEnd, twStr, statusStr,
+          s.id, s.estate, s.service, s.duration, leg.minutes, relStr, rswStr, s.careNotes||"", rem
+        ].map(csvCell).join(","));
       });
     });
-    downloadFile("\uFEFF" + [headers.join(","), ...rows].join("\n"), `CareRoute3D_優化更表連安全提醒_${currentDistrictKey}.csv`);
+    downloadFile("\uFEFF" + [headers.join(","), ...rows].join("\n"), `CareRoute3D_優化更表連時間與安全提醒_${currentDistrictKey}.csv`);
   };
 
   document.getElementById("csvUpload").onchange = (e) => {
@@ -1727,6 +1847,24 @@
       `📋 自動歸類：${id} ｜ ${slot === "AM" ? "上午" : "下午"} ｜ ${service} (${duration}分) ｜ ${genderPref === "F" ? "限女照顧員" : "不限"}\n` +
       `🔔 自動生成提醒：${alerts.map(a => a.badge).join("、") || "常規探訪"}`;
   };
+
+
+  const tutModal = document.getElementById("tutorialModal");
+  document.getElementById("openTutorialBtn").onclick = () => {
+    tutModal.classList.remove("hidden");
+    logAudit("檢視使用教學", "開啟系統內置互動教學指南");
+  };
+  const closeTut = () => tutModal.classList.add("hidden");
+  document.getElementById("closeTutorialBtn").onclick = closeTut;
+  document.getElementById("closeTutorialBottomBtn").onclick = closeTut;
+  tutModal.onclick = (e) => { if (e.target === tutModal) closeTut(); };
+  tutModal.querySelectorAll(".tut-jump").forEach(btn => {
+    btn.onclick = () => {
+      closeTut();
+      const el = document.getElementById(btn.dataset.target);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+  });
 
   loadStateFromLocal();
   if (auditLogs.length === 0) logAudit("系統啟動", "已載入香港地政總署地圖及零私隱排班引擎 v5.0");
