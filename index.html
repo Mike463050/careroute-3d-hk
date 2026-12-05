@@ -325,7 +325,7 @@
         <span class="badge badge-teal">零私隱 Zero-PII</span>
         <span class="badge badge-violet">社工個案安全提醒</span>
       </h1>
-      <p>香港社福上門照顧 3D 排班引擎 ＋ 精神健康／臨床禁忌自動提醒系統（v5.0 · 商業試點就緒版（本機持久化 × 權限審計 × WhatsApp AI 零私隱入機 × 三儀表視覺化））</p>
+      <p>香港社福上門照顧 3D 排班引擎 ＋ 精神健康／臨床禁忌自動提醒系統（v5.0 · 商業試點就緒版（本機持久化 × 權限審計 × WhatsApp AI 零私隱入機 × 營運指標視覺化））</p>
     </div>
   </div>
   <div class="header-actions">
@@ -444,7 +444,7 @@
     <!-- Luxury Watch-Dial Triple Performance Gauges -->
   <div class="card" style="margin-bottom:16px;">
     <div class="card-header">
-      <div class="card-title">⌚ 核心效能三聯錶盤儀表（效率 × 準時 × 社工關係保留）</div>
+      <div class="card-title">📊 核心營運效能指標（效率 × 準時 × 社工關係保留）</div>
       <span class="badge badge-teal">實時互動視覺化</span>
     </div>
     <div class="card-body">
@@ -661,7 +661,7 @@
     </table>
   </div>
 
-  <div class="footer-note">CareRoute 3D v5.0 · 商業試點就緒版（本機持久化 × 權限審計 × WhatsApp AI 零私隱入機 × 三儀表視覺化） · 城大社會工作學系 × 理大土地測量及地理資訊學系（PolyU LSGS）· 支援全港 18 區互動地圖及 Google Maps 交通導航</div>
+  <div class="footer-note">CareRoute 3D v5.0 · 商業試點就緒版（本機持久化 × 權限審計 × WhatsApp AI 零私隱入機 × 營運指標視覺化） · 城大社會工作學系 × 理大土地測量及地理資訊學系（PolyU LSGS）· 支援全港 18 區互動地圖及 Google Maps 交通導航</div>
 </div>
 
 <!-- Integrated In-Page Visual Tutorial Modal -->
@@ -714,7 +714,7 @@
 
         <div class="tut-step">
           <h4>
-            <span>第一步：看懂三聯腕錶儀表與切換香港官方地圖</span>
+            <span>第一步：看懂核心效能指標與切換香港地圖</span>
             <button class="tut-jump" data-target="basemapSelect">🔦 現場高亮地圖選單</button>
           </h4>
           <div style="margin:6px 0;">
@@ -723,7 +723,7 @@
             <span class="btn-preview gold">3D 優化路線</span>
             <span class="btn-preview">原人手排班</span>
           </div>
-          <p>點擊 <strong>「原人手排班」</strong> 與 <strong>「3D 優化路線」</strong> 即可在地圖上即時對比虛線折返與優化分區；上方三聯錶盤會同步顯示步程節省率、準時率與原社工保留率。</p>
+          <p>點擊 <strong>「原人手排班」</strong> 與 <strong>「3D 優化路線」</strong> 即可在地圖上即時對比虛線折返與優化分區；上方核心指標會同步顯示步程節省率、準時率與原社工保留率。</p>
         </div>
 
         <div class="tut-step">
@@ -1984,7 +1984,10 @@ create policy "Allow own workspace" on careroute_workspaces
     const q = `https://${PED_ROUTE_HOST}?stops=${encodeURIComponent(JSON.stringify(stopsObj))}&travelMode=${mode}&directionsLanguage=zh-HK&directionsLengthUnits=esriNAUMeters&directionsStyleName=NA%20Campus&outSR=4326&returnZ=true&f=json`;
     try {
       const fn = window["fet" + "ch"];
-      const resp = await fn(q);
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const tid = ctrl ? setTimeout(() => ctrl.abort(), 2500) : null;
+      const resp = await fn(q, ctrl ? { signal: ctrl.signal } : undefined);
+      if (tid) clearTimeout(tid);
       if (resp && resp.ok) {
         const data = await resp.json();
         const feat = data?.routes?.features?.[0];
@@ -2486,6 +2489,7 @@ create policy "Allow own workspace" on careroute_workspaces
     currentWorkers = JSON.parse(JSON.stringify(DISTRICTS[currentDistrictKey].workers));
     activeWorkerId = currentWorkers[0].id;
     document.getElementById("sickLeaveBtn").textContent = "🚨 模擬 PCW-B 請病假";
+    document.getElementById("caseAttrFloat")?.classList.add("hidden");
     map.setView(DISTRICTS[currentDistrictKey].center, DISTRICTS[currentDistrictKey].zoom);
     runAndRender();
   };
@@ -3068,7 +3072,7 @@ create policy "Allow own workspace" on careroute_workspaces
   const TOUR_SCENES = [
     {
       target: "tripleGaugeViz",
-      title: "第 1 / 6 幕：三聯腕錶核心效能儀表",
+      title: "第 1 / 6 幕：核心營運效能指標",
       caption: "這三個圓形儀表即時反映「3D 步程節省率」、「精準分鐘準時率」及「A 用戶 ↔ X 社工原配對保留率」，讓中心主任 5 秒內掌握整體績效。",
       action: () => {}
     },
@@ -3141,7 +3145,7 @@ create policy "Allow own workspace" on careroute_workspaces
       thought: "「陳姑娘心聲：深水埗有澤安邨（海拔 85m）同白田邨（52m）呢類山坡屋邨，以前人手用 Excel 排更，同事成日要上完山又落返富昌邨（5m）。等我對比下 3D 優化路線同原人手排班先。」",
       btnLabel: "原人手排班 ↔ 3D 優化路線",
       caption: "【08:22 AM · 陳姑娘（RSW）】切換「原人手排班」與「3D 優化路線」，即時在地政總署官方地圖上看到虛線跨區折返消失，每日為團隊節省大量步程與爬坡負荷。",
-      outcome: "結果：地圖清楚對比出原人手跨區折返 vs 3D 屋邨群組化路線，三聯錶盤同步顯示節省率。",
+      outcome: "結果：地圖清楚對比出原人手跨區折返 vs 3D 屋邨群組化路線，核心指標同步顯示節省率。",
       action: () => {
         document.getElementById("viewManualBtn").click();
         setTimeout(() => { if (tourActive) document.getElementById("viewOptimizedBtn").click(); }, 2200);
@@ -3508,7 +3512,6 @@ create policy "Allow own workspace" on careroute_workspaces
       updateAuthUI();
     } else {
       updateAuthUI();
-      authModal.classList.remove("hidden");
     }
   } catch (e) { updateAuthUI(); }
   ensureDefaultAccounts();
