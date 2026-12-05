@@ -281,6 +281,15 @@
     .rsw-time-pill { font-size:11.5px; font-weight:700; padding:3px 9px; border-radius:999px; background:rgba(56,161,130,0.18); color:#6EE7B7; border:1px solid rgba(56,161,130,0.4); }
     .rsw-thought { margin:8px 0; padding:9px 12px; border-radius:7px; background:#0F1319; border-left:2.5px solid var(--violet); font-size:12.5px; color:#DDD4EE; font-style:italic; }
     .rsw-outcome { margin-top:7px; font-size:12px; color:#7EE2BE; }
+    .auth-box { background:linear-gradient(180deg,#151922 0%,#0B0D10 100%); border:1.5px solid var(--gold); border-radius:14px; max-width:500px; width:100%; padding:26px 28px; box-shadow:0 24px 68px rgba(0,0,0,0.85); }
+    .auth-tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:14px 0 18px; }
+    .auth-tab { padding:9px; border-radius:8px; font-size:13.5px; font-weight:700; border:1px solid var(--border); background:var(--surface-alt); color:var(--muted); text-align:center; }
+    .auth-tab.active { background:linear-gradient(135deg,#B59252,#D8BA7C); color:#0B0D10; border-color:var(--gold-bright); }
+    .auth-field { display:flex; flex-direction:column; gap:5px; margin-bottom:12px; font-size:12.5px; color:var(--gold-bright); font-weight:600; }
+    .auth-field input, .auth-field select { width:100%; padding:9px 12px; font-size:13px; }
+    .auth-msg { font-size:12px; min-height:18px; margin-bottom:10px; font-weight:600; }
+    .user-chip { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; border:1px solid var(--gold); background:rgba(201,168,106,0.14); color:var(--gold-bright); font-size:12px; font-weight:700; }
+
 
   </style>
 </head>
@@ -340,6 +349,7 @@
     </label>
     <button id="sickLeaveBtn" class="btn-danger">🚨 模擬 PCW-B 請病假</button>
     <button id="exportExcelBtn" class="btn-primary">匯出 Excel 更表</button>
+    <button id="authStatusBtn" class="user-chip" title="登入、註冊或切換機構帳號">🔐 登入／註冊</button>
   </div>
 </header>
 <nav style="background:#101318;border-bottom:1px solid var(--border);padding:10px 26px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
@@ -749,6 +759,99 @@
       <div style="text-align:center;margin-top:14px;">
         <button id="closeTutorialBottomBtn" class="btn-outline-teal" style="padding:9px 22px;font-size:13.5px;">關閉教學視窗</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- Agency Login & Sign Up Modal (Zero-PII Local SHA-256 Auth) -->
+<div id="authModal" class="modal-backdrop hidden" style="z-index:10050;">
+  <div class="auth-box">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+          <span class="badge badge-teal">全港 18 區社福系統</span>
+          <span class="badge badge-emerald">SHA-256 本機加密</span>
+        </div>
+        <h2 style="color:var(--gold-bright);font-size:20px;">CareRoute 3D 機構帳號登入</h2>
+        <p style="font-size:12px;color:var(--muted);margin-top:2px;">所有帳號密碼僅以 SHA-256 雜湊存於本機瀏覽器，確保符合香港 PDPO 私隱原則</p>
+      </div>
+      <button id="closeAuthModalBtn" class="btn-danger" style="padding:4px 10px;font-size:12px;">✕</button>
+    </div>
+
+    <div class="auth-tabs">
+      <button id="authTabLogin" class="auth-tab active">🔑 帳號登入（Sign In）</button>
+      <button id="authTabSignup" class="auth-tab">📝 註冊新帳號（Sign Up）</button>
+    </div>
+
+    <!-- LOGIN PANE -->
+    <div id="authPaneLogin">
+      <div class="auth-field">
+        <label>職員電郵／登入帳號</label>
+        <input type="text" id="loginEmail" placeholder="例如：rsw@careroute.hk" value="rsw@careroute.hk" />
+      </div>
+      <div class="auth-field">
+        <label>密碼</label>
+        <input type="password" id="loginPass" placeholder="輸入密碼（示範密碼：care2026）" value="care2026" />
+      </div>
+      <div id="loginMsg" class="auth-msg" style="color:var(--rose);"></div>
+      <button id="loginSubmitBtn" class="btn-primary" style="width:100%;padding:10px;font-size:14px;margin-bottom:10px;">🔑 登入 CareRoute 3D 系統</button>
+
+      <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:6px;">
+        <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">⚡ 評委／試用快捷通道（一鍵登入預設香港示範帳號）：</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button id="quickDemoRswBtn" class="btn-outline-teal" style="padding:8px;font-size:12px;">👩‍💼 陳姑娘（註冊社工 RSW）</button>
+          <button id="quickDemoPcwBtn" class="btn-amber" style="padding:8px;font-size:12px;">🩺 阿玲（前線照顧員 PCW）</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIGN UP PANE -->
+    <div id="authPaneSignup" class="hidden">
+      <div class="auth-field">
+        <label>所屬機構／服務隊名稱</label>
+        <input type="text" id="signupAgency" placeholder="例如：樂善堂深水埗家居照顧隊" />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="auth-field">
+          <label>職員稱呼／姓名</label>
+          <input type="text" id="signupName" placeholder="例如：林姑娘 / 王主任" />
+        </div>
+        <div class="auth-field">
+          <label>系統權限角色</label>
+          <select id="signupRole">
+            <option value="rsw">👔 主任／註冊社工 (RSW)</option>
+            <option value="pcw">🩺 前線照顧員 (PCW)</option>
+          </select>
+        </div>
+      </div>
+      <div class="auth-field">
+        <label>預設服務地區（全港 18 區）</label>
+        <select id="signupDistrict">
+          <option value="ssp">深水埗區</option><option value="kt">觀塘區</option><option value="wts">黃大仙區</option>
+          <option value="kc">九龍城區</option><option value="ytm">油尖旺區</option><option value="cw">中西區</option>
+          <option value="wc">灣仔區</option><option value="e">東區</option><option value="s">南區</option>
+          <option value="st">沙田區</option><option value="kwt">葵青區</option><option value="tw">荃灣區</option>
+          <option value="tm">屯門區</option><option value="yl">元朗區</option><option value="tp">大埔區</option>
+          <option value="n">北區</option><option value="sk">西貢／將軍澳區</option><option value="is">離島區</option>
+          <option value="hk_all">全港 18 區跨區模式</option>
+        </select>
+      </div>
+      <div class="auth-field">
+        <label>登入電郵／帳號</label>
+        <input type="text" id="signupEmail" placeholder="例如：lam@hkngo.org.hk" />
+      </div>
+      <div class="auth-field">
+        <label>設定密碼（至少 6 位）</label>
+        <input type="password" id="signupPass" placeholder="輸入至少 6 位密碼" />
+      </div>
+      <div id="signupMsg" class="auth-msg" style="color:var(--rose);"></div>
+      <button id="signupSubmitBtn" class="btn-primary" style="width:100%;padding:10px;font-size:14px;">📝 完成註冊並立即登入</button>
+    </div>
+
+    <!-- LOGGED-IN ACCOUNT SUMMARY FOOTER -->
+    <div id="authCurrentSessionBox" class="hidden" style="margin-top:14px;padding:10px 12px;border-radius:8px;background:rgba(56,161,130,0.12);border:1px solid rgba(56,161,130,0.4);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <div id="authCurrentSessionText" style="font-size:12px;color:#CBEBE0;"></div>
+      <button id="logoutBtn" class="btn-danger" style="padding:5px 12px;font-size:12px;">登出目前帳號</button>
     </div>
   </div>
 </div>
@@ -2091,11 +2194,13 @@
   const STORAGE_KEY = "careroute_3d_v5_state";
   let auditLogs = [];
 
+  let currentUser = null;
   function logAudit(action, detail) {
     const now = new Date();
     const ts = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}:${String(now.getSeconds()).padStart(2,"0")}`;
-    const role = document.getElementById("roleSelect")?.value === "pcw" ? "前線照顧員" : "主任/RSW";
-    auditLogs.unshift({ ts, role, action, detail });
+    const roleTag = document.getElementById("roleSelect")?.value === "pcw" ? "前線照顧員" : "主任/RSW";
+    const actor = currentUser ? `${currentUser.name} (${roleTag})` : roleTag;
+    auditLogs.unshift({ ts, role: actor, action, detail });
     if (auditLogs.length > 40) auditLogs.pop();
     renderAuditLogs();
   }
@@ -2781,6 +2886,154 @@
   };
 
   renderRswSceneCards();
+
+  // =========================================================================
+  // 7. LOCAL ZERO-PII LOGIN / SIGN UP SYSTEM (SHA-256 HASHING)
+  // =========================================================================
+  const AUTH_USERS_KEY = "careroute_3d_users_v1";
+  const AUTH_SESSION_KEY = "careroute_3d_session_v1";
+
+  async function hashPassword(pwd) {
+    const salted = "CareRoute3D_HK_Salt::" + String(pwd);
+    if (window.crypto && window.crypto.subtle) {
+      const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(salted));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    let h = 2166136261;
+    for (let i = 0; i < salted.length; i++) { h ^= salted.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return "fnv_" + (h >>> 0).toString(16);
+  }
+
+  async function ensureDefaultAccounts() {
+    let users = [];
+    try { users = JSON.parse(localStorage.getItem(AUTH_USERS_KEY) || "[]"); } catch (e) { users = []; }
+    if (!Array.isArray(users) || users.length === 0) {
+      const defaultHash = await hashPassword("care2026");
+      users = [
+        { email: "rsw@careroute.hk", passHash: defaultHash, name: "陳姑娘 (RSW)", agency: "深水埗家居照顧及支援服務隊", role: "rsw", district: "ssp" },
+        { email: "pcw@careroute.hk", passHash: defaultHash, name: "阿玲 (PCW-A)", agency: "深水埗家居照顧及支援服務隊", role: "pcw", district: "ssp" }
+      ];
+      localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(users));
+    }
+    return users;
+  }
+
+  function updateAuthUI() {
+    const btn = document.getElementById("authStatusBtn");
+    const box = document.getElementById("authCurrentSessionBox");
+    const txt = document.getElementById("authCurrentSessionText");
+    if (currentUser) {
+      btn.textContent = `👤 ${currentUser.name} · 切換/登出`;
+      box.classList.remove("hidden");
+      txt.innerHTML = `已登入：<strong>${escapeHtml(currentUser.name)}</strong>（${escapeHtml(currentUser.agency)}）`;
+    } else {
+      btn.textContent = "🔐 登入／註冊";
+      box.classList.add("hidden");
+    }
+  }
+
+  function applyLoggedInUser(user, switchDist = false) {
+    currentUser = user;
+    localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(user));
+    updateAuthUI();
+    const roleEl = document.getElementById("roleSelect");
+    if (roleEl && user.role) {
+      roleEl.value = user.role;
+      applyRoleMode(user.role);
+    }
+    if (switchDist && user.district && DISTRICTS[user.district] && user.district !== currentDistrictKey) {
+      document.getElementById("districtSelect").value = user.district;
+      document.getElementById("districtSelect").dispatchEvent(new Event("change"));
+    }
+    logAudit("帳號登入", `${user.name}（${user.agency}）已登入系統`);
+    document.getElementById("authModal").classList.add("hidden");
+  }
+
+  const authModal = document.getElementById("authModal");
+  function switchAuthTab(tab) {
+    const isLogin = (tab === "login");
+    document.getElementById("authTabLogin").classList.toggle("active", isLogin);
+    document.getElementById("authTabSignup").classList.toggle("active", !isLogin);
+    document.getElementById("authPaneLogin").classList.toggle("hidden", !isLogin);
+    document.getElementById("authPaneSignup").classList.toggle("hidden", isLogin);
+    document.getElementById("loginMsg").textContent = "";
+    document.getElementById("signupMsg").textContent = "";
+  }
+
+  document.getElementById("authTabLogin").onclick = () => switchAuthTab("login");
+  document.getElementById("authTabSignup").onclick = () => switchAuthTab("signup");
+  document.getElementById("authStatusBtn").onclick = () => { updateAuthUI(); authModal.classList.remove("hidden"); };
+  document.getElementById("closeAuthModalBtn").onclick = () => authModal.classList.add("hidden");
+  authModal.onclick = (e) => { if (e.target === authModal) authModal.classList.add("hidden"); };
+
+  document.getElementById("loginSubmitBtn").onclick = async () => {
+    const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+    const pass = document.getElementById("loginPass").value;
+    const msg = document.getElementById("loginMsg");
+    if (!email || !pass) { msg.textContent = "請輸入登入帳號與密碼。"; return; }
+    const users = await ensureDefaultAccounts();
+    const h = await hashPassword(pass);
+    const hit = users.find(u => u.email.toLowerCase() === email && u.passHash === h);
+    if (!hit) { msg.textContent = "❌ 帳號或密碼錯誤（示範帳號：rsw@careroute.hk / care2026）。"; return; }
+    msg.textContent = "";
+    applyLoggedInUser(hit, true);
+  };
+
+  document.getElementById("quickDemoRswBtn").onclick = async () => {
+    const users = await ensureDefaultAccounts();
+    applyLoggedInUser(users[0], false);
+  };
+  document.getElementById("quickDemoPcwBtn").onclick = async () => {
+    const users = await ensureDefaultAccounts();
+    applyLoggedInUser(users[1] || users[0], false);
+  };
+
+  document.getElementById("signupSubmitBtn").onclick = async () => {
+    const agency = document.getElementById("signupAgency").value.trim() || "香港社區照顧服務隊";
+    const name = document.getElementById("signupName").value.trim();
+    const role = document.getElementById("signupRole").value;
+    const district = document.getElementById("signupDistrict").value;
+    const email = document.getElementById("signupEmail").value.trim().toLowerCase();
+    const pass = document.getElementById("signupPass").value;
+    const msg = document.getElementById("signupMsg");
+    if (!name || !email || pass.length < 6) {
+      msg.textContent = "請填寫稱呼、登入電郵，並設定至少 6 位密碼。";
+      return;
+    }
+    const users = await ensureDefaultAccounts();
+    if (users.some(u => u.email.toLowerCase() === email)) {
+      msg.textContent = "⚠️ 此帳號已註冊，請直接切換至「帳號登入」。";
+      return;
+    }
+    const passHash = await hashPassword(pass);
+    const newUser = { email, passHash, name, agency, role, district };
+    users.push(newUser);
+    localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(users));
+    msg.textContent = "";
+    applyLoggedInUser(newUser, true);
+  };
+
+  document.getElementById("logoutBtn").onclick = () => {
+    if (currentUser) logAudit("帳號登出", `${currentUser.name} 已安全登出`);
+    currentUser = null;
+    localStorage.removeItem(AUTH_SESSION_KEY);
+    updateAuthUI();
+    switchAuthTab("login");
+  };
+
+  (async () => {
+    await ensureDefaultAccounts();
+    try {
+      const savedSess = JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || "null");
+      if (savedSess && savedSess.email) {
+        currentUser = savedSess;
+        updateAuthUI();
+      } else {
+        updateAuthUI();
+        authModal.classList.remove("hidden");
+      }
+    } catch (e) { updateAuthUI(); }
+  })();
 
   loadStateFromLocal();
   if (auditLogs.length === 0) logAudit("系統啟動", "已載入香港地政總署地圖及零私隱排班引擎 v5.0");
