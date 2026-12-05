@@ -304,7 +304,6 @@
       <h1>
         CareRoute 3D
         <span class="badge badge-teal">零私隱 Zero-PII</span>
-        <span class="badge badge-emerald">香港地政總署官方地圖 API</span>
         <span class="badge badge-violet">社工個案安全提醒</span>
       </h1>
       <p>香港社福上門照顧 3D 排班引擎 ＋ 精神健康／臨床禁忌自動提醒系統（v5.0 · 商業試點就緒版（本機持久化 × 權限審計 × WhatsApp AI 零私隱入機 × 三儀表視覺化））</p>
@@ -641,7 +640,7 @@
     </table>
   </div>
 
-  <div class="footer-note">CareRoute 3D v5.0 · 商業試點就緒版（本機持久化 × 權限審計 × WhatsApp AI 零私隱入機 × 三儀表視覺化） · 城大社會工作學系 × 理大土地測量及地理資訊學系（PolyU LSGS）· 支援香港地政總署官方地圖 API（Map from Lands Department）及 Google 地圖</div>
+  <div class="footer-note">CareRoute 3D v5.0 · 商業試點就緒版（本機持久化 × 權限審計 × WhatsApp AI 零私隱入機 × 三儀表視覺化） · 城大社會工作學系 × 理大土地測量及地理資訊學系（PolyU LSGS）· 支援全港 18 區互動地圖及 Google Maps 交通導航</div>
 </div>
 
 <!-- Integrated In-Page Visual Tutorial Modal -->
@@ -2227,7 +2226,7 @@
     reader.readAsText(file, "UTF-8");
   };
 
-  document.getElementById("basemapSelect").onchange = (e) => switchBasemap(e.target.value);
+  document.getElementById("basemapSelect").onchange = (e) => { switchBasemap(e.target.value); saveStateToLocal(); };
   document.getElementById("scrollAddCaseBtn").onclick = () => document.getElementById("addCasePanel").scrollIntoView({ behavior: "smooth" });
   document.getElementById("districtSelect").onchange = (e) => {
     currentDistrictKey = e.target.value;
@@ -2296,39 +2295,77 @@
     `).join("") || `<div style="color:var(--muted);">尚無操作紀錄。</div>`;
   }
 
+  function getActiveStorageKey() {
+    if (currentUser && currentUser.email) {
+      return `careroute_3d_user_state::${currentUser.email.toLowerCase()}`;
+    }
+    return STORAGE_KEY;
+  }
+
   function saveStateToLocal() {
     try {
+      const now = new Date();
+      const hhmm = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
       const payload = {
         district: currentDistrictKey,
         cases: currentCases,
-        auditLogs: auditLogs.slice(0, 20),
+        workers: currentWorkers,
+        auditLogs: auditLogs.slice(0, 40),
         voucherPrice: document.getElementById("voucherPrice").value,
         continuityWeight: document.getElementById("continuityWeight").value,
-        lockHighContinuity: document.getElementById("lockHighContinuity").checked
+        lockHighContinuity: document.getElementById("lockHighContinuity").checked,
+        enforceGender: document.getElementById("enforceGender").checked,
+        prioritizeBarrierFree: document.getElementById("prioritizeBarrierFree").checked,
+        basemap: document.getElementById("basemapSelect").value,
+        role: document.getElementById("roleSelect").value,
+        savedAt: now.toISOString()
       };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      localStorage.setItem(getActiveStorageKey(), JSON.stringify(payload));
       const b = document.getElementById("saveStatusBadge");
-      if (b) b.textContent = "💾 已自動存檔（重新整理不遺失）";
+      if (b) {
+        b.textContent = currentUser
+          ? `💾 已自動存檔至帳號（${currentUser.name} · ${hhmm}）`
+          : `💾 已自動存檔（${hhmm} · 重新整理不遺失）`;
+      }
     } catch (e) {}
   }
 
   function loadStateFromLocal() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
+      const raw = localStorage.getItem(getActiveStorageKey());
+      if (!raw) return false;
       const st = JSON.parse(raw);
       if (st.district && DISTRICTS[st.district]) {
         currentDistrictKey = st.district;
         document.getElementById("districtSelect").value = st.district;
-        currentWorkers = JSON.parse(JSON.stringify(DISTRICTS[st.district].workers));
         map.setView(DISTRICTS[st.district].center, DISTRICTS[st.district].zoom);
+      }
+      if (Array.isArray(st.workers) && st.workers.length > 0) {
+        currentWorkers = st.workers;
+      } else if (DISTRICTS[currentDistrictKey]) {
+        currentWorkers = JSON.parse(JSON.stringify(DISTRICTS[currentDistrictKey].workers));
       }
       if (Array.isArray(st.cases) && st.cases.length > 0) currentCases = st.cases;
       if (Array.isArray(st.auditLogs)) auditLogs = st.auditLogs;
       if (st.voucherPrice) document.getElementById("voucherPrice").value = st.voucherPrice;
       if (st.continuityWeight !== undefined) document.getElementById("continuityWeight").value = st.continuityWeight;
       if (st.lockHighContinuity !== undefined) document.getElementById("lockHighContinuity").checked = st.lockHighContinuity;
-    } catch (e) {}
+      if (st.enforceGender !== undefined) document.getElementById("enforceGender").checked = st.enforceGender;
+      if (st.prioritizeBarrierFree !== undefined) document.getElementById("prioritizeBarrierFree").checked = st.prioritizeBarrierFree;
+      if (st.basemap && BASEMAPS[st.basemap]) {
+        document.getElementById("basemapSelect").value = st.basemap;
+        switchBasemap(st.basemap);
+      }
+      if (st.role) {
+        document.getElementById("roleSelect").value = st.role;
+        applyRoleMode(st.role, true);
+      }
+      const wSick = currentWorkers.find(w => w.id === "PCW-B") || currentWorkers[1];
+      if (wSick) {
+        document.getElementById("sickLeaveBtn").textContent = wSick.sick ? `✅ 恢復 ${wSick.id} 出勤` : `🚨 模擬 ${wSick.id} 請病假`;
+      }
+      return true;
+    } catch (e) { return false; }
   }
 
   function renderTripleGauges(timePct, onTimeRate, keptPct) {
@@ -2357,13 +2394,16 @@
       makeGauge("原社工關係保留率", keptPct, "#BCA2EA", "A 用戶 ↔ X 社工不拆散比率");
   }
 
-  function applyRoleMode(role) {
+  function applyRoleMode(role, silent = false) {
     const isPCW = (role === "pcw");
     ["addCasePanel", "waAuditSection"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.classList.toggle("hidden", isPCW);
     });
-    logAudit("切換系統角色", isPCW ? "前線照顧員精簡模式" : "中心主任／註冊社工完整模式");
+    if (!silent) {
+      logAudit("切換系統角色", isPCW ? "前線照顧員精簡模式" : "中心主任／註冊社工完整模式");
+      saveStateToLocal();
+    }
   }
 
   document.getElementById("roleSelect").onchange = (e) => applyRoleMode(e.target.value);
@@ -2593,7 +2633,7 @@
   };
 
   document.getElementById("resetStorageBtn").onclick = () => {
-    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(getActiveStorageKey());
     currentCases = JSON.parse(JSON.stringify(DISTRICTS[currentDistrictKey].cases));
     currentWorkers = JSON.parse(JSON.stringify(DISTRICTS[currentDistrictKey].workers));
     auditLogs = [];
@@ -2690,7 +2730,7 @@
     {
       target: "viewManualBtn",
       title: "第 2 / 6 幕：香港地政總署地圖與路線對比",
-      caption: "點擊「原人手排班」與「3D 優化路線」可即時對比虛線折返與分區優化；地圖已接入香港地政總署官方地圖 API，並可切換航拍衛星圖。",
+      caption: "點擊「原人手排班」與「3D 優化路線」可即時對比虛線折返與分區優化；地圖覆蓋全港 18 區，並可自由切換街道圖、暗黑圖與衛星圖。",
       action: () => {
         document.getElementById("viewManualBtn").click();
         setTimeout(() => { if (tourActive) document.getElementById("viewOptimizedBtn").click(); }, 2200);
@@ -3015,19 +3055,32 @@
   }
 
   function applyLoggedInUser(user, switchDist = false) {
+    if (currentUser && currentUser.email !== user.email) {
+      saveStateToLocal();
+    }
     currentUser = user;
     localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(user));
     updateAuthUI();
-    const roleEl = document.getElementById("roleSelect");
-    if (roleEl && user.role) {
-      roleEl.value = user.role;
-      applyRoleMode(user.role);
+
+    // Load this user's own saved workspace if it exists; otherwise initialize with their district & role
+    const restored = loadStateFromLocal();
+    if (!restored) {
+      const targetDist = (user.district && DISTRICTS[user.district]) ? user.district : currentDistrictKey;
+      currentDistrictKey = targetDist;
+      document.getElementById("districtSelect").value = targetDist;
+      currentCases = JSON.parse(JSON.stringify(DISTRICTS[targetDist].cases));
+      currentWorkers = JSON.parse(JSON.stringify(DISTRICTS[targetDist].workers));
+      activeWorkerId = currentWorkers[0].id;
+      auditLogs = [];
+      map.setView(DISTRICTS[targetDist].center, DISTRICTS[targetDist].zoom);
+      if (user.role) {
+        document.getElementById("roleSelect").value = user.role;
+        applyRoleMode(user.role, true);
+      }
     }
-    if (switchDist && user.district && DISTRICTS[user.district] && user.district !== currentDistrictKey) {
-      document.getElementById("districtSelect").value = user.district;
-      document.getElementById("districtSelect").dispatchEvent(new Event("change"));
-    }
-    logAudit("帳號登入", `${user.name}（${user.agency}）已登入系統`);
+    logAudit("帳號登入", `${user.name}（${user.agency}）已登入，${restored ? "已自動還原帳號存檔" : "已建立專屬帳號存檔"}`);
+    runAndRender();
+    saveStateToLocal();
     document.getElementById("authModal").classList.add("hidden");
   }
 
@@ -3103,22 +3156,20 @@
     switchAuthTab("login");
   };
 
-  (async () => {
-    await ensureDefaultAccounts();
-    try {
-      const savedSess = JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || "null");
-      if (savedSess && savedSess.email) {
-        currentUser = savedSess;
-        updateAuthUI();
-      } else {
-        updateAuthUI();
-        authModal.classList.remove("hidden");
-      }
-    } catch (e) { updateAuthUI(); }
-  })();
+  try {
+    const savedSess = JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || "null");
+    if (savedSess && savedSess.email) {
+      currentUser = savedSess;
+      updateAuthUI();
+    } else {
+      updateAuthUI();
+      authModal.classList.remove("hidden");
+    }
+  } catch (e) { updateAuthUI(); }
+  ensureDefaultAccounts();
 
   loadStateFromLocal();
-  if (auditLogs.length === 0) logAudit("系統啟動", "已載入香港地政總署地圖及零私隱排班引擎 v5.0");
+  if (auditLogs.length === 0) logAudit("系統啟動", "已載入全港 18 區零私隱 3D 排班引擎 v5.1");
   renderAuditLogs();
   runAndRender();
 })();
