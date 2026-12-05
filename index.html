@@ -211,7 +211,10 @@
     .stop-meta { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
     .reminder-box { margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: rgba(223,110,120,0.1); border: 1px solid rgba(223,110,120,0.35); font-size: 12px; }
     .reminder-box.mental { background: rgba(188,162,234,0.1); border-color: rgba(188,162,234,0.35); }
-    .transit-chip { font-size: 11px; color: var(--gold-bright); background: rgba(201,168,106,0.08); border: 1px dashed rgba(201,168,106,0.35); padding: 4px 10px; border-radius: 6px; margin: -2px 0 -2px 18px; display: inline-flex; align-items: center; gap: 6px; width: fit-content; }
+    .transit-chip { font-size: 11.5px; color: var(--text); background: rgba(201,168,106,0.07); border: 1px dashed rgba(201,168,106,0.4); border-left: 3px solid var(--gold); padding: 7px 11px; border-radius: 7px; margin: -2px 0 -2px 10px; display: flex; flex-direction: column; gap: 4px; }
+    .transit-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+    .transit-link { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(201,168,106,0.45); background: #141820; color: var(--gold-bright); text-decoration: none; display: inline-flex; align-items: center; gap: 3px; }
+    .transit-link:hover { background: var(--gold); color: #0B0D10; }
     .form-card { margin-top: 18px; }
     .form-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
     @media (max-width: 960px) { .form-grid { grid-template-columns: repeat(2, 1fr); } }
@@ -460,10 +463,10 @@
         <div class="map-controls">
           <select id="basemapSelect" title="切換線上地圖底圖 API">
             <option value="hkgov">香港政府官方地圖（地政總署 LandsD）</option>
-            <option value="dark">典雅暗黑街道圖（CARTO Dark Matter）</option>
-            <option value="voyager">清晰日間街道圖（CARTO Voyager）</option>
+            <option value="esri_street">清晰日間街道圖（Esri World Street）</option>
+            <option value="esri_dark">典雅暗黑街道圖（Esri Dark Gray）</option>
             <option value="hksat">香港政府航拍衛星圖（地政總署）</option>
-            <option value="esri">全球高清衛星圖（Esri World Imagery）</option>
+            <option value="esri_sat">全球高清衛星圖（Esri World Imagery）</option>
           </select>
           <button id="viewOptimizedBtn" class="map-tab active">3D 優化路線</button>
           <button id="viewManualBtn" class="map-tab">原人手排班</button>
@@ -497,6 +500,7 @@
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
           <button id="copyWorkerWaBtn" class="btn-primary" style="padding:6px 12px;font-size:12px;">📲 一鍵複製當前 PCW WhatsApp 更表</button>
           <button id="copyAllWaBtn" class="btn-outline-teal" style="padding:6px 12px;font-size:12px;">📋 複製全隊 WhatsApp 派更總表</button>
+          <a id="openFullGmapBtn" href="#" target="_blank" rel="noopener" class="btn-amber" style="padding:6px 12px;font-size:12px;border-radius:6px;border:1px solid rgba(201,168,106,0.45);text-decoration:none;display:inline-flex;align-items:center;gap:4px;">🧭 開啟全日 Google Maps 導航</a>
           <span id="waCopyFeedback" style="font-size:11.5px;color:#6EE7B7;font-weight:600;"></span>
         </div>
         <div id="timeline" class="timeline"></div>
@@ -1307,23 +1311,28 @@
   });
   const hkSatGroup = L.layerGroup([hkSatBase, hkSatLabel]);
 
-  const darkLayer = L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-    attribution: "&copy; OpenStreetMap &copy; CARTO", subdomains: "abcd", maxZoom: 20
+  const ESRI_HOST = "server.arcgisonline.com/ArcGIS/rest/services";
+  const esriStreetLayer = L.tileLayer(`https://${ESRI_HOST}/World_Street_Map/MapServer/tile/{z}/{y}/{x}`, {
+    attribution: "Tiles &copy; Esri", maxNativeZoom: 18, maxZoom: 20
   });
-  const voyagerLayer = L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-    attribution: "&copy; OpenStreetMap &copy; CARTO", subdomains: "abcd", maxZoom: 20
+  const esriDarkBase = L.tileLayer(`https://${ESRI_HOST}/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}`, {
+    attribution: "Tiles &copy; Esri", maxNativeZoom: 16, maxZoom: 20
   });
-  const esriSatLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+  const esriDarkRef = L.tileLayer(`https://${ESRI_HOST}/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}`, {
+    maxNativeZoom: 16, maxZoom: 20, zIndex: 250
+  });
+  const esriDarkGroup = L.layerGroup([esriDarkBase, esriDarkRef]);
+  const esriSatLayer = L.tileLayer(`https://${ESRI_HOST}/World_Imagery/MapServer/tile/{z}/{y}/{x}`, {
     attribution: "Tiles &copy; Esri", maxNativeZoom: 18, maxZoom: 20
   });
 
-  const BASEMAPS = { hkgov: hkGovGroup, dark: darkLayer, voyager: voyagerLayer, hksat: hkSatGroup, esri: esriSatLayer };
+  const BASEMAPS = { hkgov: hkGovGroup, esri_street: esriStreetLayer, esri_dark: esriDarkGroup, hksat: hkSatGroup, esri_sat: esriSatLayer };
   const BASEMAP_LABELS = {
     hkgov: "底圖：香港地政總署官方地圖 (LandsD)",
-    dark: "底圖：典雅暗黑街道圖 (CARTO Dark)",
-    voyager: "底圖：清晰日間街道圖 (CARTO Voyager)",
+    esri_street: "底圖：清晰日間街道圖 (Esri World Street)",
+    esri_dark: "底圖：典雅暗黑街道圖 (Esri Dark Gray)",
     hksat: "底圖：香港地政總署航拍衛星圖 (LandsD)",
-    esri: "底圖：全球高清衛星圖 (Esri)"
+    esri_sat: "底圖：全球高清衛星圖 (Esri World Imagery)"
   };
   let activeBasemap = hkGovGroup.addTo(map);
 
@@ -1332,23 +1341,23 @@
   hkGovBase.on("tileerror", () => {
     hkErr++;
     if (hkErr === 4 && document.getElementById("basemapSelect").value === "hkgov") {
-      switchBasemap("dark");
-      document.getElementById("basemapSelect").value = "dark";
+      switchBasemap("esri_street");
+      document.getElementById("basemapSelect").value = "esri_street";
     }
   });
   hkSatBase.on("tileerror", () => {
     satErr++;
     if (satErr === 4 && document.getElementById("basemapSelect").value === "hksat") {
-      switchBasemap("esri");
-      document.getElementById("basemapSelect").value = "esri";
+      switchBasemap("esri_sat");
+      document.getElementById("basemapSelect").value = "esri_sat";
     }
   });
 
   function switchBasemap(key) {
     if (activeBasemap) map.removeLayer(activeBasemap);
-    activeBasemap = BASEMAPS[key] || darkLayer;
+    activeBasemap = BASEMAPS[key] || esriStreetLayer;
     activeBasemap.addTo(map);
-    document.getElementById("mapStatusBadge").textContent = BASEMAP_LABELS[key] || BASEMAP_LABELS.dark;
+    document.getElementById("mapStatusBadge").textContent = BASEMAP_LABELS[key] || BASEMAP_LABELS.esri_street;
   }
 
   const routeLayerGroup = L.layerGroup().addTo(map);
@@ -1379,6 +1388,54 @@
     if (prioritizeBarrierFree && to.liftAccess === false && elevGain > 15) walkMin += Math.min(6, elevGain * 0.08);
     if (walkM > 1200) walkMin = Math.min(walkMin, 6 + (walkM / 1000) * 3.2);
     return { minutes: Math.round(walkMin * 10) / 10, meters: Math.round(walkM), elevGain: Math.round(elevGain) };
+  }
+
+  const GMAP_DIR_BASE = "https://maps.google.com/maps?f=d";
+
+  function buildGmapLegUrl(fromPt, toPt, mode) {
+    const flag = mode === "transit" ? "r" : (mode === "driving" ? "d" : "w");
+    return `${GMAP_DIR_BASE}&saddr=${fromPt.lat},${fromPt.lng}&daddr=${toPt.lat},${toPt.lng}&dirflg=${flag}`;
+  }
+
+  function buildGmapFullDayUrl(startPt, stops) {
+    if (!stops || stops.length === 0) return GMAP_DIR_BASE;
+    const legs = stops.map(s => `${s.lat},${s.lng}`).join("+to:");
+    return `${GMAP_DIR_BASE}&saddr=${startPt.lat},${startPt.lng}&daddr=${legs}&dirflg=w`;
+  }
+
+  function getTransportSuggestion(fromPt, toPt, leg) {
+    const m = leg.meters;
+    const elev = leg.elevGain || 0;
+    const noLift = (toPt.liftAccess === false);
+    if (m <= 650 && elev < 25) {
+      return {
+        mode: "🚶 建議步行（最快捷）",
+        detail: `平路／屋邨有蓋通道步行約 ${leg.minutes} 分鐘（${m}m）`,
+        primaryNav: "walking"
+      };
+    }
+    if (m <= 1050 && elev >= 25) {
+      const busMin = Math.max(4, Math.round(m / 240) + 3);
+      return {
+        mode: noLift ? "🚐 建議搭專線小巴／接駁巴士（避開無升降機斜坡）" : "🚶 步行（善用屋邨升降機塔）或 🚐 專線小巴",
+        detail: `上斜 +${elev}m（步行約 ${leg.minutes} 分｜小巴／巴士約 ${busMin} 分）`,
+        primaryNav: "transit"
+      };
+    }
+    if (m <= 2400) {
+      const busMin = Math.max(6, Math.round(m / 280) + 4);
+      return {
+        mode: "🚌 建議乘搭巴士／專線小巴",
+        detail: `距離約 ${(m/1000).toFixed(1)}km${elev > 15 ? ` · 上斜 +${elev}m` : ""}（搭車約 ${busMin} 分｜步行約 ${leg.minutes} 分）`,
+        primaryNav: "transit"
+      };
+    }
+    const mtrMin = Math.max(10, Math.round(m / 450) + 6);
+    return {
+      mode: "🚇 建議乘搭港鐵（MTR）／巴士跨區轉乘",
+      detail: `跨區距離約 ${(m/1000).toFixed(1)}km（公共交通約 ${mtrMin} 分鐘）`,
+      primaryNav: "transit"
+    };
   }
 
   function fmtClock(minsFromMidnight) {
@@ -1901,12 +1958,32 @@
     summaryEl.innerHTML = `<strong>${escapeHtml(w.label)}</strong> ｜ 負責 <strong>${stops.length}</strong> 戶 ｜ 總服務 <strong>${wm.serviceMin} 分</strong> ｜ 步行 <strong>${wm.walkMin} 分</strong> ｜ 爬坡 <strong>${wm.elevGain}m</strong>`;
     const tl = document.getElementById("timeline");
     tl.innerHTML = "";
+    const fullBtn = document.getElementById("openFullGmapBtn");
+    if (fullBtn) {
+      fullBtn.href = buildGmapFullDayUrl(w.start, stops);
+      fullBtn.title = `於 Google Maps 開啟 ${w.id} 由中心出發連串 ${stops.length} 戶的完整路線`;
+    }
+
+    let prevStop = w.start;
     stops.forEach((s, idx) => {
       const leg = wm.legs[idx];
+      const sug = getTransportSuggestion(prevStop, s, leg);
+      const fromLabel = idx === 0 ? `🏢 ${prevStop.estate}` : `#${idx} ${prevStop.estate}`;
+      const toLabel = `#${idx + 1} ${s.estate}`;
+      const walkUrl = buildGmapLegUrl(prevStop, s, "walking");
+      const transitUrl = buildGmapLegUrl(prevStop, s, "transit");
+
       const transit = document.createElement("div");
       transit.className = "transit-chip";
-      transit.innerHTML = `↓ 步行／轉乘 <strong>${leg.minutes} 分鐘</strong>（約 ${leg.meters}m${leg.elevGain > 8 ? ` · 爬升 +${leg.elevGain}m` : ""}）`;
+      transit.innerHTML = `
+        <div style="font-weight:700;color:var(--gold-bright);">↓ ${escapeHtml(fromLabel)} ➔ ${escapeHtml(toLabel)}</div>
+        <div><strong style="color:#6EE7B7;">${escapeHtml(sug.mode)}</strong> ｜ <span style="color:var(--muted);">${escapeHtml(sug.detail)}</span></div>
+        <div class="transit-links">
+          <a class="transit-link" href="${walkUrl}" target="_blank" rel="noopener">🚶 Google Maps 步行路線</a>
+          <a class="transit-link" href="${transitUrl}" target="_blank" rel="noopener">🚌 Google Maps 巴士／港鐵建議</a>
+        </div>`;
       tl.appendChild(transit);
+      prevStop = s;
 
       const alerts = analyzeCaseReminders(s);
       const reminderHtml = alerts.length > 0
@@ -2451,14 +2528,19 @@
       `📊 今日概況：共 ${stops.length} 站｜服務 ${wm.serviceMin} 分鐘｜預計步程 ${wm.walkMin} 分鐘｜累計爬升 ${wm.elevGain}m`,
       `────────────────`
     ];
+    let prevWa = w.start;
     stops.forEach((s, idx) => {
       const leg = wm.legs[idx];
+      const sug = getTransportSuggestion(prevWa, s, leg);
+      const navUrl = buildGmapLegUrl(prevWa, s, sug.primaryNav);
       const alerts = analyzeCaseReminders(s);
       const slotLbl = s.slot === "AM" ? "上午" : "下午";
       const centreTag = s.isCentreActivity ? "【🏛️固定返中心】" : "";
       lines.push(`${idx + 1}. 🕒 *${leg.etaStart}–${leg.etaEnd}*（${slotLbl}）${centreTag}`);
       lines.push(`   📍 ${s.estate}（編號：${s.id}）`);
-      lines.push(`   🩺 ${s.service}（${s.duration}分）｜步程約 ${leg.minutes}分（${leg.meters}m${leg.elevGain > 8 ? `，上斜+${leg.elevGain}m` : ""}）`);
+      lines.push(`   🩺 ${s.service}（${s.duration}分）｜${sug.mode}（${sug.detail}）`);
+      lines.push(`   🗺️ 導航：${navUrl}`);
+      prevWa = s;
       if (alerts.length > 0) {
         const rswTag = s.rswVerified ? "✅RSW已覆核" : "⚠️待社工覆核";
         lines.push(`   🔔 *安全提醒*（${rswTag}）：${alerts.map(a => a.badge).join(" / ")}`);
