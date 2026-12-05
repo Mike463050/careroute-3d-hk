@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareRoute 3D — 零私隱社福上門照顧 3D 排班與個案安全提醒引擎</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root { --bg:#f4f7f9; --surface:#fff; --surface-alt:#f8fafc; --border:#e2e8f0; --text:#0f172a; --muted:#475569; --primary:#0f766e; --primary-hover:#115e59; --primary-soft:#ccfbf1; --emerald:#059669; --emerald-soft:#d1fae5; --amber:#d97706; --amber-soft:#fef3c7; --rose:#e11d48; --rose-soft:#ffe4e6; --violet:#7c3aed; --violet-soft:#ede9fe; --radius:12px; --shadow:0 1px 3px rgba(15,23,42,.06),0 4px 12px rgba(15,23,42,.04); }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Noto Sans TC","Microsoft JhengHei",sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+    header { background:var(--surface); border-bottom:1px solid var(--border); padding:14px 24px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; position:sticky; top:0; z-index:1000; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .brand-logo { width:40px; height:40px; border-radius:10px; background:linear-gradient(135deg,#0f766e,#0ea5e9); color:#fff; font-weight:800; font-size:16px; display:flex; align-items:center; justify-content:center; }
+    .brand h1 { font-size:18px; font-weight:700; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .brand p { font-size:12px; color:var(--muted); }
+    .badge { font-size:11px; font-weight:600; padding:3px 8px; border-radius:999px; display:inline-flex; align-items:center; gap:4px; }
+    .badge-teal { background:var(--primary-soft); color:var(--primary); }
+    .badge-emerald { background:var(--emerald-soft); color:var(--emerald); }
+    .badge-amber { background:var(--amber-soft); color:var(--amber); }
+    .badge-rose { background:var(--rose-soft); color:var(--rose); }
+    .badge-violet { background:var(--violet-soft); color:var(--violet); }
+    .header-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    select, button, input[type="number"], input[type="text"], textarea { font-family:inherit; font-size:13px; border-radius:8px; border:1px solid var(--border); padding:8px 12px; background:var(--surface); color:var(--text); }
+    button { cursor:pointer; transition:all .15s ease; }
+    button:hover { background:var(--surface-alt); border-color:#cbd5e1; }
+    .btn-primary { background:var(--primary); color:#fff; border-color:var(--primary); font-weight:600; }
+    .btn-primary:hover { background:var(--primary-hover); }
+    .btn-danger { background:#fff1f2; color:var(--rose); border-color:#fecdd3; font-weight:600; }
+    .btn-outline-teal { border-color:var(--primary); color:var(--primary); font-weight:600; }
+    .btn-amber { background:#fffbeb; color:#b45309; border-color:#fde68a; font-weight:600; }
+    .container { max-width:1440px; margin:0 auto; padding:18px 24px 36px; }
+    .privacy-bar { background:#ecfdf5; border:1px solid #a7f3d0; border-radius:10px; padding:10px 16px; margin-bottom:14px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; font-size:13px; color:#065f46; }
+    .privacy-bar.warning { background:#fffbeb; border-color:#fde68a; color:#92400e; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:16px; }
+    @media (max-width:1024px){ .kpi-grid{ grid-template-columns:repeat(2,1fr); } }
+    @media (max-width:600px){ .kpi-grid{ grid-template-columns:1fr; } }
+    .kpi-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow); }
+    .kpi-label { font-size:12px; color:var(--muted); font-weight:600; margin-bottom:6px; display:flex; justify-content:space-between; }
+    .kpi-value { font-size:26px; font-weight:800; color:var(--text); }
+    .kpi-value.positive { color:var(--emerald); }
+    .kpi-sub { font-size:12px; color:var(--muted); margin-top:4px; }
+    .alert-board { background:#fff7ed; border:1px solid #fed7aa; border-radius:var(--radius); padding:14px 18px; margin-bottom:16px; }
+    .alert-board-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+    .alert-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:10px; }
+    .alert-item { background:#fff; border-left:4px solid var(--rose); border-radius:8px; padding:10px 12px; box-shadow:0 1px 2px rgba(0,0,0,.04); font-size:12.5px; cursor:pointer; }
+    .alert-item.mental { border-left-color:var(--violet); }
+    .alert-item.clinical { border-left-color:var(--amber); }
+    .alert-do { color:#065f46; margin-top:4px; }
+    .alert-dont { color:#be123c; font-weight:600; margin-top:4px; }
+    .workspace { display:grid; grid-template-columns:1.35fr 1fr; gap:18px; align-items:start; }
+    @media (max-width:1080px){ .workspace{ grid-template-columns:1fr; } }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; }
+    .card-header { padding:14px 18px; border-bottom:1px solid var(--border); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+    .card-title { font-size:15px; font-weight:700; display:flex; align-items:center; gap:8px; }
+    .card-body { padding:16px 18px; }
+    #map { height:540px; width:100%; background:#e2e8f0; z-index:1; }
+    .map-controls { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+    .map-tab { border:1px solid var(--border); background:var(--surface-alt); padding:6px 10px; font-size:12px; font-weight:600; border-radius:6px; color:var(--muted); }
+    .map-tab.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+    .legend { display:flex; flex-wrap:wrap; gap:12px; padding:10px 18px; background:var(--surface-alt); border-top:1px solid var(--border); font-size:12px; align-items:center; }
+    .legend-item { display:inline-flex; align-items:center; gap:6px; font-weight:600; }
+    .dot { width:11px; height:11px; border-radius:50%; display:inline-block; }
+    .worker-tabs { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+    .worker-pill { padding:6px 12px; border-radius:999px; font-size:12px; font-weight:600; border:1px solid var(--border); background:var(--surface-alt); color:var(--text); display:inline-flex; align-items:center; gap:6px; }
+    .worker-pill.active { background:var(--text); color:#fff; border-color:var(--text); }
+    .worker-pill.sick { text-decoration:line-through; opacity:.6; background:var(--rose-soft); color:var(--rose); }
+    .timeline { display:flex; flex-direction:column; gap:10px; max-height:470px; overflow-y:auto; padding-right:4px; }
+    .stop-item { border:1px solid var(--border); border-radius:10px; padding:12px 14px; background:var(--surface-alt); cursor:pointer; }
+    .stop-item:hover { border-color:var(--primary); background:#fff; }
+    .stop-top { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px; }
+    .stop-title { font-weight:700; font-size:14px; display:flex; align-items:center; gap:6px; }
+    .stop-num { width:22px; height:22px; border-radius:50%; color:#fff; font-size:11px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; }
+    .stop-meta { font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:10px; margin-top:6px; }
+    .reminder-box { margin-top:8px; padding:8px 10px; border-radius:8px; background:#fff1f2; border:1px solid #fecdd3; font-size:12px; }
+    .reminder-box.mental { background:#f5f3ff; border-color:#ddd6fe; }
+    .transit-chip { font-size:11px; color:var(--primary); background:#f0fdfa; border:1px dashed #99f6e4; padding:4px 10px; border-radius:6px; margin:-2px 0 -2px 18px; display:inline-flex; align-items:center; gap:6px; width:fit-content; }
+    .form-card { margin-top:18px; }
+    .form-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+    @media (max-width:960px){ .form-grid{ grid-template-columns:repeat(2,1fr); } }
+    @media (max-width:600px){ .form-grid{ grid-template-columns:1fr; } }
+    .field { display:flex; flex-direction:column; gap:4px; font-size:12px; font-weight:600; color:var(--muted); }
+    .field input, .field select, .field textarea { width:100%; font-weight:400; }
+    .form-span-2 { grid-column:span 2; }
+    .form-span-4 { grid-column:1 / -1; }
+    .tag-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; }
+    .tag-chip { font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px; border:1px solid var(--border); background:var(--surface-alt); cursor:pointer; user-select:none; }
+    .tag-chip.selected { background:var(--violet-soft); color:var(--violet); border-color:#c4b5fd; }
+    .table-wrap { overflow-x:auto; margin-top:18px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { padding:10px 12px; text-align:left; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { background:var(--surface-alt); font-weight:700; color:var(--muted); font-size:12px; }
+    .hidden { display:none !important; }
+    .footer-note { margin-top:24px; text-align:center; font-size:12px; color:var(--muted); }
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-logo">3D</div>
+    <div>
+      <h1>
+        CareRoute 3D
+        <span class="badge badge-teal">零私隱 Zero-PII</span>
+        <span class="badge badge-emerald">香港地政總署官方地圖 API</span>
+        <span class="badge badge-violet">社工個案安全提醒</span>
+      </h1>
+      <p>香港社福上門照顧 3D 排班引擎 ＋ 精神健康／臨床禁忌自動提醒系統（v2.0）</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <select id="districtSelect">
+      <option value="ssp">深水埗區（家居照顧及支援服務隊）</option>
+      <option value="kt">觀塘區（家居照顧服務隊）</option>
+    </select>
+    <button id="scrollAddCaseBtn" class="btn-amber">➕ 社工新增／上載個案</button>
+    <label for="csvUpload" style="display:inline-block;">
+      <span class="btn-outline-teal" style="display:inline-block;padding:8px 12px;border-radius:8px;border:1px solid var(--primary);cursor:pointer;font-size:13px;">📂 匯入 CSV／個案紀錄</span>
+      <input type="file" id="csvUpload" accept=".csv,.txt" class="hidden" />
+    </label>
+    <button id="sickLeaveBtn" class="btn-danger">🚨 模擬 PCW-B 請病假</button>
+    <button id="exportExcelBtn" class="btn-primary">匯出 Excel 更表</button>
+  </div>
+</header>
+
+<div class="container">
+  <div id="privacyBanner" class="privacy-bar">
+    <div>
+      <strong>🛡️ PDPO 零私隱本機保護：</strong>
+      所有個案紀錄分析、精神健康提醒與排班運算均於本機瀏覽器執行，自動攔截姓名／身份證／電話／門牌室號，<strong>資料絕不上傳任何外部伺服器</strong>。
+    </div>
+    <div id="mapStatusBadge" class="badge badge-teal">底圖：香港地政總署官方地圖 (LandsD)</div>
+  </div>
+
+  <!-- Pre-Visit Social Worker Safety & Mental Health Reminder Board -->
+  <div id="safetyBoard" class="alert-board">
+    <div class="alert-board-head">
+      <div>
+        <strong style="font-size:15px;color:#9a3412;">🔔 社工及照顧員探訪前安全簡報（根據檔案紀錄自動生成）</strong>
+        <span id="safetyCountBadge" class="badge badge-rose" style="margin-left:8px;">0 個高關注個案</span>
+      </div>
+      <span style="font-size:12px;color:#9a3412;">點擊任何提醒卡可即時定位至地圖相應屋邨</span>
+    </div>
+    <div id="safetyGrid" class="alert-grid"></div>
+  </div>
+
+  <!-- KPI Grid -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label"><span>每日總步行／轉乘時間</span><span id="kpiTimePct" class="badge badge-emerald">-0%</span></div>
+      <div id="kpiTimeSaved" class="kpi-value positive">-- 分鐘</div>
+      <div id="kpiTimeSub" class="kpi-sub">原人手更表 -- 分鐘 → 優化後 -- 分鐘</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label"><span>3D 累計爬坡高度對比</span><span class="badge badge-teal">LSGS 3D 指標</span></div>
+      <div id="kpiElevSaved" class="kpi-value">-- 米</div>
+      <div id="kpiElevSub" class="kpi-sub">優先利用屋邨升降機天橋及平路群組</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label"><span>每日釋放額外服務容量</span><span class="badge badge-amber">CCSV 產能</span></div>
+      <div id="kpiExtraSlots" class="kpi-value">+-- 節／日</div>
+      <div id="kpiExtraSub" class="kpi-sub">以每節 45 分鐘上門照顧計算</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label"><span>估計每月可增收 CCSV 營運額</span><span class="badge badge-emerald">直接 ROI</span></div>
+      <div id="kpiRevenue" class="kpi-value positive">HK$ --</div>
+      <div id="kpiRevSub" class="kpi-sub">
+        CCSV 單價 HK$ <input type="number" id="voucherPrice" value="180" min="80" max="600" step="10" style="width:68px;padding:2px 6px;font-size:12px;" /> ／節
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <div class="workspace">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🗺️ 香港互動地圖與 3D 動線</div>
+        <div class="map-controls">
+          <select id="basemapSelect" title="切換線上地圖底圖 API">
+            <option value="hkgov">香港政府官方地圖（地政總署 LandsD）</option>
+            <option value="google">CARTO 清晰街道圖（備援）</option>
+            <option value="hksat">香港政府航拍衛星圖（地政總署）</option>
+            <option value="osm">OpenStreetMap 開放地圖</option>
+          </select>
+          <button id="viewOptimizedBtn" class="map-tab active">3D 優化路線</button>
+          <button id="viewManualBtn" class="map-tab">原人手排班</button>
+        </div>
+      </div>
+      <div id="map"></div>
+      <div id="mapLegend" class="legend"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📋 個人照顧員（PCW）更表與安全提醒</div>
+        <span id="unassignedBadge" class="badge badge-emerald">全部個案已配對</span>
+      </div>
+      <div class="card-body">
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px;font-size:12px;">
+          <label><input type="checkbox" id="enforceGender" checked /> 強制「必須女照顧員」限制</label>
+          <label><input type="checkbox" id="prioritizeBarrierFree" checked /> 優先避開無升降機斜坡</label>
+        </div>
+        <div id="workerTabs" class="worker-tabs"></div>
+        <div id="workerSummary" style="font-size:12.5px;color:var(--muted);margin-bottom:12px;padding:8px 10px;background:#f8fafc;border-radius:8px;border:1px solid var(--border);"></div>
+        <div id="timeline" class="timeline"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Social Worker Add / Upload Case & Record Panel -->
+  <div id="addCasePanel" class="card form-card">
+    <div class="card-header">
+      <div class="card-title">➕ 社工新增個案／上載紀錄檔（自動顯示於地圖並生成安全提醒）</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="pickOnMapBtn" class="btn-outline-teal">📍 點擊地圖自動選取座標</button>
+        <label for="txtRecordUpload" style="display:inline-block;">
+          <span class="btn-amber" style="display:inline-block;padding:8px 12px;border-radius:8px;border:1px solid #fde68a;cursor:pointer;font-size:13px;">📄 上載個案紀錄 (.txt) 自動分析</span>
+          <input type="file" id="txtRecordUpload" accept=".txt,.md" class="hidden" />
+        </label>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="field">
+          <label>匿名個案編號（勿填姓名）</label>
+          <input type="text" id="newCaseId" placeholder="例如：SSP-019" />
+        </div>
+        <div class="field">
+          <label>地點／屋邨名稱（可選預設或自填）</label>
+          <input type="text" id="newEstate" list="hkEstateList" placeholder="例如：石硤尾邨 美映樓" />
+          <datalist id="hkEstateList"></datalist>
+        </div>
+        <div class="field">
+          <label>緯度 Lat（可點擊地圖自動填入）</label>
+          <input type="number" id="newLat" step="0.0001" value="22.3345" />
+        </div>
+        <div class="field">
+          <label>經度 Lng（可點擊地圖自動填入）</label>
+          <input type="number" id="newLng" step="0.0001" value="114.1620" />
+        </div>
+        <div class="field">
+          <label>服務類別</label>
+          <select id="newService">
+            <option value="個人照顧（沖涼）">個人照顧（沖涼）</option>
+            <option value="精神健康外展支援">精神健康外展支援</option>
+            <option value="認知障礙支援">認知障礙支援</option>
+            <option value="膳食送遞">膳食送遞</option>
+            <option value="復康運動">復康運動</option>
+            <option value="家居清潔">家居清潔</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>探訪時段</label>
+          <select id="newSlot">
+            <option value="AM">上午 (09:00 - 12:30)</option>
+            <option value="PM">下午 (13:30 - 17:30)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>服務時長（分鐘）與海拔（米）</label>
+          <div style="display:flex;gap:6px;">
+            <input type="number" id="newDuration" value="45" min="15" max="120" step="5" title="服務時長(分)" />
+            <input type="number" id="newElev" value="25" min="0" max="300" title="海拔(米)" />
+          </div>
+        </div>
+        <div class="field">
+          <label>社工性別限制</label>
+          <select id="newGenderPref">
+            <option value="Any">不限</option>
+            <option value="F">必須女照顧員</option>
+          </select>
+        </div>
+        <div class="field form-span-4">
+          <label>快速點選風險／精神健康標籤（可多選）</label>
+          <div id="riskTagChips" class="tag-row">
+            <span class="tag-chip" data-tag="思覺失調／精神健康需要">🧠 思覺失調／精神健康需要</span>
+            <span class="tag-chip" data-tag="抑鬱／焦慮情緒敏感">💜 抑鬱／焦慮情緒敏感</span>
+            <span class="tag-chip" data-tag="認知障礙症（遊走風險）">🧭 認知障礙症（遊走風險）</span>
+            <span class="tag-chip" data-tag="吞嚥困難（需軟餐及凝固粉）">🥣 吞嚥困難（軟餐/凝固粉）</span>
+            <span class="tag-chip" data-tag="高跌倒風險／輪椅轉位">♿ 高跌倒風險／輪椅</span>
+            <span class="tag-chip" data-tag="獨居拒門傾向（建議雙人探訪）">🚪 獨居拒門／情緒激動</span>
+          </div>
+        </div>
+        <div class="field form-span-4">
+          <label>個案背景紀錄／過往探訪筆記（系統會自動掃描關鍵字並生成「切勿進行」與「建議做法」提醒）</label>
+          <textarea id="newCareNotes" rows="3" placeholder="例如：長者有抑鬱及輕度思覺失調病史，對突然巨響敏感，切忌未經同意翻動其床頭物件；另因吞嚥困難不可直接飲清水，需加凝固粉。"></textarea>
+        </div>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <button id="addCaseSubmitBtn" class="btn-primary">➕ 加入個案至地圖並即時重新排班</button>
+        <button id="downloadTemplateBtn">下載標準去識別化 CSV 範本（含個案紀錄欄）</button>
+        <span id="formFeedback" style="font-size:12.5px;color:var(--emerald);font-weight:600;"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Anonymized Case Table -->
+  <div class="card table-wrap">
+    <div class="card-header">
+      <div class="card-title">📑 去識別化個案與安全提醒總表</div>
+      <span style="font-size:12px;color:var(--muted);">點擊任何個案可於地圖定位</span>
+    </div>
+    <table>
+      <thead>
+        <tr><th>編號</th><th>屋邨／地點</th><th>時段／類別</th><th>個案紀錄摘要</th><th>系統自動安全提醒（切勿做／建議做）</th><th>指派照顧員</th></tr>
+      </thead>
+      <tbody id="caseTableBody"></tbody>
+    </table>
+  </div>
+
+  <div class="footer-note">CareRoute 3D v2.0 · 城大社會工作學系 × 理大土地測量及地理資訊學系（PolyU LSGS）· 支援香港地政總署官方地圖 API（Map from Lands Department）及 Google 地圖</div>
+</div>
+
+<script>
+(() => {
+  const SQUOTE = String.fromCharCode(39);
+  function escapeHtml(str) {
+    return String(str ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").split(SQUOTE).join("&#39;");
+  }
+  function parseCsvLine(line) {
+    const out = []; let cur = ""; let inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (inQ) {
+        if (ch === "\"" && line[i+1] === "\"") { cur += "\""; i++; }
+        else if (ch === "\"") inQ = false;
+        else cur += ch;
+      } else {
+        if (ch === "\"") inQ = true;
+        else if (ch === ",") { out.push(cur.trim()); cur = ""; }
+        else cur += ch;
+      }
+    }
+    out.push(cur.trim());
+    return out;
+  }
+  function csvCell(val) {
+    const s = String(val ?? "");
+    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, "\"\"")}"` : s;
+  }
+
+  // =========================================================================
+  // 1. SMART SOCIAL WORK SAFETY & MENTAL HEALTH REMINDER ENGINE (LOCAL ZERO-PII)
+  // =========================================================================
+  const SAFETY_RULES = [
+    {
+      id: "psychosis",
+      type: "mental",
+      badge: "🧠 精神健康／思覺失調",
+      keywords: [/思覺失調/, /精神分裂/, /幻覺/, /妄想/, /精神病/, /mental/i, /psychosis/i, /schizo/i, /多疑/, /被害/],
+      dont: "切勿否定其主觀感受、突然提高聲量、與其爭辯幻覺內容，或未經同意移動其私人物品。",
+      doTip: "進門前先輕敲門並清楚自我介紹；保持平靜緩慢語調與適當安全距離，留意情緒波動，如出現急性症狀立即聯絡當值社工。"
+    },
+    {
+      id: "depression",
+      type: "mental",
+      badge: "💜 抑鬱／焦慮／創傷敏感",
+      keywords: [/抑鬱/, /焦慮/, /驚恐/, /創傷/, /自傷/, /自殺/, /情緒低落/, /depress/i, /anxiety/i, /ptsd/i, /情緒敏感/],
+      dont: "切勿說「諗開啲就冇事」等否定說話、催促回答，或於探訪時突然製造巨響。",
+      doTip: "給予充足耐心與同理傾聽，留意有否自傷念頭或拒絕進食徵象，離開前確認下次覆診及緊急聯絡機制。"
+    },
+    {
+      id: "dementia",
+      type: "mental",
+      badge: "🧭 認知障礙症／遊走風險",
+      keywords: [/認知障礙/, /腦退化/, /失智/, /遊走/, /走失/, /健忘/, /dementia/i, /alzheimer/i],
+      dont: "切勿責怪長者重複提問或一次性給予過多複雜步驟。",
+      doTip: "使用簡短單句配合手勢溝通；離開單位前務必雙重確認大門防走失鎖及廚房爐火已關閉。"
+    },
+    {
+      id: "dysphagia",
+      type: "clinical",
+      badge: "🥣 吞嚥困難／防哽塞",
+      keywords: [/吞嚥/, /嗆咳/, /軟餐/, /凝固粉/, /糊餐/, /dysphagia/i, /swallow/i],
+      dont: "切勿直接餵飲清水、稀湯或黏性大塊食物（如湯圓、年糕），切忌平躺進食。",
+      doTip: "餵食前確保長者坐直 90 度，嚴格按語言治療師比例調配凝固粉，每口小量並確認吞清。"
+    },
+    {
+      id: "fall",
+      type: "clinical",
+      badge: "♿ 高跌倒風險／輪椅轉位",
+      keywords: [/跌倒/, /輪椅/, /中風/, /半身不遂/, /助行架/, /肌力弱/, /fall/i, /wheelchair/i, /stroke/i],
+      dont: "切勿在地面濕滑、未鎖輪椅掣或無扶手支撐的情況下獨留長者站立或轉位。",
+      doTip: "進門先檢查走廊雜物與浴室防滑墊；沖涼及轉位時必須鎖緊輪椅煞車並使用轉移腰帶。"
+    },
+    {
+      id: "aggression",
+      type: "high",
+      badge: "🚪 拒門傾向／情緒激動",
+      keywords: [/拒門/, /拒絕開門/, /暴力/, /激動/, /攻擊/, /獨居拒門/, /aggress/i, /refus/i, /情緒不穩/],
+      dont: "切勿強行推門、背向情緒激動個案，或單獨進入高衝突單位。",
+      doTip: "建議安排雙人探訪（Buddy System），站立於靠近大門的可撤離位置，必要時依機構危機指引通報主任。"
+    },
+    {
+      id: "chronic",
+      type: "clinical",
+      badge: "🩺 慢性病／血糖血壓注意",
+      keywords: [/糖尿/, /低血糖/, /高血壓/, /心臟/, /血薄/, /薄血丸/, /diabetes/i, /heart/i],
+      dont: "切勿提供未經核准之含糖飲品或高鈉食物；服食薄血丸個案切忌用力按摩或造成瘀傷。",
+      doTip: "探訪時觀察有否頭暈、冒冷汗或氣促徵狀，並確認按時服藥記錄。"
+    }
+  ];
+
+  function analyzeCaseReminders(caseItem) {
+    const raw = `${caseItem.careNotes || ""} ${caseItem.service || ""}`;
+    const hits = [];
+    SAFETY_RULES.forEach(rule => {
+      if (rule.keywords.some(rx => rx.test(raw))) hits.push(rule);
+    });
+    return hits;
+  }
+
+  // Hong Kong estate quick-lookup directory for social worker form autocomplete
+  const HK_ESTATES = [
+    { name: "白田邨 潤田樓", lat: 22.3368, lng: 114.1676, elev: 52 },
+    { name: "白田邨 健田樓", lat: 22.3380, lng: 114.1684, elev: 60 },
+    { name: "富昌邨 富韻樓", lat: 22.3270, lng: 114.1538, elev: 5 },
+    { name: "蘇屋邨 蘭花樓", lat: 22.3415, lng: 114.1578, elev: 44 },
+    { name: "南昌邨 昌安樓", lat: 22.3282, lng: 114.1575, elev: 6 },
+    { name: "澤安邨 華澤樓", lat: 22.3418, lng: 114.1652, elev: 85 },
+    { name: "海麗邨 海賢樓", lat: 22.3338, lng: 114.1470, elev: 5 },
+    { name: "石硤尾邨 美亮樓", lat: 22.3329, lng: 114.1672, elev: 28 },
+    { name: "石硤尾邨 美映樓", lat: 22.3344, lng: 114.1660, elev: 30 },
+    { name: "元州邨 元滿樓", lat: 22.3372, lng: 114.1566, elev: 12 },
+    { name: "麗閣邨 麗萱樓", lat: 22.3326, lng: 114.1558, elev: 6 },
+    { name: "李鄭屋邨 忠孝樓", lat: 22.3396, lng: 114.1598, elev: 24 },
+    { name: "順天邨 天權樓", lat: 22.3264, lng: 114.2268, elev: 112 },
+    { name: "秀茂坪邨 秀明樓", lat: 22.3198, lng: 114.2325, elev: 128 },
+    { name: "寶達邨 達喜樓", lat: 22.3186, lng: 114.2368, elev: 155 },
+    { name: "翠屏北邨 翠柏樓", lat: 22.3168, lng: 114.2312, elev: 45 },
+    { name: "牛頭角下邨 貴輝樓", lat: 22.3214, lng: 114.2148, elev: 12 },
+    { name: "順利邨 利康樓", lat: 22.3312, lng: 114.2264, elev: 132 },
+    { name: "樂華南邨 奐華樓", lat: 22.3212, lng: 114.2215, elev: 62 },
+    { name: "彩盈邨 盈安樓", lat: 22.3282, lng: 114.2156, elev: 42 }
+  ];
+
+  const DISTRICTS = {
+    ssp: {
+      name: "深水埗區（家居照顧及支援服務隊）", center: [22.3335, 114.1605], zoom: 15,
+      workers: [
+        { id: "PCW-A", label: "PCW-A（女 · 資深）", gender: "F", color: "#0f766e", start: { estate: "麗閣邨服務中心", lat: 22.3324, lng: 114.1560, elev: 6 }, sick: false },
+        { id: "PCW-B", label: "PCW-B（女 · 護理）", gender: "F", color: "#2563eb", start: { estate: "麗閣邨服務中心", lat: 22.3324, lng: 114.1560, elev: 6 }, sick: false },
+        { id: "PCW-C", label: "PCW-C（男 · 復康/送飯）", gender: "M", color: "#d97706", start: { estate: "麗閣邨服務中心", lat: 22.3324, lng: 114.1560, elev: 6 }, sick: false },
+        { id: "PCW-D", label: "PCW-D（女 · 精神/認知）", gender: "F", color: "#7c3aed", start: { estate: "麗閣邨服務中心", lat: 22.3324, lng: 114.1560, elev: 6 }, sick: false }
+      ],
+      cases: [
+        { id: "SSP-001", estate: "白田邨 潤田樓", lat: 22.3368, lng: 114.1676, elev: 52, liftAccess: false, service: "個人照顧（沖涼）", slot: "AM", duration: 45, genderPref: "F", continuity: "高", careNotes: "長者有高跌倒風險及輕度焦慮情緒，沖涼前需先解釋步驟。" },
+        { id: "SSP-002", estate: "富昌邨 富韻樓", lat: 22.3270, lng: 114.1538, elev: 5, liftAccess: true, service: "膳食送遞", slot: "AM", duration: 20, genderPref: "Any", continuity: "中", careNotes: "吞嚥困難個案，需軟餐及凝固粉，不可直接飲清水。" },
+        { id: "SSP-003", estate: "蘇屋邨 蘭花樓", lat: 22.3415, lng: 114.1578, elev: 44, liftAccess: true, service: "復康運動", slot: "AM", duration: 45, genderPref: "Any", continuity: "高", careNotes: "中風康復期，使用輪椅轉位，需注意血壓。" },
+        { id: "SSP-004", estate: "南昌邨 昌安樓", lat: 22.3282, lng: 114.1575, elev: 6, liftAccess: true, service: "個人照顧（沖涼）", slot: "AM", duration: 45, genderPref: "F", continuity: "中", careNotes: "獨居長者，有輕度抑鬱病史，語氣需溫和避免催促。" },
+        { id: "SSP-005", estate: "澤安邨 華澤樓", lat: 22.3418, lng: 114.1652, elev: 85, liftAccess: false, service: "精神健康外展支援", slot: "AM", duration: 60, genderPref: "F", continuity: "高", careNotes: "思覺失調康復個案，對陌生人移動室內物品高度敏感，且偶有拒門傾向，建議雙人探訪。" },
+        { id: "SSP-006", estate: "海麗邨 海賢樓", lat: 22.3338, lng: 114.1470, elev: 5, liftAccess: true, service: "家居清潔", slot: "AM", duration: 45, genderPref: "Any", continuity: "低", careNotes: "一般家居清潔，無特殊臨床禁忌。" },
+        { id: "SSP-007", estate: "石硤尾邨 美亮樓", lat: 22.3329, lng: 114.1672, elev: 28, liftAccess: true, service: "膳食送遞", slot: "AM", duration: 20, genderPref: "Any", continuity: "低", careNotes: "糖尿病餐，切勿額外給予含糖飲品。" },
+        { id: "SSP-008", estate: "元州邨 元滿樓", lat: 22.3372, lng: 114.1566, elev: 12, liftAccess: true, service: "個人照顧（沖涼）", slot: "AM", duration: 45, genderPref: "F", continuity: "中", careNotes: "一般個人照顧，按常規護理流程。" },
+        { id: "SSP-009", estate: "白田邨 健田樓", lat: 22.3380, lng: 114.1684, elev: 60, liftAccess: false, service: "復康運動", slot: "AM", duration: 45, genderPref: "Any", continuity: "中", careNotes: "下肢肌力弱，需助行架輔助防跌倒。" },
+        { id: "SSP-010", estate: "麗安邨 麗廉樓", lat: 22.3316, lng: 114.1586, elev: 7, liftAccess: true, service: "膳食送遞", slot: "AM", duration: 20, genderPref: "Any", continuity: "低", careNotes: "一般長者午膳送遞。" },
+        { id: "SSP-011", estate: "蘇屋邨 牡丹樓", lat: 22.3408, lng: 114.1568, elev: 38, liftAccess: true, service: "個人照顧（沖涼）", slot: "PM", duration: 45, genderPref: "F", continuity: "高", careNotes: "認知障礙症（遊走風險），離開前需確認防走失鎖。" },
+        { id: "SSP-012", estate: "富昌邨 富良樓", lat: 22.3265, lng: 114.1544, elev: 5, liftAccess: true, service: "認知障礙支援", slot: "PM", duration: 60, genderPref: "F", continuity: "高", careNotes: "中度認知障礙症，容易重複發問，切勿責怪。" },
+        { id: "SSP-013", estate: "石硤尾邨 美彩樓", lat: 22.3338, lng: 114.1665, elev: 32, liftAccess: true, service: "個人照顧（沖涼）", slot: "PM", duration: 45, genderPref: "F", continuity: "中", careNotes: "服食薄血丸及心臟藥物，切忌大力擦洗。" },
+        { id: "SSP-014", estate: "海麗邨 海暉樓", lat: 22.3346, lng: 114.1462, elev: 5, liftAccess: true, service: "復康運動", slot: "PM", duration: 45, genderPref: "Any", continuity: "中", careNotes: "一般上肢復康訓練。" },
+        { id: "SSP-015", estate: "澤安邨 富澤樓", lat: 22.3412, lng: 114.1645, elev: 82, liftAccess: false, service: "膳食送遞", slot: "PM", duration: 20, genderPref: "Any", continuity: "低", careNotes: "一般晚膳送遞，斜坡路段需注意保溫。" },
+        { id: "SSP-016", estate: "元州邨 元泰樓", lat: 22.3366, lng: 114.1574, elev: 11, liftAccess: true, service: "家居清潔", slot: "PM", duration: 45, genderPref: "Any", continuity: "低", careNotes: "一般家居清潔。" },
+        { id: "SSP-017", estate: "南昌邨 昌哲樓", lat: 22.3278, lng: 114.1582, elev: 6, liftAccess: true, service: "復康運動", slot: "PM", duration: 45, genderPref: "Any", continuity: "中", careNotes: "一般步行練習。" },
+        { id: "SSP-018", estate: "李鄭屋邨 忠孝樓", lat: 22.3396, lng: 114.1598, elev: 24, liftAccess: true, service: "個人照顧（沖涼）", slot: "PM", duration: 45, genderPref: "F", continuity: "高", careNotes: "獨居長者，有焦慮及情緒敏感記錄，敲門後請耐心等候。" }
+      ]
+    },
+    kt: {
+      name: "觀塘區（家居照顧服務隊）", center: [22.3215, 114.2295], zoom: 14,
+      workers: [
+        { id: "PCW-A", label: "PCW-A（女 · 資深）", gender: "F", color: "#0f766e", start: { estate: "翠屏南邨服務中心", lat: 22.3136, lng: 114.2305, elev: 22 }, sick: false },
+        { id: "PCW-B", label: "PCW-B（女 · 護理）", gender: "F", color: "#2563eb", start: { estate: "翠屏南邨服務中心", lat: 22.3136, lng: 114.2305, elev: 22 }, sick: false },
+        { id: "PCW-C", label: "PCW-C（男 · 復康/送飯）", gender: "M", color: "#d97706", start: { estate: "翠屏南邨服務中心", lat: 22.3136, lng: 114.2305, elev: 22 }, sick: false },
+        { id: "PCW-D", label: "PCW-D（女 · 精神/認知）", gender: "F", color: "#7c3aed", start: { estate: "翠屏南邨服務中心", lat: 22.3136, lng: 114.2305, elev: 22 }, sick: false }
+      ],
+      cases: [
+        { id: "KT-001", estate: "順天邨 天權樓", lat: 22.3264, lng: 114.2268, elev: 112, liftAccess: true, service: "個人照顧（沖涼）", slot: "AM", duration: 45, genderPref: "F", continuity: "高", careNotes: "思覺失調及焦慮病史，切忌未經同意翻動其物件。" },
+        { id: "KT-002", estate: "牛頭角下邨 貴輝樓", lat: 22.3214, lng: 114.2148, elev: 12, liftAccess: true, service: "膳食送遞", slot: "AM", duration: 20, genderPref: "Any", continuity: "低", careNotes: "吞嚥困難，軟餐加凝固粉。" },
+        { id: "KT-003", estate: "秀茂坪邨 秀明樓", lat: 22.3198, lng: 114.2325, elev: 128, liftAccess: true, service: "復康運動", slot: "AM", duration: 45, genderPref: "Any", continuity: "中", careNotes: "中風輪椅個案，高跌倒風險。" },
+        { id: "KT-004", estate: "翠屏北邨 翠柏樓", lat: 22.3168, lng: 114.2312, elev: 45, liftAccess: true, service: "個人照顧（沖涼）", slot: "AM", duration: 45, genderPref: "F", continuity: "中", careNotes: "一般沖涼協助。" },
+        { id: "KT-005", estate: "寶達邨 達喜樓", lat: 22.3186, lng: 114.2368, elev: 155, liftAccess: false, service: "認知障礙支援", slot: "AM", duration: 60, genderPref: "F", continuity: "高", careNotes: "認知障礙症有遊走風險，離開前務必關好門鎖與爐火。" },
+        { id: "KT-006", estate: "坪石邨 藍石樓", lat: 22.3324, lng: 114.2092, elev: 24, liftAccess: true, service: "家居清潔", slot: "AM", duration: 45, genderPref: "Any", continuity: "低", careNotes: "一般家居清潔。" },
+        { id: "KT-007", estate: "順利邨 利康樓", lat: 22.3312, lng: 114.2264, elev: 132, liftAccess: false, service: "膳食送遞", slot: "AM", duration: 20, genderPref: "Any", continuity: "低", careNotes: "糖尿病餐。" },
+        { id: "KT-008", estate: "樂華南邨 奐華樓", lat: 22.3212, lng: 114.2215, elev: 62, liftAccess: false, service: "個人照顧（沖涼）", slot: "AM", duration: 45, genderPref: "F", continuity: "高", careNotes: "獨居長者偶有拒門傾向，先致電確認。" },
+        { id: "KT-009", estate: "秀茂坪南邨 秀旺樓", lat: 22.3174, lng: 114.2338, elev: 118, liftAccess: true, service: "復康運動", slot: "AM", duration: 45, genderPref: "Any", continuity: "中", careNotes: "一般復康運動。" },
+        { id: "KT-010", estate: "啟業邨 啟賢樓", lat: 22.3292, lng: 114.2098, elev: 8, liftAccess: true, service: "膳食送遞", slot: "AM", duration: 20, genderPref: "Any", continuity: "低", careNotes: "一般午膳送遞。" },
+        { id: "KT-011", estate: "順安邨 安逸樓", lat: 22.3278, lng: 114.2275, elev: 118, liftAccess: true, service: "個人照顧（沖涼）", slot: "PM", duration: 45, genderPref: "F", continuity: "高", careNotes: "抑鬱情緒低落，探訪時多加關懷傾聽。" },
+        { id: "KT-012", estate: "牛頭角上邨 常泰樓", lat: 22.3188, lng: 114.2178, elev: 26, liftAccess: true, service: "認知障礙支援", slot: "PM", duration: 60, genderPref: "F", continuity: "高", careNotes: "認知障礙症，用短句溝通。" }
+      ]
+    }
+  };
+
+  let currentDistrictKey = "ssp";
+  let currentCases = JSON.parse(JSON.stringify(DISTRICTS.ssp.cases));
+  let currentWorkers = JSON.parse(JSON.stringify(DISTRICTS.ssp.workers));
+  let viewMode = "optimized";
+  let activeWorkerId = "PCW-A";
+  let lastResult = null;
+  let pickOnMapMode = false;
+
+  const map = L.map("map", { zoomControl: true }).setView(DISTRICTS.ssp.center, DISTRICTS.ssp.zoom);
+
+  const HKGOV = "mapapi.hkmapservice.gov.hk";
+  const hkGovBase = L.tileLayer(`https://${HKGOV}/gs/api/v1.0.0/xyz/basemap/WGS84/{z}/{x}/{y}.png`, {
+    attribution: "Map from Lands Department (地政總署地圖)", maxZoom: 20
+  });
+  const hkGovLabel = L.tileLayer(`https://${HKGOV}/gs/api/v1.0.0/xyz/label/hk/tc/WGS84/{z}/{x}/{y}.png`, {
+    attribution: "Map from Lands Department", maxZoom: 20
+  });
+  const hkGovGroup = L.layerGroup([hkGovBase, hkGovLabel]);
+
+  const hkSatBase = L.tileLayer(`https://${HKGOV}/gs/api/v1.0.0/xyz/imagery/WGS84/{z}/{x}/{y}.png`, {
+    attribution: "Imagery from Lands Department (地政總署航拍圖)", maxZoom: 20
+  });
+  const hkSatLabel = L.tileLayer(`https://${HKGOV}/gs/api/v1.0.0/xyz/label/hk/tc/WGS84/{z}/{x}/{y}.png`, { maxZoom: 20 });
+  const hkSatGroup = L.layerGroup([hkSatBase, hkSatLabel]);
+
+  const cartoLayer = L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+    attribution: "&copy; OpenStreetMap &copy; CARTO", maxZoom: 19
+  });
+  const osmLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "&copy; OpenStreetMap contributors", maxZoom: 19
+  });
+
+  const BASEMAPS = { hkgov: hkGovGroup, google: cartoLayer, hksat: hkSatGroup, osm: osmLayer };
+  const BASEMAP_LABELS = {
+    hkgov: "底圖：香港地政總署官方地圖 (LandsD API)",
+    google: "底圖：CARTO 清晰街道圖",
+    hksat: "底圖：香港地政總署航拍衛星圖 (LandsD)",
+    osm: "底圖：OpenStreetMap 開放地圖"
+  };
+  let activeBasemap = hkGovGroup.addTo(map);
+
+  let tileErrorCount = 0;
+  hkGovBase.on("tileerror", () => {
+    tileErrorCount++;
+    if (tileErrorCount === 4 && document.getElementById("basemapSelect").value === "hkgov") {
+      switchBasemap("osm");
+      document.getElementById("basemapSelect").value = "osm";
+    }
+  });
+
+  function switchBasemap(key) {
+    if (activeBasemap) map.removeLayer(activeBasemap);
+    activeBasemap = BASEMAPS[key] || osmLayer;
+    activeBasemap.addTo(map);
+    document.getElementById("mapStatusBadge").textContent = BASEMAP_LABELS[key] || BASEMAP_LABELS.osm;
+  }
+
+  const routeLayerGroup = L.layerGroup().addTo(map);
+  setTimeout(() => map.invalidateSize(), 250);
+
+  const dl = document.getElementById("hkEstateList");
+  HK_ESTATES.forEach(e => {
+    const opt = document.createElement("option");
+    opt.value = e.name;
+    dl.appendChild(opt);
+  });
+
+  function haversineMeters(lat1, lng1, lat2, lng2) {
+    const R = 6371000, toRad = d => (d * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1), dLng = toRad(lng2 - lng1);
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+    return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function calc3DWalk(from, to, prioritizeBarrierFree = true) {
+    const walkM = haversineMeters(from.lat, from.lng, to.lat, to.lng) * 1.28;
+    const elevDiff = (to.elev || 0) - (from.elev || 0);
+    const elevGain = Math.max(0, elevDiff);
+    if (walkM < 30) return { minutes: 4, meters: Math.round(walkM), elevGain: Math.round(elevGain) };
+    const slope = Math.max(-0.25, Math.min(0.25, elevDiff / Math.max(walkM, 50)));
+    const speedKmh = 4.6 * Math.exp(-3.2 * Math.abs(slope + 0.04));
+    let walkMin = (walkM / 1000) / Math.max(1.8, speedKmh) * 60 + 2.5;
+    if (prioritizeBarrierFree && to.liftAccess === false && elevGain > 15) walkMin += Math.min(6, elevGain * 0.08);
+    if (walkM > 1200) walkMin = Math.min(walkMin, 6 + (walkM / 1000) * 3.2);
+    return { minutes: Math.round(walkMin * 10) / 10, meters: Math.round(walkM), elevGain: Math.round(elevGain) };
+  }
+
+  function evaluatePlan(assignments, workers, prioritizeBarrierFree) {
+    let totalWalkMin = 0, totalElevGain = 0, totalServiceMin = 0;
+    const workerMetrics = {};
+    workers.forEach(w => {
+      const stops = assignments[w.id] || [];
+      let wWalk = 0, wElev = 0, wServ = 0, prev = w.start;
+      const legs = [];
+      stops.forEach(c => {
+        const leg = calc3DWalk(prev, c, prioritizeBarrierFree);
+        wWalk += leg.minutes; wElev += leg.elevGain; wServ += c.duration;
+        legs.push(leg); prev = c;
+      });
+      totalWalkMin += wWalk; totalElevGain += wElev; totalServiceMin += wServ;
+      workerMetrics[w.id] = { walkMin: Math.round(wWalk), elevGain: Math.round(wElev), serviceMin: wServ, legs };
+    });
+    return { totalWalkMin: Math.round(totalWalkMin), totalElevGain: Math.round(totalElevGain), totalServiceMin, workerMetrics };
+  }
+
+  function isWorkerEligible(worker, caseItem, enforceGender) {
+    if (worker.sick) return false;
+    if (enforceGender && caseItem.genderPref === "F" && worker.gender !== "F") return false;
+    return true;
+  }
+
+  function buildManualSchedule(cases, workers, enforceGender, prioritizeBarrierFree) {
+    const assignments = {};
+    workers.forEach(w => assignments[w.id] = []);
+    const activeWorkers = workers.filter(w => !w.sick);
+    let idx = 0;
+    [...cases.filter(c => c.slot === "AM"), ...cases.filter(c => c.slot === "PM")].forEach(c => {
+      for (let tries = 0; tries < activeWorkers.length; tries++) {
+        const cand = activeWorkers[(idx + tries) % activeWorkers.length];
+        if (isWorkerEligible(cand, c, enforceGender)) {
+          assignments[cand.id].push(c); idx = (idx + tries + 1) % activeWorkers.length; break;
+        }
+      }
+    });
+    return { assignments, metrics: evaluatePlan(assignments, workers, prioritizeBarrierFree) };
+  }
+
+  function twoOptSlot(startPoint, slotStops, prioritizeBarrierFree) {
+    if (slotStops.length <= 2) return slotStops;
+    let route = [...slotStops];
+    const routeCost = (r) => { let cost = 0, prev = startPoint; for (const s of r) { cost += calc3DWalk(prev, s, prioritizeBarrierFree).minutes; prev = s; } return cost; };
+    let bestCost = routeCost(route), improved = true, guard = 0;
+    while (improved && guard < 40) {
+      improved = false; guard++;
+      for (let i = 0; i < route.length - 1; i++) {
+        for (let k = i + 1; k < route.length; k++) {
+          const newRoute = [...route.slice(0, i), ...route.slice(i, k + 1).reverse(), ...route.slice(k + 1)];
+          const newCost = routeCost(newRoute);
+          if (newCost + 0.05 < bestCost) { route = newRoute; bestCost = newCost; improved = true; }
+        }
+      }
+    }
+    return route;
+  }
+
+  function routeTotalWalk(worker, stops, prioritizeBarrierFree) {
+    let cost = 0, prev = worker.start;
+    for (const s of stops) { cost += calc3DWalk(prev, s, prioritizeBarrierFree).minutes; prev = s; }
+    return cost;
+  }
+
+  function buildOptimizedSchedule(cases, workers, enforceGender, prioritizeBarrierFree) {
+    const assignments = {};
+    workers.forEach(w => assignments[w.id] = []);
+    const activeWorkers = workers.filter(w => !w.sick);
+    const unassigned = [];
+    if (activeWorkers.length === 0) return { assignments, unassigned: cases, metrics: evaluatePlan(assignments, workers, prioritizeBarrierFree) };
+
+    const targetPerWorker = Math.ceil(cases.length / activeWorkers.length);
+    ["AM", "PM"].forEach(slot => {
+      const remaining = cases.filter(c => c.slot === slot).sort((a, b) => (b.elev * 0.6 + b.lng * 1000) - (a.elev * 0.6 + a.lng * 1000));
+      if (slot === "AM") {
+        const seeds = [];
+        for (let i = 0; i < activeWorkers.length && remaining.length > 0; i++) {
+          const w = activeWorkers[i];
+          let seedIdx = -1;
+          if (seeds.length === 0) seedIdx = remaining.findIndex(c => isWorkerEligible(w, c, enforceGender));
+          else {
+            let maxMinDist = -1;
+            remaining.forEach((c, idx) => {
+              if (!isWorkerEligible(w, c, enforceGender)) return;
+              const minD = Math.min(...seeds.map(s => calc3DWalk(s, c, prioritizeBarrierFree).minutes));
+              if (minD > maxMinDist) { maxMinDist = minD; seedIdx = idx; }
+            });
+          }
+          if (seedIdx !== -1) { const [picked] = remaining.splice(seedIdx, 1); assignments[w.id].push(picked); seeds.push(picked); }
+        }
+      }
+      while (remaining.length > 0) {
+        let bestPair = null, bestScore = Infinity;
+        for (let ci = 0; ci < remaining.length; ci++) {
+          const c = remaining[ci];
+          for (const w of activeWorkers) {
+            if (!isWorkerEligible(w, c, enforceGender)) continue;
+            const currentStops = assignments[w.id];
+            const lastStop = currentStops.length > 0 ? currentStops[currentStops.length - 1] : w.start;
+            const leg = calc3DWalk(lastStop, c, prioritizeBarrierFree);
+            const score = leg.minutes + Math.max(0, currentStops.length - targetPerWorker + 1) * 14 + Math.max(0, currentStops.reduce((s, x) => s + x.duration, 0) - 240) * 0.4;
+            if (score < bestScore) { bestScore = score; bestPair = { ci, workerId: w.id }; }
+          }
+        }
+        if (bestPair) { const [picked] = remaining.splice(bestPair.ci, 1); assignments[bestPair.workerId].push(picked); }
+        else { unassigned.push(...remaining.splice(0)); break; }
+      }
+    });
+
+    let swapped = true, swapIter = 0;
+    while (swapped && swapIter < 25) {
+      swapped = false; swapIter++;
+      for (let a = 0; a < activeWorkers.length; a++) {
+        for (let b = a + 1; b < activeWorkers.length; b++) {
+          const wa = activeWorkers[a], wb = activeWorkers[b];
+          const listA = assignments[wa.id], listB = assignments[wb.id];
+          const baseCost = routeTotalWalk(wa, listA, prioritizeBarrierFree) + routeTotalWalk(wb, listB, prioritizeBarrierFree);
+          for (let i = 0; i < listA.length; i++) {
+            for (let j = 0; j < listB.length; j++) {
+              const ca = listA[i], cb = listB[j];
+              if (ca.slot !== cb.slot || !isWorkerEligible(wa, cb, enforceGender) || !isWorkerEligible(wb, ca, enforceGender)) continue;
+              const newA = [...listA], newB = [...listB]; newA[i] = cb; newB[j] = ca;
+              if (routeTotalWalk(wa, newA, prioritizeBarrierFree) + routeTotalWalk(wb, newB, prioritizeBarrierFree) + 0.2 < baseCost) {
+                assignments[wa.id] = newA; assignments[wb.id] = newB; swapped = true; break;
+              }
+            }
+            if (swapped) break;
+          }
+        }
+      }
+    }
+
+    activeWorkers.forEach(w => {
+      const am = twoOptSlot(w.start, assignments[w.id].filter(c => c.slot === "AM"), prioritizeBarrierFree);
+      const pm = twoOptSlot(am.length > 0 ? am[am.length - 1] : w.start, assignments[w.id].filter(c => c.slot === "PM"), prioritizeBarrierFree);
+      assignments[w.id] = [...am, ...pm];
+    });
+    return { assignments, unassigned, metrics: evaluatePlan(assignments, workers, prioritizeBarrierFree) };
+  }
+
+  function runAndRender() {
+    const enforceGender = document.getElementById("enforceGender").checked;
+    const prioritizeBarrierFree = document.getElementById("prioritizeBarrierFree").checked;
+    const voucherPrice = Math.max(50, Number(document.getElementById("voucherPrice").value) || 180);
+
+    const manual = buildManualSchedule(currentCases, currentWorkers, enforceGender, prioritizeBarrierFree);
+    const optimized = buildOptimizedSchedule(currentCases, currentWorkers, enforceGender, prioritizeBarrierFree);
+    lastResult = { manual, optimized };
+
+    if (!currentWorkers.some(w => w.id === activeWorkerId)) activeWorkerId = currentWorkers[0].id;
+
+    const timeSaved = Math.max(0, manual.metrics.totalWalkMin - optimized.metrics.totalWalkMin);
+    const timePct = manual.metrics.totalWalkMin > 0 ? Math.round((timeSaved / manual.metrics.totalWalkMin) * 100) : 0;
+    const elevDiff = manual.metrics.totalElevGain - optimized.metrics.totalElevGain;
+    const extraSlotsPerDay = (timeSaved / 45).toFixed(1);
+    const monthlyRev = Math.round((timeSaved / 45) * 22 * voucherPrice);
+
+    document.getElementById("kpiTimePct").textContent = `-${timePct}%`;
+    document.getElementById("kpiTimeSaved").textContent = `省 ${timeSaved} 分鐘／日`;
+    document.getElementById("kpiTimeSub").textContent = `原人手更表 ${manual.metrics.totalWalkMin} 分鐘 → 3D 優化後 ${optimized.metrics.totalWalkMin} 分鐘`;
+    document.getElementById("kpiElevSaved").textContent = elevDiff >= 0 ? `少爬 ${elevDiff} 米` : `微增 ${Math.abs(elevDiff)} 米`;
+    document.getElementById("kpiElevSub").textContent = `原爬升 ${manual.metrics.totalElevGain}m → 優化後 ${optimized.metrics.totalElevGain}m`;
+    document.getElementById("kpiExtraSlots").textContent = `+${extraSlotsPerDay} 節／日`;
+    document.getElementById("kpiRevenue").textContent = `HK$ ${monthlyRev.toLocaleString()}`;
+
+    const uBadge = document.getElementById("unassignedBadge");
+    uBadge.className = optimized.unassigned.length === 0 ? "badge badge-emerald" : "badge badge-rose";
+    uBadge.textContent = optimized.unassigned.length === 0 ? `全部 ${currentCases.length} 個案已配對` : `⚠️ ${optimized.unassigned.length} 個案未能配對`;
+
+    renderSafetyBoard();
+    renderMap();
+    renderWorkerPanel();
+    renderCaseTable();
+  }
+
+  function renderSafetyBoard() {
+    const activePlan = viewMode === "optimized" ? lastResult.optimized : lastResult.manual;
+    const ownerMap = {};
+    Object.entries(activePlan.assignments).forEach(([wid, list]) => list.forEach(c => { ownerMap[c.id] = wid; }));
+
+    const flagged = [];
+    currentCases.forEach(c => {
+      const alerts = analyzeCaseReminders(c);
+      if (alerts.length > 0) flagged.push({ c, alerts, wid: ownerMap[c.id] || "未分配" });
+    });
+
+    document.getElementById("safetyCountBadge").textContent = `${flagged.length} 個高關注個案`;
+    const grid = document.getElementById("safetyGrid");
+    if (flagged.length === 0) {
+      grid.innerHTML = `<div style="font-size:13px;color:var(--muted);">今日暫無標記精神健康或高臨床風險個案。</div>`;
+      return;
+    }
+    grid.innerHTML = flagged.slice(0, 6).map(({ c, alerts, wid }) => {
+      const top = alerts[0];
+      const cls = top.type === "mental" ? "mental" : (top.type === "clinical" ? "clinical" : "");
+      return `
+        <div class="alert-item ${cls}" data-lat="${c.lat}" data-lng="${c.lng}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+            <strong>${escapeHtml(c.id)} · ${escapeHtml(c.estate)}</strong>
+            <span class="badge ${top.type === "mental" ? "badge-violet" : "badge-rose"}">${top.badge}</span>
+          </div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">指派：${escapeHtml(wid)} ｜ 紀錄：${escapeHtml(c.careNotes || "")}</div>
+          <div class="alert-dont">⛔ 切勿：${escapeHtml(top.dont)}</div>
+          <div class="alert-do">✅ 建議：${escapeHtml(top.doTip)}</div>
+        </div>`;
+    }).join("");
+
+    grid.querySelectorAll(".alert-item").forEach(el => {
+      el.onclick = () => {
+        map.setView([parseFloat(el.dataset.lat), parseFloat(el.dataset.lng)], 17);
+        window.scrollTo({ top: document.getElementById("map").offsetTop - 90, behavior: "smooth" });
+      };
+    });
+  }
+
+  function renderMap() {
+    routeLayerGroup.clearLayers();
+    const activePlan = viewMode === "optimized" ? lastResult.optimized : lastResult.manual;
+    const depot = currentWorkers[0].start;
+    L.circleMarker([depot.lat, depot.lng], { radius: 9, fillColor: "#0f172a", color: "#fff", weight: 3, fillOpacity: 1 })
+      .bindPopup(`<strong>🏢 ${escapeHtml(depot.estate)}</strong><br/>出發點（海拔 ${depot.elev}m）`).addTo(routeLayerGroup);
+
+    const legendItems = [`<span class="legend-item"><span class="dot" style="background:#0f172a"></span>服務中心出發點</span>`];
+    currentWorkers.forEach(w => {
+      if (w.sick) return;
+      const stops = activePlan.assignments[w.id] || [];
+      const wm = activePlan.metrics.workerMetrics[w.id];
+      legendItems.push(`<span class="legend-item"><span class="dot" style="background:${w.color}"></span>${escapeHtml(w.id)}（${stops.length} 戶 · ${wm.walkMin}分）</span>`);
+      if (stops.length === 0) return;
+
+      L.polyline([[w.start.lat, w.start.lng], ...stops.map(s => [s.lat, s.lng])], {
+        color: w.color, weight: viewMode === "optimized" ? 4 : 3, opacity: viewMode === "optimized" ? 0.85 : 0.6,
+        dashArray: viewMode === "manual" ? "6 6" : null
+      }).addTo(routeLayerGroup);
+
+      stops.forEach((s, idx) => {
+        const alerts = analyzeCaseReminders(s);
+        const alertRing = alerts.length > 0 ? "box-shadow:0 0 0 3px #e11d48,0 2px 6px rgba(0,0,0,0.35);" : "box-shadow:0 2px 6px rgba(0,0,0,0.3);";
+        const icon = L.divIcon({
+          className: "custom-pin",
+          html: `<div style="background:${w.color};color:#fff;width:26px;height:26px;border-radius:50%;border:2px solid #fff;${alertRing}display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">${idx + 1}</div>`,
+          iconSize: [26, 26], iconAnchor: [13, 13]
+        });
+        const alertHtml = alerts.length > 0
+          ? `<div style="margin-top:6px;padding:6px 8px;background:#fff1f2;border-radius:6px;border-left:3px solid #e11d48;font-size:11.5px;">` +
+            `<strong>${alerts.map(a => a.badge).join(" / ")}</strong><br/>` +
+            `<span style="color:#be123c;">⛔ ${escapeHtml(alerts[0].dont)}</span><br/>` +
+            `<span style="color:#065f46;">✅ ${escapeHtml(alerts[0].doTip)}</span></div>`
+          : "";
+        L.marker([s.lat, s.lng], { icon })
+          .bindPopup(
+            `<strong>${escapeHtml(s.id)} · ${escapeHtml(s.estate)}</strong><br/>` +
+            `照顧員：${escapeHtml(w.label)}｜${s.slot === "AM" ? "上午" : "下午"}｜${escapeHtml(s.service)} (${s.duration}分)<br/>` +
+            `海拔：${s.elev}m｜紀錄：${escapeHtml(s.careNotes || "無特別備註")}${alertHtml}`
+          )
+          .addTo(routeLayerGroup);
+      });
+    });
+    document.getElementById("mapLegend").innerHTML = legendItems.join("") + `<span class="legend-item" style="margin-left:auto;color:#e11d48;">🔴 紅圈標記 = 含精神健康／臨床禁忌提醒</span>`;
+  }
+
+  function renderWorkerPanel() {
+    const activePlan = viewMode === "optimized" ? lastResult.optimized : lastResult.manual;
+    const tabsEl = document.getElementById("workerTabs");
+    tabsEl.innerHTML = "";
+    currentWorkers.forEach(w => {
+      const btn = document.createElement("button");
+      btn.className = `worker-pill ${w.id === activeWorkerId ? "active" : ""} ${w.sick ? "sick" : ""}`;
+      btn.innerHTML = `<span class="dot" style="background:${w.color}"></span>${escapeHtml(w.id)}${w.sick ? " (病假)" : ` (${(activePlan.assignments[w.id] || []).length})`}`;
+      btn.onclick = () => { activeWorkerId = w.id; renderWorkerPanel(); };
+      tabsEl.appendChild(btn);
+    });
+
+    const w = currentWorkers.find(x => x.id === activeWorkerId) || currentWorkers[0];
+    const stops = activePlan.assignments[w.id] || [];
+    const wm = activePlan.metrics.workerMetrics[w.id];
+    const summaryEl = document.getElementById("workerSummary");
+
+    if (w.sick) {
+      summaryEl.innerHTML = `<strong>${escapeHtml(w.label)}</strong> 目前標記為<span style="color:var(--rose);font-weight:700;">突發請病假</span>，個案已自動重排。`;
+      document.getElementById("timeline").innerHTML = `<div style="padding:20px;text-align:center;color:var(--muted);font-size:13px;">此照顧員今日休假。</div>`;
+      return;
+    }
+
+    summaryEl.innerHTML = `<strong>${escapeHtml(w.label)}</strong> ｜ 負責 <strong>${stops.length}</strong> 戶 ｜ 總服務 <strong>${wm.serviceMin} 分</strong> ｜ 步行 <strong>${wm.walkMin} 分</strong> ｜ 爬坡 <strong>${wm.elevGain}m</strong>`;
+    const tl = document.getElementById("timeline");
+    tl.innerHTML = "";
+    stops.forEach((s, idx) => {
+      const leg = wm.legs[idx];
+      const transit = document.createElement("div");
+      transit.className = "transit-chip";
+      transit.innerHTML = `↓ 步行／轉乘 <strong>${leg.minutes} 分鐘</strong>（約 ${leg.meters}m${leg.elevGain > 8 ? ` · 爬升 +${leg.elevGain}m` : ""}）`;
+      tl.appendChild(transit);
+
+      const alerts = analyzeCaseReminders(s);
+      const reminderHtml = alerts.length > 0
+        ? `<div class="reminder-box ${alerts[0].type === "mental" ? "mental" : ""}">` +
+          `<div style="font-weight:700;">🔔 探訪前必讀提醒：${alerts.map(a => a.badge).join(" · ")}</div>` +
+          `<div class="alert-dont">⛔ 切勿：${escapeHtml(alerts[0].dont)}</div>` +
+          `<div class="alert-do">✅ 建議：${escapeHtml(alerts[0].doTip)}</div>` +
+          `</div>`
+        : "";
+
+      const item = document.createElement("div");
+      item.className = "stop-item";
+      item.innerHTML = `
+        <div class="stop-top">
+          <div class="stop-title"><span class="stop-num" style="background:${w.color}">${idx + 1}</span>${escapeHtml(s.estate)} <span style="font-weight:500;color:var(--muted);font-size:12px;">(${escapeHtml(s.id)})</span></div>
+          <span class="badge ${s.slot === "AM" ? "badge-teal" : "badge-amber"}">${s.slot === "AM" ? "上午" : "下午"} · ${s.duration}分</span>
+        </div>
+        <div class="stop-meta">
+          <span>🩺 ${escapeHtml(s.service)}</span>
+          <span>⛰️ 海拔 ${s.elev}m</span>
+          ${s.genderPref === "F" ? `<span style="color:var(--rose);font-weight:600;">♀ 限女照顧員</span>` : ""}
+        </div>
+        ${reminderHtml}`;
+      item.onclick = () => map.setView([s.lat, s.lng], 17);
+      tl.appendChild(item);
+    });
+  }
+
+  function renderCaseTable() {
+    const activePlan = viewMode === "optimized" ? lastResult.optimized : lastResult.manual;
+    const ownerMap = {};
+    Object.entries(activePlan.assignments).forEach(([wid, list]) => list.forEach((c, idx) => { ownerMap[c.id] = `${wid} (第 ${idx + 1} 站)`; }));
+    document.getElementById("caseTableBody").innerHTML = currentCases.map(c => {
+      const alerts = analyzeCaseReminders(c);
+      const alertCell = alerts.length > 0
+        ? alerts.map(a => `<div style="margin-bottom:4px;"><span class="badge ${a.type === "mental" ? "badge-violet" : "badge-rose"}">${a.badge}</span><div style="font-size:11.5px;color:#be123c;margin-top:2px;">⛔ ${escapeHtml(a.dont)}</div></div>`).join("")
+        : `<span style="font-size:12px;color:var(--muted);">常規探訪</span>`;
+      return `
+        <tr style="cursor:pointer;" onclick="window.__flyTo(${c.lat},${c.lng})">
+          <td><strong>${escapeHtml(c.id)}</strong></td>
+          <td>${escapeHtml(c.estate)}<div style="font-size:11px;color:var(--muted);">海拔 ${c.elev}m</div></td>
+          <td>${c.slot === "AM" ? "上午" : "下午"}<div style="font-size:11.5px;color:var(--muted);">${escapeHtml(c.service)} (${c.duration}分)</div></td>
+          <td style="max-width:240px;font-size:12px;">${escapeHtml(c.careNotes || "—")}</td>
+          <td style="max-width:300px;">${alertCell}</td>
+          <td><strong>${ownerMap[c.id] ? escapeHtml(ownerMap[c.id]) : "<span style=\"color:var(--rose)\">未分配</span>"}</strong></td>
+        </tr>`;
+    }).join("");
+  }
+  window.__flyTo = (lat, lng) => { map.setView([lat, lng], 17); window.scrollTo({ top: document.getElementById("map").offsetTop - 90, behavior: "smooth" }); };
+
+  // =========================================================================
+  // 4. SOCIAL WORKER CASE FORM, CLICK-ON-MAP PICKER & TXT/CSV UPLOAD
+  // =========================================================================
+  document.getElementById("newEstate").addEventListener("input", (e) => {
+    const hit = HK_ESTATES.find(x => x.name === e.target.value.trim());
+    if (hit) {
+      document.getElementById("newLat").value = hit.lat;
+      document.getElementById("newLng").value = hit.lng;
+      document.getElementById("newElev").value = hit.elev;
+    }
+  });
+
+  document.getElementById("pickOnMapBtn").onclick = () => {
+    pickOnMapMode = !pickOnMapMode;
+    const btn = document.getElementById("pickOnMapBtn");
+    btn.textContent = pickOnMapMode ? "🎯 請點擊上方香港地圖任何位置..." : "📍 點擊地圖自動選取座標";
+    if (pickOnMapMode) window.scrollTo({ top: document.getElementById("map").offsetTop - 90, behavior: "smooth" });
+  };
+
+  map.on("click", (ev) => {
+    if (!pickOnMapMode) return;
+    document.getElementById("newLat").value = ev.latlng.lat.toFixed(4);
+    document.getElementById("newLng").value = ev.latlng.lng.toFixed(4);
+    pickOnMapMode = false;
+    document.getElementById("pickOnMapBtn").textContent = "✅ 已選取座標（可再次點擊重選）";
+    document.getElementById("addCasePanel").scrollIntoView({ behavior: "smooth" });
+  });
+
+  document.querySelectorAll("#riskTagChips .tag-chip").forEach(chip => {
+    chip.onclick = () => {
+      chip.classList.toggle("selected");
+      const notesEl = document.getElementById("newCareNotes");
+      const tagText = chip.dataset.tag;
+      if (chip.classList.contains("selected") && !notesEl.value.includes(tagText)) {
+        notesEl.value = (notesEl.value ? notesEl.value + "；" : "") + tagText;
+      }
+    };
+  });
+
+  document.getElementById("txtRecordUpload").onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const txt = ev.target.result.trim().slice(0, 1200);
+      document.getElementById("newCareNotes").value = txt;
+      const previewHits = analyzeCaseReminders({ careNotes: txt, service: "" });
+      document.getElementById("formFeedback").textContent =
+        `📄 已讀取紀錄檔「${file.name}」，自動偵測到 ${previewHits.length} 項安全提醒：${previewHits.map(h => h.badge).join("、") || "常規個案"}`;
+    };
+    reader.readAsText(file, "UTF-8");
+  };
+
+  document.getElementById("addCaseSubmitBtn").onclick = () => {
+    const id = document.getElementById("newCaseId").value.trim() || `${currentDistrictKey.toUpperCase()}-${String(currentCases.length + 1).padStart(3, "0")}`;
+    const estate = document.getElementById("newEstate").value.trim();
+    const lat = parseFloat(document.getElementById("newLat").value);
+    const lng = parseFloat(document.getElementById("newLng").value);
+    if (!estate || isNaN(lat) || isNaN(lng)) return alert("請填寫屋邨／地點名稱及有效座標（或點擊地圖選點）。");
+
+    const newCase = {
+      id, estate, lat, lng,
+      elev: parseFloat(document.getElementById("newElev").value) || 20,
+      liftAccess: true,
+      service: document.getElementById("newService").value,
+      slot: document.getElementById("newSlot").value,
+      duration: parseInt(document.getElementById("newDuration").value, 10) || 45,
+      genderPref: document.getElementById("newGenderPref").value,
+      continuity: "高",
+      careNotes: document.getElementById("newCareNotes").value.trim()
+    };
+    currentCases.push(newCase);
+    runAndRender();
+    map.setView([lat, lng], 16);
+    const alerts = analyzeCaseReminders(newCase);
+    document.getElementById("formFeedback").textContent =
+      `✅ 已新增「${id} · ${estate}」至地圖並完成重新排班！（觸發 ${alerts.length} 項安全提醒）`;
+    document.getElementById("newCaseId").value = "";
+    document.getElementById("newEstate").value = "";
+    document.getElementById("newCareNotes").value = "";
+    document.querySelectorAll("#riskTagChips .tag-chip.selected").forEach(c => c.classList.remove("selected"));
+  };
+
+  const PII_FORBIDDEN = [/name/i, /姓名/, /hkid/i, /身份證/, /身分證/, /phone/i, /tel/i, /電話/, /flat/i, /unit/i, /室號/];
+
+  function downloadFile(content, filename) {
+    const blob = new Blob([content], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  document.getElementById("downloadTemplateBtn").onclick = () => {
+    const headers = ["case_id","estate","lat","lng","elev","lift_access","service","slot","duration","gender_pref","continuity","care_notes"];
+    const rows = currentCases.map(c => [c.id,c.estate,c.lat,c.lng,c.elev,c.liftAccess?"Y":"N",c.service,c.slot,c.duration,c.genderPref,c.continuity,c.careNotes||""].map(csvCell).join(","));
+    downloadFile("\uFEFF" + [headers.join(","), ...rows].join("\n"), `CareRoute3D_去識別化個案範本_${currentDistrictKey}.csv`);
+  };
+
+  document.getElementById("exportExcelBtn").onclick = () => {
+    const plan = lastResult.optimized;
+    const headers = ["照顧員","次序","時段","匿名編號","屋邨／地點","服務類別","時長(分)","步行(分)","個案紀錄","系統安全禁忌提醒"];
+    const rows = [];
+    currentWorkers.forEach(w => {
+      const stops = plan.assignments[w.id] || [];
+      const legs = plan.metrics.workerMetrics[w.id].legs;
+      stops.forEach((s, idx) => {
+        const alerts = analyzeCaseReminders(s);
+        const rem = alerts.map(a => `[${a.badge}] 切勿：${a.dont}`).join(" | ");
+        rows.push([w.label, idx+1, s.slot==="AM"?"上午":"下午", s.id, s.estate, s.service, s.duration, legs[idx].minutes, s.careNotes||"", rem].map(csvCell).join(","));
+      });
+    });
+    downloadFile("\uFEFF" + [headers.join(","), ...rows].join("\n"), `CareRoute3D_優化更表連安全提醒_${currentDistrictKey}.csv`);
+  };
+
+  document.getElementById("csvUpload").onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const lines = ev.target.result.replace(/^\uFEFF/, "").trim().split(/\r?\n/).filter(Boolean).map(parseCsvLine);
+      if (lines.length < 2) return alert("CSV 檔案內容不足。");
+      const headers = lines[0];
+      const stripped = headers.filter(h => PII_FORBIDDEN.some(rx => rx.test(h)));
+      const banner = document.getElementById("privacyBanner");
+      if (stripped.length > 0) {
+        banner.classList.add("warning");
+        banner.querySelector("div").innerHTML = `<strong>🛡️ PDPO 防護已攔截敏感欄位：</strong>自動忽略 [${escapeHtml(stripped.join(", "))}]，僅匯入匿名編號、座標及臨床照顧備註。`;
+      } else {
+        banner.classList.remove("warning");
+        banner.querySelector("div").innerHTML = `<strong>🛡️ PDPO 零私隱驗證通過：</strong>已安全匯入 <strong>${escapeHtml(file.name)}</strong> 並完成安全提醒分析。`;
+      }
+      const idxOf = k => headers.findIndex(h => h.toLowerCase() === k);
+      const parsed = [];
+      for (let i = 1; i < lines.length; i++) {
+        const r = lines[i], lat = parseFloat(r[idxOf("lat")]), lng = parseFloat(r[idxOf("lng")]);
+        if (isNaN(lat) || isNaN(lng)) continue;
+        parsed.push({
+          id: r[idxOf("case_id")] || `CASE-${i}`, estate: r[idxOf("estate")] || `大廈 ${i}`, lat, lng,
+          elev: parseFloat(r[idxOf("elev")]) || 15, liftAccess: (r[idxOf("lift_access")] || "Y").toUpperCase() !== "N",
+          service: r[idxOf("service")] || "個人照顧", slot: (r[idxOf("slot")] || "AM").toUpperCase() === "PM" ? "PM" : "AM",
+          duration: parseInt(r[idxOf("duration")], 10) || 45, genderPref: (r[idxOf("gender_pref")] || "Any") === "F" ? "F" : "Any",
+          continuity: r[idxOf("continuity")] || "中",
+          careNotes: r[idxOf("care_notes")] || r[idxOf("notes")] || r[idxOf("record")] || ""
+        });
+      }
+      if (parsed.length > 0) { currentCases = parsed; runAndRender(); }
+      else alert("未能解析有效座標，請確認 CSV 包含 lat 與 lng 欄位。");
+    };
+    reader.readAsText(file, "UTF-8");
+  };
+
+  document.getElementById("basemapSelect").onchange = (e) => switchBasemap(e.target.value);
+  document.getElementById("scrollAddCaseBtn").onclick = () => document.getElementById("addCasePanel").scrollIntoView({ behavior: "smooth" });
+  document.getElementById("districtSelect").onchange = (e) => {
+    currentDistrictKey = e.target.value;
+    currentCases = JSON.parse(JSON.stringify(DISTRICTS[currentDistrictKey].cases));
+    currentWorkers = JSON.parse(JSON.stringify(DISTRICTS[currentDistrictKey].workers));
+    activeWorkerId = currentWorkers[0].id;
+    document.getElementById("sickLeaveBtn").textContent = "🚨 模擬 PCW-B 請病假";
+    map.setView(DISTRICTS[currentDistrictKey].center, DISTRICTS[currentDistrictKey].zoom);
+    runAndRender();
+  };
+  document.getElementById("voucherPrice").onchange = runAndRender;
+  document.getElementById("enforceGender").onchange = runAndRender;
+  document.getElementById("prioritizeBarrierFree").onchange = runAndRender;
+  document.getElementById("sickLeaveBtn").onclick = () => {
+    const t = currentWorkers.find(w => w.id === "PCW-B");
+    if (!t) return;
+    t.sick = !t.sick;
+    document.getElementById("sickLeaveBtn").textContent = t.sick ? "✅ 恢復 PCW-B 出勤" : "🚨 模擬 PCW-B 請病假";
+    runAndRender();
+  };
+  document.getElementById("viewOptimizedBtn").onclick = () => {
+    viewMode = "optimized";
+    document.getElementById("viewOptimizedBtn").classList.add("active");
+    document.getElementById("viewManualBtn").classList.remove("active");
+    renderMap(); renderWorkerPanel(); renderCaseTable();
+  };
+  document.getElementById("viewManualBtn").onclick = () => {
+    viewMode = "manual";
+    document.getElementById("viewManualBtn").classList.add("active");
+    document.getElementById("viewOptimizedBtn").classList.remove("active");
+    renderMap(); renderWorkerPanel(); renderCaseTable();
+  };
+
+  runAndRender();
+})();
+</script>
+</body>
+</html>
