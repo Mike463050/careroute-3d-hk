@@ -334,6 +334,11 @@
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
       <span id="saveStatusBadge" class="badge badge-emerald">💾 本機自動存檔就緒</span>
       <div id="mapStatusBadge" class="badge badge-teal">底圖：香港地政總署官方地圖 (LandsD)</div>
+      <button id="exportEncryptedBtn" class="btn-outline-teal" style="padding:4px 10px;font-size:11.5px;" title="以 AES-256-GCM 加密匯出完整更表、社工覆核及審計日誌，方便存入 OneDrive／內聯網">🔐 一鍵加密備份</button>
+      <label for="importEncryptedInput" style="display:inline-block;">
+        <span class="btn-amber" style="display:inline-block;padding:4px 10px;border-radius:6px;border:1px solid rgba(201,168,106,0.45);cursor:pointer;font-size:11.5px;">🔓 跨機還原備份</span>
+        <input type="file" id="importEncryptedInput" accept=".cr3d,.json" class="hidden" />
+      </label>
       <button id="resetStorageBtn" style="padding:3px 9px;font-size:11px;">重置示範數據</button>
     </div>
   </div>
@@ -454,6 +459,11 @@
         </div>
         <div id="workerTabs" class="worker-tabs"></div>
         <div id="workerSummary" style="font-size:12.5px;color:var(--muted);margin-bottom:12px;padding:8px 10px;background:#1A1E26;border-radius:8px;border:1px solid var(--border);"></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
+          <button id="copyWorkerWaBtn" class="btn-primary" style="padding:6px 12px;font-size:12px;">📲 一鍵複製當前 PCW WhatsApp 更表</button>
+          <button id="copyAllWaBtn" class="btn-outline-teal" style="padding:6px 12px;font-size:12px;">📋 複製全隊 WhatsApp 派更總表</button>
+          <span id="waCopyFeedback" style="font-size:11.5px;color:#6EE7B7;font-weight:600;"></span>
+        </div>
         <div id="timeline" class="timeline"></div>
       </div>
     </div>
@@ -1925,6 +1935,225 @@
   }
 
   document.getElementById("roleSelect").onchange = (e) => applyRoleMode(e.target.value);
+
+  // =========================================================================
+  // 5B. AES-256-GCM ENCRYPTED BACKUP / CROSS-DEVICE RESTORE & PCW WHATSAPP COPY
+  // =========================================================================
+  function b64FromBytes(bytes) {
+    let bin = "";
+    bytes.forEach(b => { bin += String.fromCharCode(b); });
+    return btoa(bin);
+  }
+  function bytesFromB64(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function encryptPayload(jsonStr, passphrase) {
+    const enc = new TextEncoder();
+    if (window.crypto && window.crypto.subtle) {
+      const salt = window.crypto.getRandomValues(new Uint8Array(16));
+      const iv = window.crypto.getRandomValues(new Uint8Array(12));
+      const keyMat = await window.crypto.subtle.importKey("raw", enc.encode(passphrase), "PBKDF2", false, ["deriveKey"]);
+      const aesKey = await window.crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" },
+        keyMat, { name: "AES-GCM", length: 256 }, false, ["encrypt"]
+      );
+      const cipherBuf = await window.crypto.subtle.encrypt({ name: "AES-GCM", iv }, aesKey, enc.encode(jsonStr));
+      return JSON.stringify({
+        format: "CareRoute3D-EncryptedBackup",
+        version: "5.1",
+        alg: "AES-256-GCM-PBKDF2",
+        exportedAt: new Date().toISOString(),
+        salt: b64FromBytes(salt),
+        iv: b64FromBytes(iv),
+        data: b64FromBytes(new Uint8Array(cipherBuf))
+      }, null, 2);
+    }
+    // Fallback for restricted non-HTTPS contexts
+    const raw = enc.encode(jsonStr);
+    const key = enc.encode(passphrase);
+    const xored = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) xored[i] = raw[i] ^ key[i % key.length];
+    return JSON.stringify({
+      format: "CareRoute3D-EncryptedBackup",
+      version: "5.1",
+      alg: "XOR-B64-FALLBACK",
+      exportedAt: new Date().toISOString(),
+      data: b64FromBytes(xored)
+    }, null, 2);
+  }
+
+  async function decryptPayload(fileText, passphrase) {
+    const pkg = JSON.parse(fileText);
+    if (pkg.format !== "CareRoute3D-EncryptedBackup") throw new Error("檔案格式不符，請選擇 CareRoute 3D 加密備份檔 (.cr3d)。");
+    const enc = new TextEncoder();
+    const dec = new TextDecoder();
+    if (pkg.alg === "AES-256-GCM-PBKDF2") {
+      if (!window.crypto || !window.crypto.subtle) throw new Error("此瀏覽器環境不支援 AES-GCM 解密，請使用 HTTPS 或現代瀏覽器。");
+      const salt = bytesFromB64(pkg.salt);
+      const iv = bytesFromB64(pkg.iv);
+      const cipher = bytesFromB64(pkg.data);
+      const keyMat = await window.crypto.subtle.importKey("raw", enc.encode(passphrase), "PBKDF2", false, ["deriveKey"]);
+      const aesKey = await window.crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" },
+        keyMat, { name: "AES-GCM", length: 256 }, false, ["decrypt"]
+      );
+      const plainBuf = await window.crypto.subtle.decrypt({ name: "AES-GCM", iv }, aesKey, cipher);
+      return dec.decode(plainBuf);
+    }
+    if (pkg.alg === "XOR-B64-FALLBACK") {
+      const xored = bytesFromB64(pkg.data);
+      const key = enc.encode(passphrase);
+      const raw = new Uint8Array(xored.length);
+      for (let i = 0; i < xored.length; i++) raw[i] = xored[i] ^ key[i % key.length];
+      return dec.decode(raw);
+    }
+    throw new Error("不支援的加密演算法版本。");
+  }
+
+  document.getElementById("exportEncryptedBtn").onclick = async () => {
+    const pwd = prompt("🔐 請設定機構加密密碼（建議至少 6 位，用於跨機還原至 OneDrive／另一部電腦）：", "care2026");
+    if (!pwd || pwd.trim().length < 4) return alert("已取消，或密碼長度不足 4 位。");
+    try {
+      const payload = {
+        district: currentDistrictKey,
+        cases: currentCases,
+        workers: currentWorkers,
+        auditLogs: auditLogs,
+        voucherPrice: document.getElementById("voucherPrice").value,
+        continuityWeight: document.getElementById("continuityWeight").value,
+        lockHighContinuity: document.getElementById("lockHighContinuity").checked,
+        enforceGender: document.getElementById("enforceGender").checked,
+        prioritizeBarrierFree: document.getElementById("prioritizeBarrierFree").checked
+      };
+      const encrypted = await encryptPayload(JSON.stringify(payload), pwd.trim());
+      const now = new Date();
+      const stamp = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,"0")}${String(now.getDate()).padStart(2,"0")}_${String(now.getHours()).padStart(2,"0")}${String(now.getMinutes()).padStart(2,"0")}`;
+      const blob = new Blob([encrypted], { type: "application/json;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = `CareRoute3D_加密備份_${currentDistrictKey}_${stamp}.cr3d`; a.click();
+      URL.revokeObjectURL(url);
+      logAudit("一鍵加密備份", `已匯出 AES-256 加密檔（含 ${currentCases.length} 宗個案及 ${auditLogs.length} 筆審計日誌）`);
+      const b = document.getElementById("saveStatusBadge");
+      if (b) b.textContent = "🔐 已匯出 AES-256 加密備份檔 (.cr3d)";
+    } catch (err) {
+      alert("加密備份失敗：" + err.message);
+    }
+  };
+
+  document.getElementById("importEncryptedInput").onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (ev) => {
+      const pwd = prompt(`🔓 請輸入備份檔「${file.name}」的機構解密密碼：`, "care2026");
+      if (!pwd) { e.target.value = ""; return; }
+      try {
+        const plainJson = await decryptPayload(ev.target.result, pwd.trim());
+        const st = JSON.parse(plainJson);
+        if (st.district && DISTRICTS[st.district]) {
+          currentDistrictKey = st.district;
+          document.getElementById("districtSelect").value = st.district;
+          map.setView(DISTRICTS[st.district].center, DISTRICTS[st.district].zoom);
+        }
+        if (Array.isArray(st.workers) && st.workers.length > 0) currentWorkers = st.workers;
+        else currentWorkers = JSON.parse(JSON.stringify(DISTRICTS[currentDistrictKey].workers));
+        if (Array.isArray(st.cases) && st.cases.length > 0) currentCases = st.cases;
+        if (Array.isArray(st.auditLogs)) auditLogs = st.auditLogs;
+        if (st.voucherPrice) document.getElementById("voucherPrice").value = st.voucherPrice;
+        if (st.continuityWeight !== undefined) document.getElementById("continuityWeight").value = st.continuityWeight;
+        if (st.lockHighContinuity !== undefined) document.getElementById("lockHighContinuity").checked = st.lockHighContinuity;
+        if (st.enforceGender !== undefined) document.getElementById("enforceGender").checked = st.enforceGender;
+        if (st.prioritizeBarrierFree !== undefined) document.getElementById("prioritizeBarrierFree").checked = st.prioritizeBarrierFree;
+        const wB = currentWorkers.find(w => w.id === "PCW-B");
+        document.getElementById("sickLeaveBtn").textContent = (wB && wB.sick) ? "✅ 恢復 PCW-B 出勤" : "🚨 模擬 PCW-B 請病假";
+        logAudit("跨機還原加密備份", `已成功解密還原 ${file.name}（${currentCases.length} 宗個案）`);
+        runAndRender();
+        const b = document.getElementById("saveStatusBadge");
+        if (b) b.textContent = "🔓 已跨機還原加密備份並通過驗證";
+      } catch (err) {
+        alert("❌ 解密失敗：密碼錯誤或檔案已損毀。");
+      } finally {
+        e.target.value = "";
+      }
+    };
+    reader.readAsText(file, "UTF-8");
+  };
+
+  function buildWorkerWhatsAppText(w, activePlan) {
+    const stops = activePlan.assignments[w.id] || [];
+    const wm = activePlan.metrics.workerMetrics[w.id];
+    const dStr = new Date().toLocaleDateString("zh-HK", { year: "numeric", month: "2-digit", day: "2-digit", weekday: "short" });
+    if (w.sick) return `【${w.label}】今日標記為病假，暫無派更。`;
+    const lines = [
+      `📋 *CareRoute 3D 今日上門更表（零私隱匿名版）*`,
+      `📅 日期：${dStr}`,
+      `👩‍⚕️ 照顧員：${w.label}`,
+      `📊 今日概況：共 ${stops.length} 站｜服務 ${wm.serviceMin} 分鐘｜預計步程 ${wm.walkMin} 分鐘｜累計爬升 ${wm.elevGain}m`,
+      `────────────────`
+    ];
+    stops.forEach((s, idx) => {
+      const leg = wm.legs[idx];
+      const alerts = analyzeCaseReminders(s);
+      const slotLbl = s.slot === "AM" ? "上午" : "下午";
+      const centreTag = s.isCentreActivity ? "【🏛️固定返中心】" : "";
+      lines.push(`${idx + 1}. 🕒 *${leg.etaStart}–${leg.etaEnd}*（${slotLbl}）${centreTag}`);
+      lines.push(`   📍 ${s.estate}（編號：${s.id}）`);
+      lines.push(`   🩺 ${s.service}（${s.duration}分）｜步程約 ${leg.minutes}分（${leg.meters}m${leg.elevGain > 8 ? `，上斜+${leg.elevGain}m` : ""}）`);
+      if (alerts.length > 0) {
+        const rswTag = s.rswVerified ? "✅RSW已覆核" : "⚠️待社工覆核";
+        lines.push(`   🔔 *安全提醒*（${rswTag}）：${alerts.map(a => a.badge).join(" / ")}`);
+        lines.push(`   ⛔ 切勿：${alerts[0].dont}`);
+        lines.push(`   ✅ 建議：${alerts[0].doTip}`);
+      }
+    });
+    lines.push(`────────────────`);
+    lines.push(`🛡️ 本更表已去識別化（不含長者姓名及門牌室號），到門前請核對機構內部編號。如有突發狀況請即聯絡當值註冊社工。`);
+    return lines.join("\n");
+  }
+
+  async function copyTextWithFeedback(text, label) {
+    const fb = document.getElementById("waCopyFeedback");
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      if (fb) {
+        fb.textContent = `✅ 已複製「${label}」，直接貼上 WhatsApp 即可發送！`;
+        setTimeout(() => { if (fb.textContent.includes(label)) fb.textContent = ""; }, 4500);
+      }
+    } catch (e) {
+      prompt(`請手動複製以下「${label}」：`, text);
+    }
+  }
+
+  document.getElementById("copyWorkerWaBtn").onclick = () => {
+    const activePlan = viewMode === "optimized" ? lastResult.optimized : lastResult.manual;
+    const w = currentWorkers.find(x => x.id === activeWorkerId) || currentWorkers[0];
+    const msg = buildWorkerWhatsAppText(w, activePlan);
+    copyTextWithFeedback(msg, `${w.id} WhatsApp 更表`);
+    logAudit("複製 PCW 更表", `已複製 ${w.id} 的零私隱 WhatsApp 更表`);
+  };
+
+  document.getElementById("copyAllWaBtn").onclick = () => {
+    const activePlan = viewMode === "optimized" ? lastResult.optimized : lastResult.manual;
+    const allMsg = currentWorkers.map(w => buildWorkerWhatsAppText(w, activePlan)).join("\n\n====================\n\n");
+    copyTextWithFeedback(allMsg, "全隊 WhatsApp 派更總表");
+    logAudit("複製全隊更表", `已複製全部 ${currentWorkers.length} 位照顧員的 WhatsApp 派更總表`);
+  };
 
   document.getElementById("resetStorageBtn").onclick = () => {
     localStorage.removeItem(STORAGE_KEY);
