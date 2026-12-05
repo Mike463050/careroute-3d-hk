@@ -243,10 +243,14 @@
         <span class="badge badge-emerald">香港地政總署官方地圖 API</span>
         <span class="badge badge-violet">社工個案安全提醒</span>
       </h1>
-      <p>香港社福上門照顧 3D 排班引擎 ＋ 精神健康／臨床禁忌自動提醒系統（v4.0 · Haute Horlogerie 專業機構版（精準時間窗 × RSW 覆核 × 智能欄位映射））</p>
+      <p>香港社福上門照顧 3D 排班引擎 ＋ 精神健康／臨床禁忌自動提醒系統（v5.0 · 商業試點就緒版（本機持久化 × 權限審計 × WhatsApp AI 零私隱入機 × 三儀表視覺化））</p>
     </div>
   </div>
   <div class="header-actions">
+    <select id="roleSelect" title="切換系統權限角色">
+      <option value="rsw">👔 主任／註冊社工模式（完整權限）</option>
+      <option value="pcw">🩺 前線照顧員模式（精簡檢視）</option>
+    </select>
     <select id="districtSelect">
       <option value="ssp">深水埗區（家居照顧及支援服務隊）</option>
       <option value="kt">觀塘區（家居照顧服務隊）</option>
@@ -267,7 +271,11 @@
       <strong>🛡️ PDPO 零私隱本機保護：</strong>
       所有個案紀錄分析、精神健康提醒與排班運算均於本機瀏覽器執行，自動攔截姓名／身份證／電話／門牌室號，<strong>資料絕不上傳任何外部伺服器</strong>。
     </div>
-    <div id="mapStatusBadge" class="badge badge-teal">底圖：香港地政總署官方地圖 (LandsD)</div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <span id="saveStatusBadge" class="badge badge-emerald">💾 本機自動存檔就緒</span>
+      <div id="mapStatusBadge" class="badge badge-teal">底圖：香港地政總署官方地圖 (LandsD)</div>
+      <button id="resetStorageBtn" style="padding:3px 9px;font-size:11px;">重置示範數據</button>
+    </div>
   </div>
 
   <!-- Pre-Visit Social Worker Safety & Mental Health Reminder Board -->
@@ -311,7 +319,18 @@
     </div>
   </div>
 
-    <!-- Luxury Visual Analytics: Workload Comparison & 3D Elevation Profile -->
+    <!-- Luxury Watch-Dial Triple Performance Gauges -->
+  <div class="card" style="margin-bottom:16px;">
+    <div class="card-header">
+      <div class="card-title">⌚ 核心效能三聯錶盤儀表（效率 × 準時 × 社工關係保留）</div>
+      <span class="badge badge-teal">實時互動視覺化</span>
+    </div>
+    <div class="card-body">
+      <div id="tripleGaugeViz" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:center;"></div>
+    </div>
+  </div>
+
+  <!-- Luxury Visual Analytics: Workload Comparison & 3D Elevation Profile -->
   <div class="viz-grid">
     <div class="card">
       <div class="card-header">
@@ -375,6 +394,37 @@
         <div id="workerTabs" class="worker-tabs"></div>
         <div id="workerSummary" style="font-size:12.5px;color:var(--muted);margin-bottom:12px;padding:8px 10px;background:#1A1E26;border-radius:8px;border:1px solid var(--border);"></div>
         <div id="timeline" class="timeline"></div>
+      </div>
+    </div>
+  </div>
+
+    <!-- WhatsApp AI Zero-PII Cantonese Intake Simulator + SWD Audit Trail -->
+  <div id="waAuditSection" class="viz-grid" style="margin-top:18px;">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">💬 WhatsApp AI 零私隱廣東話自動入機模擬器</div>
+        <span class="badge badge-emerald">PDPO 自動遮蔽個資</span>
+      </div>
+      <div class="card-body">
+        <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+          模擬前線社工以 WhatsApp 語音／文字回報新個案。AI 會於本機自動遮蔽姓名與電話號碼，並抽取屋邨座標、服務時段與精神健康禁忌加入地圖。
+        </p>
+        <textarea id="waInput" rows="3" style="width:100%;margin-bottom:10px;" placeholder="輸入廣東話 WhatsApp 訊息，例如：陳大文 電話91234567，SSP-019 石硤尾邨美映樓，下午個人照顧45分鐘，有思覺失調同吞嚥困難，要女同事"></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <button id="waSampleBtn" class="btn-amber">填入示範廣東話訊息（含敏感個資測試）</button>
+          <button id="waParseBtn" class="btn-primary">🤖 AI 解析並即時加入 3D 排班</button>
+        </div>
+        <div id="waOutput" style="font-size:12px;padding:10px 12px;border-radius:8px;background:#0E1117;border:1px solid var(--border);color:var(--muted);white-space:pre-wrap;">等待輸入 WhatsApp 訊息...</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📜 社署合規操作審計日誌（Audit Trail）</div>
+        <span id="auditCountBadge" class="badge badge-teal">0 筆紀錄</span>
+      </div>
+      <div class="card-body">
+        <div id="auditLogList" style="max-height:215px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;font-size:12px;"></div>
       </div>
     </div>
   </div>
@@ -480,7 +530,7 @@
     </table>
   </div>
 
-  <div class="footer-note">CareRoute 3D v4.0 · Haute Horlogerie 專業機構版（精準時間窗 × RSW 覆核 × 智能欄位映射） · 城大社會工作學系 × 理大土地測量及地理資訊學系（PolyU LSGS）· 支援香港地政總署官方地圖 API（Map from Lands Department）及 Google 地圖</div>
+  <div class="footer-note">CareRoute 3D v5.0 · 商業試點就緒版（本機持久化 × 權限審計 × WhatsApp AI 零私隱入機 × 三儀表視覺化） · 城大社會工作學系 × 理大土地測量及地理資訊學系（PolyU LSGS）· 支援香港地政總署官方地圖 API（Map from Lands Department）及 Google 地圖</div>
 </div>
 
 <script>
@@ -841,9 +891,20 @@
     return route;
   }
 
-  function routeTotalWalk(worker, stops, prioritizeBarrierFree) {
+  function calcSwitchPenalty(workerId, c, switchPenalty, activeIds) {
+    if (!c.preferredWorker || c.preferredWorker === workerId || !activeIds.has(c.preferredWorker)) return 0;
+    if (c.continuity === "高") return switchPenalty * 2;
+    if (c.continuity === "中") return switchPenalty;
+    return switchPenalty * 0.5;
+  }
+
+  function routeObjective(worker, stops, prioritizeBarrierFree, switchPenalty, activeIds) {
     let cost = 0, prev = worker.start;
-    for (const s of stops) { cost += calc3DWalk(prev, s, prioritizeBarrierFree).minutes; prev = s; }
+    for (const s of stops) {
+      cost += calc3DWalk(prev, s, prioritizeBarrierFree).minutes;
+      cost += calcSwitchPenalty(worker.id, s, switchPenalty, activeIds);
+      prev = s;
+    }
     return cost;
   }
 
@@ -887,15 +948,21 @@
         const seeds = [];
         for (let i = 0; i < activeWorkers.length && remaining.length > 0; i++) {
           const w = activeWorkers[i];
+          if (assignments[w.id].length > 0) { seeds.push(assignments[w.id][0]); continue; }
           let seedIdx = -1;
-          if (seeds.length === 0) seedIdx = remaining.findIndex(c => isWorkerEligible(w, c, enforceGender));
-          else {
-            let maxMinDist = -1;
-            remaining.forEach((c, idx) => {
-              if (!isWorkerEligible(w, c, enforceGender)) return;
-              const minD = Math.min(...seeds.map(s => calc3DWalk(s, c, prioritizeBarrierFree).minutes));
-              if (minD > maxMinDist) { maxMinDist = minD; seedIdx = idx; }
-            });
+          if (switchPenalty > 0) {
+            seedIdx = remaining.findIndex(c => c.preferredWorker === w.id && isWorkerEligible(w, c, enforceGender));
+          }
+          if (seedIdx === -1) {
+            if (seeds.length === 0) seedIdx = remaining.findIndex(c => isWorkerEligible(w, c, enforceGender));
+            else {
+              let maxMinDist = -1;
+              remaining.forEach((c, idx) => {
+                if (!isWorkerEligible(w, c, enforceGender)) return;
+                const minD = Math.min(...seeds.map(s => calc3DWalk(s, c, prioritizeBarrierFree).minutes));
+                if (minD > maxMinDist) { maxMinDist = minD; seedIdx = idx; }
+              });
+            }
           }
           if (seedIdx !== -1) { const [picked] = remaining.splice(seedIdx, 1); assignments[w.id].push(picked); seeds.push(picked); }
         }
@@ -912,9 +979,7 @@
             const isPref = (c.preferredWorker === w.id);
             const hardLockBlock = (lockHighContinuity && c.continuity === "高" && activeIds.has(c.preferredWorker) && !isPref);
             if (hardLockBlock) continue;
-            const relPenalty = (!isPref && activeIds.has(c.preferredWorker))
-              ? (c.continuity === "高" ? switchPenalty * 2 : (c.continuity === "中" ? switchPenalty : switchPenalty * 0.25))
-              : 0;
+            const relPenalty = calcSwitchPenalty(w.id, c, switchPenalty, activeIds);
             const score = leg.minutes + relPenalty + Math.max(0, currentStops.length - targetPerWorker + 1) * 14 + Math.max(0, currentStops.reduce((s, x) => s + x.duration, 0) - 240) * 0.4;
             if (score < bestScore) { bestScore = score; bestPair = { ci, workerId: w.id }; }
           }
@@ -931,14 +996,14 @@
         for (let b = a + 1; b < activeWorkers.length; b++) {
           const wa = activeWorkers[a], wb = activeWorkers[b];
           const listA = assignments[wa.id], listB = assignments[wb.id];
-          const baseCost = routeTotalWalk(wa, listA, prioritizeBarrierFree) + routeTotalWalk(wb, listB, prioritizeBarrierFree);
+          const baseCost = routeObjective(wa, listA, prioritizeBarrierFree, switchPenalty, activeIds) + routeObjective(wb, listB, prioritizeBarrierFree, switchPenalty, activeIds);
           for (let i = 0; i < listA.length; i++) {
             for (let j = 0; j < listB.length; j++) {
               const ca = listA[i], cb = listB[j];
               if (ca.slot !== cb.slot || !isWorkerEligible(wa, cb, enforceGender) || !isWorkerEligible(wb, ca, enforceGender)) continue;
               if (lockHighContinuity && ((ca.continuity === "高" && ca.preferredWorker === wa.id) || (cb.continuity === "高" && cb.preferredWorker === wb.id))) continue;
               const newA = [...listA], newB = [...listB]; newA[i] = cb; newB[j] = ca;
-              if (routeTotalWalk(wa, newA, prioritizeBarrierFree) + routeTotalWalk(wb, newB, prioritizeBarrierFree) + 0.2 < baseCost) {
+              if (routeObjective(wa, newA, prioritizeBarrierFree, switchPenalty, activeIds) + routeObjective(wb, newB, prioritizeBarrierFree, switchPenalty, activeIds) + 0.2 < baseCost) {
                 assignments[wa.id] = newA; assignments[wb.id] = newB; swapped = true; break;
               }
             }
@@ -973,6 +1038,8 @@
     Object.entries(optimized.assignments).forEach(([wid, list]) => list.forEach(c => { if (c.preferredWorker === wid) keptCount++; }));
     const keptPct = currentCases.length > 0 ? Math.round((keptCount / currentCases.length) * 100) : 100;
     document.getElementById("continuityRateBadge").textContent = `原配對保留率：${keptPct}% (${keptCount}/${currentCases.length})`;
+    renderTripleGauges(timePct, optimized.metrics.onTimeRate, keptPct);
+    saveStateToLocal();
     lastResult = { manual, optimized };
 
     if (!currentWorkers.some(w => w.id === activeWorkerId)) activeWorkerId = currentWorkers[0].id;
@@ -1144,6 +1211,8 @@
         target.rswVerified = !target.rswVerified;
         const now = new Date();
         target.rswVerifiedAt = target.rswVerified ? `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}` : "";
+        logAudit("RSW 覆核簽署", `${target.id} ${target.rswVerified ? "已確認簽署" : "取消覆核"}`);
+        saveStateToLocal();
         renderSafetyBoard();
       };
     });
@@ -1359,6 +1428,7 @@
       careNotes: document.getElementById("newCareNotes").value.trim()
     };
     currentCases.push(newCase);
+    logAudit("手動新增個案", `${newCase.id} · ${newCase.estate}`);
     runAndRender();
     map.setView([lat, lng], 16);
     const alerts = analyzeCaseReminders(newCase);
@@ -1503,6 +1573,164 @@
     renderMap(); renderWorkerPanel(); renderCaseTable();
   };
 
+
+  // =========================================================================
+  // 5. LOCAL PERSISTENCE (localStorage), AUDIT TRAIL, ROLE MODE & WHATSAPP AI
+  // =========================================================================
+  const STORAGE_KEY = "careroute_3d_v5_state";
+  let auditLogs = [];
+
+  function logAudit(action, detail) {
+    const now = new Date();
+    const ts = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}:${String(now.getSeconds()).padStart(2,"0")}`;
+    const role = document.getElementById("roleSelect")?.value === "pcw" ? "前線照顧員" : "主任/RSW";
+    auditLogs.unshift({ ts, role, action, detail });
+    if (auditLogs.length > 40) auditLogs.pop();
+    renderAuditLogs();
+  }
+
+  function renderAuditLogs() {
+    const el = document.getElementById("auditLogList");
+    const badge = document.getElementById("auditCountBadge");
+    if (!el) return;
+    badge.textContent = `${auditLogs.length} 筆紀錄`;
+    el.innerHTML = auditLogs.map(l => `
+      <div style="padding:6px 10px;border-radius:6px;background:var(--surface-alt);border-left:2px solid var(--gold);">
+        <span style="color:var(--gold-bright);font-weight:700;">[${l.ts}]</span>
+        <span class="badge badge-teal" style="margin:0 4px;">${escapeHtml(l.role)}</span>
+        <strong>${escapeHtml(l.action)}</strong> — <span style="color:var(--muted);">${escapeHtml(l.detail)}</span>
+      </div>
+    `).join("") || `<div style="color:var(--muted);">尚無操作紀錄。</div>`;
+  }
+
+  function saveStateToLocal() {
+    try {
+      const payload = {
+        district: currentDistrictKey,
+        cases: currentCases,
+        auditLogs: auditLogs.slice(0, 20),
+        voucherPrice: document.getElementById("voucherPrice").value,
+        continuityWeight: document.getElementById("continuityWeight").value,
+        lockHighContinuity: document.getElementById("lockHighContinuity").checked
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      const b = document.getElementById("saveStatusBadge");
+      if (b) b.textContent = "💾 已自動存檔（重新整理不遺失）";
+    } catch (e) {}
+  }
+
+  function loadStateFromLocal() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const st = JSON.parse(raw);
+      if (st.district && DISTRICTS[st.district]) {
+        currentDistrictKey = st.district;
+        document.getElementById("districtSelect").value = st.district;
+        currentWorkers = JSON.parse(JSON.stringify(DISTRICTS[st.district].workers));
+        map.setView(DISTRICTS[st.district].center, DISTRICTS[st.district].zoom);
+      }
+      if (Array.isArray(st.cases) && st.cases.length > 0) currentCases = st.cases;
+      if (Array.isArray(st.auditLogs)) auditLogs = st.auditLogs;
+      if (st.voucherPrice) document.getElementById("voucherPrice").value = st.voucherPrice;
+      if (st.continuityWeight !== undefined) document.getElementById("continuityWeight").value = st.continuityWeight;
+      if (st.lockHighContinuity !== undefined) document.getElementById("lockHighContinuity").checked = st.lockHighContinuity;
+    } catch (e) {}
+  }
+
+  function renderTripleGauges(timePct, onTimeRate, keptPct) {
+    const makeGauge = (title, pct, color, sub) => {
+      const r = 46, circ = 2 * Math.PI * r;
+      const clamped = Math.max(0, Math.min(100, pct));
+      const offset = circ * (1 - clamped / 100);
+      return `
+        <div style="background:#0E1117;border:1px solid var(--border);border-radius:10px;padding:14px 10px;">
+          <svg viewBox="0 0 120 120" style="width:112px;height:112px;display:block;margin:0 auto;">
+            <circle cx="60" cy="60" r="${r}" fill="none" stroke="rgba(201,168,106,0.16)" stroke-width="8" />
+            <circle cx="60" cy="60" r="${r}" fill="none" stroke="${color}" stroke-width="8"
+              stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"
+              stroke-linecap="round" transform="rotate(-90 60 60)" />
+            <text x="60" y="64" text-anchor="middle" fill="#F3EFE6" font-size="22" font-weight="700">${clamped}%</text>
+          </svg>
+          <div style="font-size:13.5px;font-weight:700;color:var(--gold-bright);margin-top:6px;">${title}</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${sub}</div>
+        </div>`;
+    };
+    const el = document.getElementById("tripleGaugeViz");
+    if (!el) return;
+    el.innerHTML =
+      makeGauge("3D 步程時間節省", timePct, "#C9A86A", "對比原人手 Excel 排班") +
+      makeGauge("精準時間窗準時率", onTimeRate, "#38A182", "09:00 / 13:30 逐分鐘 ETA") +
+      makeGauge("原社工關係保留率", keptPct, "#BCA2EA", "A 用戶 ↔ X 社工不拆散比率");
+  }
+
+  function applyRoleMode(role) {
+    const isPCW = (role === "pcw");
+    ["addCasePanel", "waAuditSection"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle("hidden", isPCW);
+    });
+    logAudit("切換系統角色", isPCW ? "前線照顧員精簡模式" : "中心主任／註冊社工完整模式");
+  }
+
+  document.getElementById("roleSelect").onchange = (e) => applyRoleMode(e.target.value);
+
+  document.getElementById("resetStorageBtn").onclick = () => {
+    localStorage.removeItem(STORAGE_KEY);
+    currentCases = JSON.parse(JSON.stringify(DISTRICTS[currentDistrictKey].cases));
+    currentWorkers = JSON.parse(JSON.stringify(DISTRICTS[currentDistrictKey].workers));
+    auditLogs = [];
+    logAudit("重置示範數據", "已還原預設香港屋邨個案");
+    runAndRender();
+  };
+
+  document.getElementById("waSampleBtn").onclick = () => {
+    document.getElementById("waInput").value =
+      "陳大文 電話91234567 1204室，SSP-019 石硤尾邨美映樓，下午個人照顧45分鐘，長者有思覺失調同吞嚥困難，要女同事跟進";
+  };
+
+  document.getElementById("waParseBtn").onclick = () => {
+    const raw = document.getElementById("waInput").value.trim();
+    if (!raw) return alert("請先輸入或點選示範廣東話 WhatsApp 訊息。");
+
+    // Step 1: PDPO PII Redaction
+    let redacted = raw
+      .replace(/\b[5689]\d{7}\b/g, "[已遮蔽電話]")
+      .replace(/[A-Z]{1,2}\d{6}\([0-9A]\)/gi, "[已遮蔽HKID]")
+      .replace(/\d{1,4}\s*室/g, "[已遮蔽室號]")
+      .replace(/(陳|李|張|黃|何|林|梁|吳|周|劉|王|鄭|許|蔡)[\u4e00-\u9fff]{1,2}/g, "[已遮蔽姓名]");
+
+    // Step 2: Structured Entity Extraction
+    const idMatch = raw.match(/[A-Z]{2,4}-\d{2,4}/i);
+    const id = idMatch ? idMatch[0].toUpperCase() : `${currentDistrictKey.toUpperCase()}-${String(currentCases.length + 1).padStart(3, "0")}`;
+    const matchedEst = HK_ESTATES.find(e => raw.includes(e.name.replace(" ", "")) || raw.includes(e.name.split(" ")[0])) || HK_ESTATES[8];
+    const slot = /下午|午膳後|晚|pm/i.test(raw) ? "PM" : "AM";
+    const durMatch = raw.match(/(\d{2,3})\s*分鐘/);
+    const duration = durMatch ? parseInt(durMatch[1], 10) : 45;
+    const genderPref = /女同事|女照顧|女社工|沖涼|個人照顧/i.test(raw) ? "F" : "Any";
+    const service = /沖涼|個人照顧/.test(raw) ? "個人照顧（沖涼）" : (/思覺失調|精神|抑鬱/.test(raw) ? "精神健康外展支援" : (/送飯|膳食/.test(raw) ? "膳食送遞" : "認知障礙支援"));
+
+    const newCase = {
+      id, estate: matchedEst.name, lat: matchedEst.lat, lng: matchedEst.lng, elev: matchedEst.elev,
+      liftAccess: true, service, slot, duration, genderPref, continuity: "高",
+      careNotes: redacted
+    };
+    currentCases.push(newCase);
+    const alerts = analyzeCaseReminders(newCase);
+    logAudit("WhatsApp AI 自動入機", `${id} · ${matchedEst.name}（觸發 ${alerts.length} 項安全提醒，已遮蔽個資）`);
+    runAndRender();
+    map.setView([matchedEst.lat, matchedEst.lng], 16);
+
+    document.getElementById("waOutput").textContent =
+      `✅ PDPO 去識別化後內容：${redacted}\n` +
+      `📍 自動定位：${matchedEst.name} (${matchedEst.lat}, ${matchedEst.lng} · 海拔 ${matchedEst.elev}m)\n` +
+      `📋 自動歸類：${id} ｜ ${slot === "AM" ? "上午" : "下午"} ｜ ${service} (${duration}分) ｜ ${genderPref === "F" ? "限女照顧員" : "不限"}\n` +
+      `🔔 自動生成提醒：${alerts.map(a => a.badge).join("、") || "常規探訪"}`;
+  };
+
+  loadStateFromLocal();
+  if (auditLogs.length === 0) logAudit("系統啟動", "已載入香港地政總署地圖及零私隱排班引擎 v5.0");
+  renderAuditLogs();
   runAndRender();
 })();
 </script>
