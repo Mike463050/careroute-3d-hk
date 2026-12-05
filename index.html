@@ -2089,7 +2089,7 @@ create policy "Allow own workspace" on careroute_workspaces
         <tr><th>匿名編號</th><td><strong>${escapeHtml(c.id)}</strong>（${c.isCentreActivity ? "🏛️ 固定返中心帶活動" : "🏠 上門照顧"}）</td></tr>
         <tr><th>屋邨／地點</th><td>${escapeHtml(c.estate)}</td></tr>
         <tr><th>3D 地形／座標</th><td>海拔 <strong>${c.elev}m</strong> ｜ ${c.liftAccess ? "🛗 有無障礙升降機" : "⚠️ 斜坡／無升降機"}<div style="font-size:11px;color:var(--muted);">(${c.lat}, ${c.lng})</div></td></tr>
-        <tr><th>指派照顧員</th><td>${ownerW ? `<strong>${escapeHtml(ownerW.label)}</strong>（第 ${stopIdx + 1} 站）` : "<span style="color:var(--rose)">未分配</span>"}</td></tr>
+        <tr><th>指派照顧員</th><td>${ownerW ? `<strong>${escapeHtml(ownerW.label)}</strong>（第 ${stopIdx + 1} 站）` : '<span style="color:var(--rose)">未分配</span>'}</td></tr>
         <tr><th>預計時間 (ETA)</th><td>${leg ? `🕒 <strong>${leg.etaStart}–${leg.etaEnd}</strong>（${leg.lateMin > 0 ? `<span style="color:var(--rose)">遲${leg.lateMin}分</span>` : `<span style="color:#6EE7B7">準時</span>`}）` : "—"}</td></tr>
         <tr><th>服務類別／時長</th><td>${escapeHtml(c.service)}（${c.duration} 分鐘 · ${c.slot === "AM" ? "上午" : "下午"}）</td></tr>
         <tr><th>原配對信任度</th><td>${escapeHtml(c.continuity || "中")} ｜ 原跟進：${escapeHtml(c.preferredWorker || "—")} ${ownerW && c.preferredWorker === ownerW.id ? '<span class="badge badge-emerald">🔒 原配對留任</span>' : ""}</td></tr>
