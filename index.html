@@ -275,6 +275,11 @@
     <button id="exportExcelBtn" class="btn-primary">匯出 Excel 更表</button>
   </div>
 </header>
+<nav style="background:#101318;border-bottom:1px solid var(--border);padding:10px 26px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+  <button id="tabMainSystem" class="btn-primary" style="padding:8px 18px;font-size:13.5px;">🗺️ 3D 排班與地圖系統</button>
+  <button id="tabTutorialGuide" class="btn-amber" style="padding:8px 18px;font-size:13.5px;">📖 使用教學指南（5 步上手）</button>
+  <span style="margin-left:auto;font-size:12px;color:var(--muted);">點擊右側按鈕可隨時切換「排班系統」與「完整使用教學」</span>
+</nav>
 
 <div class="container">
   <div id="privacyBanner" class="privacy-bar">
@@ -1850,10 +1855,13 @@
 
 
   const tutModal = document.getElementById("tutorialModal");
-  document.getElementById("openTutorialBtn").onclick = () => {
+  const openTut = () => {
     tutModal.classList.remove("hidden");
     logAudit("檢視使用教學", "開啟系統內置互動教學指南");
   };
+  document.getElementById("openTutorialBtn").onclick = openTut;
+  document.getElementById("tabTutorialGuide").onclick = openTut;
+  document.getElementById("tabMainSystem").onclick = () => tutModal.classList.add("hidden");
   const closeTut = () => tutModal.classList.add("hidden");
   document.getElementById("closeTutorialBtn").onclick = closeTut;
   document.getElementById("closeTutorialBottomBtn").onclick = closeTut;
