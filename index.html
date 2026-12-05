@@ -272,6 +272,16 @@
     }
     .tour-progress-track { height: 5px; background: rgba(201,168,106,0.2); border-radius: 99px; overflow: hidden; margin: 10px 0 8px; }
     .tour-progress-fill { height: 100%; background: linear-gradient(90deg, #B59252, #6EE7B7); width: 0%; transition: width 0.35s ease; }
+    .tut-tabs { display:flex; gap:8px; margin-bottom:16px; border-bottom:1px solid var(--border); padding-bottom:12px; flex-wrap:wrap; }
+    .tut-tab-btn { padding:8px 16px; border-radius:8px; font-size:13px; font-weight:700; border:1px solid var(--border); background:var(--surface-alt); color:var(--muted); }
+    .tut-tab-btn.active { background:linear-gradient(135deg,#B59252,#D8BA7C); color:#0B0D10; border-color:var(--gold-bright); }
+    .rsw-persona-card { background:linear-gradient(135deg,rgba(22,66,54,0.5),rgba(20,24,32,0.92)); border:1px solid var(--gold); border-radius:10px; padding:16px 18px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; }
+    .rsw-scene-card { background:var(--surface-alt); border:1px solid var(--border); border-left:3.5px solid var(--emerald); border-radius:9px; padding:14px 16px; margin-bottom:12px; transition:border-color 0.2s; }
+    .rsw-scene-card.done { border-left-color:var(--gold); background:rgba(201,168,106,0.06); }
+    .rsw-time-pill { font-size:11.5px; font-weight:700; padding:3px 9px; border-radius:999px; background:rgba(56,161,130,0.18); color:#6EE7B7; border:1px solid rgba(56,161,130,0.4); }
+    .rsw-thought { margin:8px 0; padding:9px 12px; border-radius:7px; background:#0F1319; border-left:2.5px solid var(--violet); font-size:12.5px; color:#DDD4EE; font-style:italic; }
+    .rsw-outcome { margin-top:7px; font-size:12px; color:#7EE2BE; }
+
   </style>
 </head>
 <body>
@@ -311,6 +321,7 @@
   <button id="tabMainSystem" class="btn-primary" style="padding:8px 18px;font-size:13.5px;">🗺️ 3D 排班與地圖系統</button>
   <button id="tabTutorialGuide" class="btn-amber" style="padding:8px 18px;font-size:13.5px;">📖 圖解使用教學（按鈕對照）</button>
   <button id="startVideoTourBtn" class="btn-outline-teal" style="padding:8px 18px;font-size:13.5px;">🎬 播放 30 秒實景互動教學影片</button>
+  <button id="startRswSimBtn" class="btn-outline-teal" style="padding:8px 18px;font-size:13.5px;border-color:#38A182;color:#6EE7B7;">👩‍💼 社工第一身實境模擬（RSW 教學）</button>
   <span style="margin-left:auto;font-size:12px;color:var(--muted);">點擊右側按鈕可隨時切換「排班系統」與「完整使用教學」</span>
 </nav>
 
@@ -589,85 +600,115 @@
   <div class="modal-box">
     <div class="modal-head">
       <div>
-        <h2 style="color:var(--gold-bright);font-size:19px;">📖 CareRoute 3D 圖解使用教學（精準按鈕對照）</h2>
-        <p style="font-size:12px;color:var(--muted);">點擊每步右側「🔦 現場高亮此按鈕」即可於真實頁面發光定位，或直接播放實景自動操作影片</p>
+        <h2 style="color:var(--gold-bright);font-size:19px;">📖 CareRoute 3D 使用教學 × 社工實境模擬</h2>
+        <p style="font-size:12px;color:var(--muted);">以香港家居照顧服務隊註冊社工（RSW）真實早更流程，逐步模擬點樣 3 分鐘內完成排班、處理突發病假與安全覆核</p>
       </div>
       <button id="closeTutorialBtn" class="btn-danger" style="padding:6px 14px;">✕ 關閉教學</button>
     </div>
     <div class="modal-body">
-      <div style="background:linear-gradient(135deg,rgba(22,66,54,0.45),rgba(181,146,82,0.18));border:1px solid var(--gold);border-radius:10px;padding:16px 18px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
-        <div>
-          <strong style="color:var(--gold-bright);font-size:15.5px;">🎬 30 秒實景互動教學示範（自動點擊真實按鈕演示）</strong>
-          <p style="font-size:12.5px;color:#CBEBE0;margin-top:3px;">系統會自動捲動頁面、用香檳金光圈框出每個按鈕，並現場演示切換路線、調整關係鎖定、請病假重排及 WhatsApp AI 解析。</p>
-        </div>
-        <button id="modalPlayTourBtn" class="btn-primary" style="padding:10px 18px;font-size:13.5px;">▶ 立即播放實景教學</button>
+      <div class="tut-tabs">
+        <button id="tutTabRswBtn" class="tut-tab-btn active">👩‍💼 社工第一身實境模擬（08:15–09:00 早更實戰）</button>
+        <button id="tutTabButtonsBtn" class="tut-tab-btn">📖 精準按鈕對照指南（5 步速查）</button>
       </div>
 
-      <div class="tut-step">
-        <h4>
-          <span>第一步：看懂三聯腕錶儀表與切換香港官方地圖</span>
-          <button class="tut-jump" data-target="basemapSelect">🔦 現場高亮地圖選單</button>
-        </h4>
-        <div style="margin:6px 0;">
-          對應按鈕：
-          <span class="btn-preview">香港政府官方地圖（地政總署 LandsD）▾</span>
-          <span class="btn-preview gold">3D 優化路線</span>
-          <span class="btn-preview">原人手排班</span>
+      <!-- TAB 1: Social Worker Perspective Simulation -->
+      <div id="tutPaneRsw">
+        <div class="rsw-persona-card">
+          <div style="flex:1;min-width:260px;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+              <span class="badge badge-emerald">香港 RSW 第一身視角</span>
+              <span id="rswSimProgressBadge" class="badge badge-teal">實戰進度：0 / 7 步</span>
+            </div>
+            <strong style="color:var(--gold-bright);font-size:16px;">👩‍💼 角色設定：陳姑娘（Miss Chan · 深水埗家居照顧及支援服務隊 註冊社工）</strong>
+            <p style="font-size:12.5px;color:#CBEBE0;margin-top:4px;">
+              今日星期一早上 08:15，你要統籌 4 位個人照顧員（PCW-A 至 D）、20 個長者個案（含思覺失調、吞嚥困難及 10:30 返中心帶小組）。你可以按右側按鈕<strong>自動連續播放模擬</strong>，或逐個步驟按「▶ 現場模擬這一步」親手體驗真實系統反應。
+            </p>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button id="modalPlayRswSimBtn" class="btn-primary" style="padding:10px 18px;font-size:13.5px;">🎬 連續播放社工早更實境模擬</button>
+            <button id="modalResetRswSimBtn" class="btn-outline-teal" style="padding:6px 14px;font-size:12px;">↺ 重設模擬進度</button>
+          </div>
         </div>
-        <p>點擊 <strong>「原人手排班」</strong> 與 <strong>「3D 優化路線」</strong> 即可在地圖上即時對比虛線折返與優化分區；上方三聯錶盤會同步顯示步程節省率、準時率與原社工保留率。</p>
+
+        <div id="rswSceneList"></div>
       </div>
 
-      <div class="tut-step">
-        <h4>
-          <span>第二步：鎖定「A 用戶 ↔ X 社工」關係，不拆散現行配對</span>
-          <button class="tut-jump" data-target="continuityWeight">🔦 現場高亮關係滑桿</button>
-        </h4>
-        <div style="margin:6px 0;">
-          對應控制項：
-          <span class="btn-preview green">☑ 🔒 硬鎖定「高信任關係」原社工不拆散</span>
-          <span class="btn-preview">🤝 現行配對保留權重滑桿（0 → +40分）</span>
+      <!-- TAB 2: Exact Button Reference Guide -->
+      <div id="tutPaneButtons" class="hidden">
+        <div style="background:linear-gradient(135deg,rgba(22,66,54,0.45),rgba(181,146,82,0.18));border:1px solid var(--gold);border-radius:10px;padding:16px 18px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div>
+            <strong style="color:var(--gold-bright);font-size:15.5px;">🎬 30 秒功能總覽自動演示（自動點擊真實按鈕）</strong>
+            <p style="font-size:12.5px;color:#CBEBE0;margin-top:3px;">系統會自動捲動頁面、用香檳金光圈框出每個按鈕，並現場演示切換路線、調整關係鎖定、請病假重排及 WhatsApp AI 解析。</p>
+          </div>
+          <button id="modalPlayTourBtn" class="btn-primary" style="padding:10px 18px;font-size:13.5px;">▶ 立即播放 30 秒總覽</button>
         </div>
-        <p>向右拉動滑桿至 <strong>+40 分門檻</strong>，系統會優先把原配對保留率提升至 <strong>94%+</strong>，僅微調低依賴度彈性個案。</p>
-      </div>
 
-      <div class="tut-step">
-        <h4>
-          <span>第三步：處理「固定返中心帶活動」與「7am 突發請病假重排」</span>
-          <button class="tut-jump" data-target="sickLeaveBtn">🔦 現場高亮請病假按鈕</button>
-        </h4>
-        <div style="margin:6px 0;">
-          對應按鈕：
-          <span class="btn-preview red">🚨 模擬 PCW-B 請病假</span>
-          <span class="btn-preview">重置示範數據</span>
+        <div class="tut-step">
+          <h4>
+            <span>第一步：看懂三聯腕錶儀表與切換香港官方地圖</span>
+            <button class="tut-jump" data-target="basemapSelect">🔦 現場高亮地圖選單</button>
+          </h4>
+          <div style="margin:6px 0;">
+            對應按鈕：
+            <span class="btn-preview">香港政府官方地圖（地政總署 LandsD）▾</span>
+            <span class="btn-preview gold">3D 優化路線</span>
+            <span class="btn-preview">原人手排班</span>
+          </div>
+          <p>點擊 <strong>「原人手排班」</strong> 與 <strong>「3D 優化路線」</strong> 即可在地圖上即時對比虛線折返與優化分區；上方三聯錶盤會同步顯示步程節省率、準時率與原社工保留率。</p>
         </div>
-        <p>點按 <strong>「模擬 PCW-B 請病假」</strong>，系統於毫秒內重派所有個案；系統亦內置 <strong>🏛️ SSP-ACT1 / ACT2 返中心帶活動</strong> 固定時段錨點（如未見到請按一次「重置示範數據」）。</p>
-      </div>
 
-      <div class="tut-step">
-        <h4>
-          <span>第四步：用 WhatsApp AI 零私隱廣東話自動入機／手動加個案</span>
-          <button class="tut-jump" data-target="waSampleBtn">🔦 現場高亮 WhatsApp AI</button>
-        </h4>
-        <div style="margin:6px 0;">
-          對應按鈕：
-          <span class="btn-preview">填入示範廣東話訊息</span>
-          <span class="btn-preview gold">🤖 AI 解析並即時加入 3D 排班</span>
-          <span class="btn-preview">📍 點擊地圖自動選取座標</span>
+        <div class="tut-step">
+          <h4>
+            <span>第二步：鎖定「A 用戶 ↔ X 社工」關係，不拆散現行配對</span>
+            <button class="tut-jump" data-target="continuityWeight">🔦 現場高亮關係滑桿</button>
+          </h4>
+          <div style="margin:6px 0;">
+            對應控制項：
+            <span class="btn-preview green">☑ 🔒 硬鎖定「高信任關係」原社工不拆散</span>
+            <span class="btn-preview">🤝 現行配對保留權重滑桿（0 → +40分）</span>
+          </div>
+          <p>向右拉動滑桿至 <strong>+40 分門檻</strong>，系統會優先把原配對保留率提升至 <strong>94%+</strong>，僅微調低依賴度彈性個案。</p>
         </div>
-        <p>點「填入示範廣東話訊息」再按「AI 解析」，系統會自動於本機遮蔽姓名、電話與室號（符合 PDPO），並即時將個案加到地圖與 3D 路線。</p>
-      </div>
 
-      <div class="tut-step">
-        <h4>
-          <span>第五步：精神健康安全提醒、RSW 覆核簽署與匯出精準時間 Excel</span>
-          <button class="tut-jump" data-target="exportExcelBtn">🔦 現場高亮匯出 Excel</button>
-        </h4>
-        <div style="margin:6px 0;">
-          對應按鈕：
-          <span class="btn-preview">✍️ 註冊社工覆核確認</span>
-          <span class="btn-preview gold">匯出 Excel 更表</span>
+        <div class="tut-step">
+          <h4>
+            <span>第三步：處理「固定返中心帶活動」與「7am 突發請病假重排」</span>
+            <button class="tut-jump" data-target="sickLeaveBtn">🔦 現場高亮請病假按鈕</button>
+          </h4>
+          <div style="margin:6px 0;">
+            對應按鈕：
+            <span class="btn-preview red">🚨 模擬 PCW-B 請病假</span>
+            <span class="btn-preview">重置示範數據</span>
+          </div>
+          <p>點按 <strong>「模擬 PCW-B 請病假」</strong>，系統於毫秒內重派所有個案；系統亦內置 <strong>🏛️ SSP-ACT1 / ACT2 返中心帶活動</strong> 固定時段錨點（如未見到請按一次「重置示範數據」）。</p>
         </div>
-        <p>在頂部安全簡報板按「註冊社工覆核確認」即自動寫入合規審計日誌；按右上角「匯出 Excel 更表」即可下載含<strong>預計抵達時間、離開時間、時間窗與安全禁忌</strong>的 16 欄報表。</p>
+
+        <div class="tut-step">
+          <h4>
+            <span>第四步：用 WhatsApp AI 零私隱廣東話自動入機／手動加個案</span>
+            <button class="tut-jump" data-target="waSampleBtn">🔦 現場高亮 WhatsApp AI</button>
+          </h4>
+          <div style="margin:6px 0;">
+            對應按鈕：
+            <span class="btn-preview">填入示範廣東話訊息</span>
+            <span class="btn-preview gold">🤖 AI 解析並即時加入 3D 排班</span>
+            <span class="btn-preview">📍 點擊地圖自動選取座標</span>
+          </div>
+          <p>點「填入示範廣東話訊息」再按「AI 解析」，系統會自動於本機遮蔽姓名、電話與室號（符合 PDPO），並即時將個案加到地圖與 3D 路線。</p>
+        </div>
+
+        <div class="tut-step">
+          <h4>
+            <span>第五步：精神健康安全提醒、RSW 覆核簽署與匯出精準時間 Excel</span>
+            <button class="tut-jump" data-target="exportExcelBtn">🔦 現場高亮匯出 Excel</button>
+          </h4>
+          <div style="margin:6px 0;">
+            對應按鈕：
+            <span class="btn-preview">✍️ 註冊社工覆核確認</span>
+            <span class="btn-preview gold">匯出 Excel 更表</span>
+          </div>
+          <p>在頂部安全簡報板按「註冊社工覆核確認」即自動寫入合規審計日誌；按右上角「匯出 Excel 更表」即可下載含<strong>預計抵達時間、離開時間、時間窗與安全禁忌</strong>的 16 欄報表。</p>
+        </div>
       </div>
 
       <div style="text-align:center;margin-top:14px;">
@@ -1239,15 +1280,15 @@
     let keptCount = 0;
     Object.entries(optimized.assignments).forEach(([wid, list]) => list.forEach(c => { if (c.preferredWorker === wid) keptCount++; }));
     const keptPct = currentCases.length > 0 ? Math.round((keptCount / currentCases.length) * 100) : 100;
+    const timeSaved = Math.max(0, manual.metrics.totalWalkMin - optimized.metrics.totalWalkMin);
+    const timePct = manual.metrics.totalWalkMin > 0 ? Math.round((timeSaved / manual.metrics.totalWalkMin) * 100) : 0;
+
     document.getElementById("continuityRateBadge").textContent = `原配對保留率：${keptPct}% (${keptCount}/${currentCases.length})`;
     renderTripleGauges(timePct, optimized.metrics.onTimeRate, keptPct);
     saveStateToLocal();
     lastResult = { manual, optimized };
 
     if (!currentWorkers.some(w => w.id === activeWorkerId)) activeWorkerId = currentWorkers[0].id;
-
-    const timeSaved = Math.max(0, manual.metrics.totalWalkMin - optimized.metrics.totalWalkMin);
-    const timePct = manual.metrics.totalWalkMin > 0 ? Math.round((timeSaved / manual.metrics.totalWalkMin) * 100) : 0;
     const elevDiff = manual.metrics.totalElevGain - optimized.metrics.totalElevGain;
     const extraSlotsPerDay = (timeSaved / 45).toFixed(1);
     const monthlyRev = Math.round((timeSaved / 45) * 22 * voucherPrice);
@@ -2023,14 +2064,180 @@
     }
   ];
 
+  // =========================================================================
+  // 6. SOCIAL WORKER PERSPECTIVE SIMULATION (RSW MISS CHAN MORNING SHIFT)
+  // =========================================================================
+  const RSW_SCENES = [
+    {
+      time: "08:15 AM",
+      target: "safetyBoard",
+      title: "情境 1／7：開機覆核高危精神健康與臨床禁忌（RSW 簽署）",
+      thought: "「陳姑娘心聲：今日澤安邨 SSP-005 有思覺失調同拒門傾向，富昌邨 SSP-002 又要食凝固粉軟餐。AI 只係輔助提醒，身為註冊社工（RSW），我一定要先親手覆核確認，確保前線照顧員睇到正確禁忌先出勤。」",
+      btnLabel: "✍️ 註冊社工覆核確認",
+      caption: "【08:15 AM · 陳姑娘（RSW）】開機先檢查「探訪前安全簡報」，點擊「註冊社工覆核確認」簽署 SSP-005 精神健康提示，系統會自動記低時間並寫入社署合規審計日誌。",
+      outcome: "結果：已完成 RSW 簽署覆核，社署審計日誌已自動記錄時間與角色，前線更表同步標示「已覆核」。",
+      action: () => {
+        const firstUnverified = document.querySelector("#safetyGrid .rsw-verify-btn");
+        if (firstUnverified && firstUnverified.textContent.includes("覆核確認")) {
+          firstUnverified.click();
+        }
+      }
+    },
+    {
+      time: "08:22 AM",
+      target: "viewManualBtn",
+      title: "情境 2／7：檢查 3D 地形剖面，避免前線無謂爬斜坡折返",
+      thought: "「陳姑娘心聲：深水埗有澤安邨（海拔 85m）同白田邨（52m）呢類山坡屋邨，以前人手用 Excel 排更，同事成日要上完山又落返富昌邨（5m）。等我對比下 3D 優化路線同原人手排班先。」",
+      btnLabel: "原人手排班 ↔ 3D 優化路線",
+      caption: "【08:22 AM · 陳姑娘（RSW）】切換「原人手排班」與「3D 優化路線」，即時在地政總署官方地圖上看到虛線跨區折返消失，每日為團隊節省大量步程與爬坡負荷。",
+      outcome: "結果：地圖清楚對比出原人手跨區折返 vs 3D 屋邨群組化路線，三聯錶盤同步顯示節省率。",
+      action: () => {
+        document.getElementById("viewManualBtn").click();
+        setTimeout(() => { if (tourActive) document.getElementById("viewOptimizedBtn").click(); }, 2200);
+      }
+    },
+    {
+      time: "08:30 AM",
+      target: "sickLeaveBtn",
+      title: "情境 3／7：突發危機！PCW-B 早上發短訊請病假",
+      thought: "「陳姑娘心聲：大鑊！PCW-B 啱啱話發燒請病假，佢原本今日有 5 戶要沖涼同送飯。以前要打十幾個電話改 Excel 搞足 45 分鐘，而家試下一鍵重排！」",
+      btnLabel: "🚨 模擬 PCW-B 請病假",
+      caption: "【08:30 AM · 陳姑娘（RSW）】點擊紅色「模擬 PCW-B 請病假」，演算法於毫秒內把所有「限女照顧員」個案安全轉派給其餘女同事，男同事則承接送飯與復康，完全不違反性別限制。",
+      outcome: "結果：PCW-B 所有個案於 1 秒內無縫重派，零漏單、零違反女照顧員沖涼規定。",
+      action: () => {
+        const wB = currentWorkers.find(w => w.id === "PCW-B");
+        if (wB && !wB.sick) document.getElementById("sickLeaveBtn").click();
+      }
+    },
+    {
+      time: "08:33 AM",
+      target: "continuityWeight",
+      title: "情境 4／7：社工核心價值——硬鎖定高信任關係，不拆散原配對",
+      thought: "「陳姑娘心聲：雖然 PCW-B 請假要重排，但係其餘同事跟開嘅認知障礙同思覺失調長者（高信任個案），絕唔可以為咗慳幾分鐘路程就換生面口！我要推高『現行配對保留權重』。」",
+      btnLabel: "🔒 硬鎖定高信任 + 滑桿拉至 +36 分",
+      caption: "【08:33 AM · 陳姑娘（RSW）】勾選「硬鎖定高信任關係」並將權重滑桿調高至 +36 分，優先保住 A 用戶 ↔ X 社工的信任關係，只彈性微調低依賴度個案。",
+      outcome: "結果：高信任個案 100% 保留原跟進同事，整體原配對保留率維持高位。",
+      action: () => {
+        const chk = document.getElementById("lockHighContinuity");
+        if (!chk.checked) { chk.checked = true; chk.dispatchEvent(new Event("change")); }
+        const sl = document.getElementById("continuityWeight");
+        sl.value = 36;
+        sl.dispatchEvent(new Event("input"));
+      }
+    },
+    {
+      time: "08:40 AM",
+      target: "timeline",
+      title: "情境 5／7：核對「10:30 返中心帶小組」會否遲到",
+      thought: "「陳姑娘心聲：PCW-A 今朝 10:30 要準時返麗閣邨中心帶 12 位長者做認知訓練小組（SSP-ACT1），唔可以因為上門遲到而令成班長者乾等。等我檢查佢嘅逐分鐘時間表。」",
+      btnLabel: "📋 PCW-A 更表時間軸（🏛️ 固定返中心）",
+      caption: "【08:40 AM · 陳姑娘（RSW）】恢復 PCW-B 正常更表並檢視 PCW-A 時間軸，系統已自動把 10:30–11:30 設為固定錨點，確保上午家訪完畢準時返回中心帶活動。",
+      outcome: "結果：PCW-A 更表清楚標示每站預計抵達／離開時間，SSP-ACT1 顯示「✓ 準時（固定返中心）」。",
+      action: () => {
+        const wB = currentWorkers.find(w => w.id === "PCW-B");
+        if (wB && wB.sick) document.getElementById("sickLeaveBtn").click();
+        activeWorkerId = "PCW-A";
+        renderWorkerPanel();
+        renderCharts();
+      }
+    },
+    {
+      time: "08:50 AM",
+      target: "waParseBtn",
+      title: "情境 6／7：醫院轉介 WhatsApp 含長者姓名電話——零私隱本機入機",
+      thought: "「陳姑娘心聲：醫務社工啱啱 WhatsApp 咗個緊急出院個案，入面寫晒『陳大文、電話 91234567、1204 室』。跟足《私隱條例》(PDPO) 絕對唔可以放上外國雲端 AI，我用本機零私隱解析器處理！」",
+      btnLabel: "🤖 AI 解析並即時加入 3D 排班",
+      caption: "【08:50 AM · 陳姑娘（RSW）】貼上廣東話 WhatsApp 訊息並按「AI 解析」，系統於瀏覽器本機即時遮蔽姓名、電話與室號，同時自動定位石硤尾邨美映樓並生成「思覺失調＋吞嚥困難」雙重提醒。",
+      outcome: "結果：敏感個資已被自動替換為 [已遮蔽姓名／電話／室號]，SSP-019 已安全加入地圖與更表。",
+      action: () => {
+        document.getElementById("waSampleBtn").click();
+        if (!currentCases.some(c => c.id === "SSP-019")) {
+          document.getElementById("waParseBtn").click();
+        }
+      }
+    },
+    {
+      time: "09:00 AM",
+      target: "exportExcelBtn",
+      title: "情境 7／7：預覽前線模式並匯出 16 欄精準時間 Excel 交主任",
+      thought: "「陳姑娘心聲：搞掂！所有路線、安全覆核同時間窗都齊晒。我只需要按一下匯出 Excel，就有齊抵達／離開時間、原配對狀態同臨床禁忌，可以直接交畀中心主任存檔同派畀前線同事！」",
+      btnLabel: "匯出 Excel 更表（16 欄完整時間與禁忌）",
+      caption: "【09:00 AM · 陳姑娘（RSW）】點擊右上角「匯出 Excel 更表」，即可輸出含逐分鐘 ETA、原配對留任狀態、RSW 覆核時間與安全禁忌的 16 欄報表——原本 45 分鐘的排班工作，3 分鐘完成！",
+      outcome: "結果：陳姑娘順利完成早更排班與合規審計，前線團隊準時出發上門照顧長者。",
+      action: () => {
+        const r = document.getElementById("roleSelect");
+        if (r && r.value !== "rsw") { r.value = "rsw"; applyRoleMode("rsw"); }
+      }
+    }
+  ];
+
+  const completedRswSteps = new Set();
+
+  function renderRswSceneCards() {
+    const listEl = document.getElementById("rswSceneList");
+    const progEl = document.getElementById("rswSimProgressBadge");
+    if (!listEl) return;
+    if (progEl) progEl.textContent = `實戰進度：${completedRswSteps.size} / ${RSW_SCENES.length} 步`;
+    listEl.innerHTML = RSW_SCENES.map((sc, idx) => {
+      const isDone = completedRswSteps.has(idx);
+      return `
+        <div class="rsw-scene-card ${isDone ? "done" : ""}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="rsw-time-pill">🕒 ${sc.time}</span>
+              <strong style="color:var(--gold-bright);font-size:14.5px;">${sc.title}</strong>
+              ${isDone ? '<span class="badge badge-emerald">✓ 已實戰體驗</span>' : ""}
+            </div>
+            <button class="rsw-try-btn btn-primary" data-idx="${idx}" style="padding:5px 12px;font-size:12px;">▶ 現場模擬這一步</button>
+          </div>
+          <div class="rsw-thought">${sc.thought}</div>
+          <div style="font-size:12.5px;color:var(--text);">
+            <strong>實戰操作按鈕：</strong><span class="btn-preview gold">${sc.btnLabel}</span>
+          </div>
+          <div class="rsw-outcome">✅ ${sc.outcome}</div>
+        </div>`;
+    }).join("");
+
+    listEl.querySelectorAll(".rsw-try-btn").forEach(btn => {
+      btn.onclick = () => {
+        const idx = parseInt(btn.dataset.idx, 10);
+        completedRswSteps.add(idx);
+        renderRswSceneCards();
+        startPlayer(RSW_SCENES, "社工實境模擬", idx, true);
+      };
+    });
+  }
+
+  function switchTutTab(tab) {
+    const isRsw = (tab === "rsw");
+    document.getElementById("tutTabRswBtn").classList.toggle("active", isRsw);
+    document.getElementById("tutTabButtonsBtn").classList.toggle("active", !isRsw);
+    document.getElementById("tutPaneRsw").classList.toggle("hidden", !isRsw);
+    document.getElementById("tutPaneButtons").classList.toggle("hidden", isRsw);
+  }
+  document.getElementById("tutTabRswBtn").onclick = () => switchTutTab("rsw");
+  document.getElementById("tutTabButtonsBtn").onclick = () => switchTutTab("buttons");
+  document.getElementById("modalResetRswSimBtn").onclick = () => {
+    completedRswSteps.clear();
+    renderRswSceneCards();
+  };
+
+  let activeScenes = TOUR_SCENES;
+  let activeModeLabel = "實景教學播放中";
   let tourActive = false, tourPaused = false, tourIdx = 0, tourTimer = null;
   const playerBar = document.getElementById("tourPlayerBar");
 
   function renderTourScene() {
-    const sc = TOUR_SCENES[tourIdx];
+    const sc = activeScenes[tourIdx];
+    const badgeEl = playerBar.querySelector(".badge");
+    if (badgeEl) badgeEl.textContent = `● REC ${activeModeLabel}`;
     document.getElementById("tourStepTitle").textContent = sc.title;
     document.getElementById("tourCaption").textContent = sc.caption;
-    document.getElementById("tourProgressFill").style.width = `${Math.round(((tourIdx + 1) / TOUR_SCENES.length) * 100)}%`;
+    document.getElementById("tourProgressFill").style.width = `${Math.round(((tourIdx + 1) / activeScenes.length) * 100)}%`;
+    if (activeScenes === RSW_SCENES) {
+      completedRswSteps.add(tourIdx);
+      renderRswSceneCards();
+    }
     highlightElement(sc.target, 0);
     sc.action();
   }
@@ -2038,26 +2245,34 @@
   function scheduleNextScene() {
     clearTimeout(tourTimer);
     if (!tourActive || tourPaused) return;
+    const dwellMs = activeScenes === RSW_SCENES ? 6800 : 5200;
     tourTimer = setTimeout(() => {
-      if (tourIdx < TOUR_SCENES.length - 1) {
+      if (tourIdx < activeScenes.length - 1) {
         tourIdx++;
         renderTourScene();
         scheduleNextScene();
       } else {
         stopTour();
       }
-    }, 5200);
+    }, dwellMs);
   }
 
-  function startTour() {
+  function startPlayer(scenes, modeLabel, startIdx = 0, startPaused = false) {
     closeTut();
-    tourActive = true; tourPaused = false; tourIdx = 0;
-    document.getElementById("tourPauseBtn").textContent = "⏸ 暫停";
+    activeScenes = scenes;
+    activeModeLabel = modeLabel;
+    tourActive = true;
+    tourPaused = startPaused;
+    tourIdx = startIdx;
+    document.getElementById("tourPauseBtn").textContent = startPaused ? "▶ 自動播放" : "⏸ 暫停";
     playerBar.classList.remove("hidden");
-    logAudit("播放互動教學影片", "啟動 6 幕實景自動按鈕示範");
+    logAudit("啟動互動教學", `${modeLabel}（第 ${startIdx + 1} / ${scenes.length} 幕）`);
     renderTourScene();
-    scheduleNextScene();
+    if (!startPaused) scheduleNextScene();
   }
+
+  function startTour() { startPlayer(TOUR_SCENES, "30 秒功能總覽", 0, false); }
+  function startRswSim() { startPlayer(RSW_SCENES, "社工（陳姑娘）早更實境模擬", 0, false); }
 
   function stopTour() {
     tourActive = false; tourPaused = false;
@@ -2068,6 +2283,8 @@
 
   document.getElementById("startVideoTourBtn").onclick = startTour;
   document.getElementById("modalPlayTourBtn").onclick = startTour;
+  document.getElementById("startRswSimBtn").onclick = () => { switchTutTab("rsw"); openTut(); };
+  document.getElementById("modalPlayRswSimBtn").onclick = startRswSim;
   document.getElementById("tourStopBtn").onclick = stopTour;
   document.getElementById("tourPauseBtn").onclick = () => {
     tourPaused = !tourPaused;
@@ -2076,13 +2293,15 @@
   };
   document.getElementById("tourNextBtn").onclick = () => {
     clearTimeout(tourTimer);
-    if (tourIdx < TOUR_SCENES.length - 1) { tourIdx++; renderTourScene(); scheduleNextScene(); }
+    if (tourIdx < activeScenes.length - 1) { tourIdx++; renderTourScene(); scheduleNextScene(); }
     else stopTour();
   };
   document.getElementById("tourPrevBtn").onclick = () => {
     clearTimeout(tourTimer);
     if (tourIdx > 0) { tourIdx--; renderTourScene(); scheduleNextScene(); }
   };
+
+  renderRswSceneCards();
 
   loadStateFromLocal();
   if (auditLogs.length === 0) logAudit("系統啟動", "已載入香港地政總署地圖及零私隱排班引擎 v5.0");
