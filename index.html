@@ -303,7 +303,7 @@
     }
     .attr-float-head {
       padding: 12px 16px; background: linear-gradient(90deg, #1A1F29, #13161C);
-      border-bottom: 1px solid var(--border); cursor: move;
+      border-bottom: 1px solid var(--border); cursor: move; touch-action: none;
       display: flex; justify-content: space-between; align-items: center; gap: 8px; user-select: none;
     }
     .attr-float-body { padding: 14px 16px; overflow-y: auto; font-size: 12.5px; }
@@ -745,7 +745,7 @@
       <div class="kpi-label"><span>估計每月可增收 CCSV 營運額</span><span class="badge badge-emerald">直接 ROI</span></div>
       <div id="kpiRevenue" class="kpi-value positive">HK$ --</div>
       <div id="kpiRevSub" class="kpi-sub">
-        CCSV 單價 HK$ <input type="number" id="voucherPrice" value="180" min="80" max="600" step="10" style="width:68px;padding:2px 6px;font-size:12px;" /> ／節
+        CCSV 單價 HK$ <input type="number" id="voucherPrice" value="180" min="80" max="600" step="10" style="width:68px;padding:2px 6px;font-size:12px;" /> ／節 <span id="selfPayKpiNote" style="color:#6EE7B7;font-weight:600;"></span>
       </div>
     </div>
   </div>
@@ -1886,7 +1886,11 @@
     document.getElementById("kpiElevSub").textContent = `原爬升 ${manual.metrics.totalElevGain}m → 優化後 ${optimized.metrics.totalElevGain}m`;
     document.getElementById("kpiExtraSlots").textContent = `+${extraSlotsPerDay} 節／日`;
     document.getElementById("kpiExtraSub").textContent = `精準時間窗準時率：${optimized.metrics.onTimeRate}%（每節 45 分鐘）`;
-    document.getElementById("kpiRevenue").textContent = `HK$ ${monthlyRev.toLocaleString()}`;
+    const spGross = selfPayOrders.reduce((s, o) => s + (o.price || 0), 0);
+    const spComm = selfPayOrders.reduce((s, o) => s + (o.comm || 0), 0);
+    document.getElementById("kpiRevenue").textContent = `HK$ ${(monthlyRev + spComm).toLocaleString()}`;
+    const spTag = document.getElementById("selfPayKpiNote");
+    if (spTag) spTag.textContent = spGross > 0 ? `｜含家屬自費 ${selfPayOrders.length} 單（抽佣 +HK$ ${spComm}）` : "";
 
     const uBadge = document.getElementById("unassignedBadge");
     uBadge.className = optimized.unassigned.length === 0 ? "badge badge-emerald" : "badge badge-rose";
@@ -2255,6 +2259,17 @@
           <a class="transit-link" href="${transitUrl}" target="_blank" rel="noopener">🚌 Google Maps 巴士／港鐵</a>
         </div>
       </div>` : ""}
+      <div style="padding:10px 12px;border-radius:8px;background:rgba(201,168,106,0.08);border:1px solid var(--gold);margin-top:8px;">
+        <div style="font-weight:700;color:var(--gold-bright);margin-bottom:5px;">💎 家屬自費加購＋居家風險評估派單（B2B2C 增收）</div>
+        <select id="floatSelfPaySel" style="width:100%;margin-bottom:7px;font-size:12px;">
+          ${SELF_PAY_CATALOG.map(p => `<option value="${p.id}">${escapeHtml(p.label)}</option>`).join("")}
+        </select>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button id="floatCopyFamilyReportBtn" class="btn-primary" style="flex:1;padding:6px 10px;font-size:11.5px;">📲 複製家屬風險報告＋FPS預約</button>
+          <button id="floatBookSelfPayBtn" class="btn-outline-teal" style="padding:6px 10px;font-size:11.5px;">💰 記錄成單</button>
+        </div>
+        <div id="floatSelfPayMsg" style="font-size:11px;color:#6EE7B7;margin-top:5px;"></div>
+      </div>
     `;
 
     const vfBtn = document.getElementById("floatVerifyBtn");
@@ -2270,30 +2285,68 @@
       };
     }
 
+    const copyFamBtn = document.getElementById("floatCopyFamilyReportBtn");
+    const bookSpBtn = document.getElementById("floatBookSelfPayBtn");
+    const spSel = document.getElementById("floatSelfPaySel");
+    const spMsg = document.getElementById("floatSelfPayMsg");
+    if (copyFamBtn && spSel) {
+      copyFamBtn.onclick = () => {
+        const prod = SELF_PAY_CATALOG.find(p => p.id === spSel.value) || SELF_PAY_CATALOG[0];
+        const risk = computeCaseRiskScore(c, ownerW ? ownerW.id : null);
+        const famText = [
+          `📋 *CareRoute 3D 長者居家安全評估簡報（匿名編號：${c.id}）*`,
+          `📍 屋邨區域：${c.estate}（海拔 ${c.elev}m｜${c.liftAccess ? "有升降機" : "斜坡路段"}）`,
+          `🔥 綜合居家風險指數：*${risk.score} / 100*${risk.reasons.length ? `（關注點：${risk.reasons.join("、")}）` : "（常規跟進）"}`,
+          alerts.length > 0 ? `🔔 社工專業提醒：${alerts[0].doTip}` : `🔔 社工專業提醒：建議維持定期上門關懷。`,
+          `────────────────`,
+          `💎 *建議家屬加購自費支援服務*：`,
+          `${prod.label.split("｜")[0]}`,
+          `💳 支援轉數快（FPS）即時確認預約，系統將自動配對同邨熟悉長者情況嘅認證護理員／陪診員上門。`,
+          `回覆「確認預約」即為長者安排時段。`
+        ].join("\n");
+        copyTextWithFeedback(famText, "家屬風險報告＋預約訊息");
+        if (spMsg) spMsg.textContent = "✅ 已複製去識別化家屬報告，貼上 WhatsApp 即可發送！";
+        logAudit("生成家屬評估報告", `${c.id} 推薦自費項目：${prod.id}`);
+      };
+    }
+    if (bookSpBtn && spSel) {
+      bookSpBtn.onclick = () => {
+        const prod = SELF_PAY_CATALOG.find(p => p.id === spSel.value) || SELF_PAY_CATALOG[0];
+        selfPayOrders.unshift({ caseId: c.id, estate: c.estate, item: prod.id, price: prod.price, comm: prod.comm, at: new Date().toISOString() });
+        logAudit("家屬自費成單", `${c.id} 加購 ${prod.id}（HK$ ${prod.price}｜平台抽佣 HK$ ${prod.comm}）`);
+        runAndRender();
+        if (spMsg) spMsg.textContent = `💰 已記錄成單！累計自費 ${selfPayOrders.length} 單，平台收益 +HK$ ${prod.comm}`;
+      };
+    }
+
     document.getElementById("caseAttrFloat").classList.remove("hidden");
     map.setView([c.lat, c.lng], Math.max(map.getZoom(), 16));
   }
   window.__openAttrFloat = openCaseAttributeFloat;
 
-  // Draggable floating window support
+  // Draggable floating window support (Pointer Events: Mouse + Mobile/Tablet Touch)
   (() => {
     const box = document.getElementById("caseAttrFloat");
     const head = document.getElementById("caseAttrDragHead");
     let dragging = false, ox = 0, oy = 0;
-    head.onmousedown = (e) => {
-      if (e.target.tagName === "BUTTON") return;
+    head.addEventListener("pointerdown", (e) => {
+      if (e.target && e.target.tagName === "BUTTON") return;
       dragging = true;
       const r = box.getBoundingClientRect();
       ox = e.clientX - r.left; oy = e.clientY - r.top;
       box.style.right = "auto"; box.style.bottom = "auto";
       box.style.left = r.left + "px"; box.style.top = r.top + "px";
-    };
-    window.addEventListener("mousemove", (e) => {
+      if (head.setPointerCapture && e.pointerId !== undefined) {
+        try { head.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+    });
+    window.addEventListener("pointermove", (e) => {
       if (!dragging) return;
       box.style.left = Math.max(8, Math.min(window.innerWidth - 120, e.clientX - ox)) + "px";
       box.style.top = Math.max(8, Math.min(window.innerHeight - 80, e.clientY - oy)) + "px";
     });
-    window.addEventListener("mouseup", () => { dragging = false; });
+    window.addEventListener("pointerup", () => { dragging = false; });
+    window.addEventListener("pointercancel", () => { dragging = false; });
     document.getElementById("closeAttrFloatBtn").onclick = () => box.classList.add("hidden");
   })();
 
@@ -2611,7 +2664,7 @@
 
   document.getElementById("exportExcelBtn").onclick = () => {
     const plan = lastResult.optimized;
-    const headers = ["照顧員","次序","時段","預計抵達時間","預計離開時間","規定時間窗","準時狀態","匿名編號","屋邨／地點","服務類別","時長(分)","上一段步行(分)","原配對狀態","社工覆核","個案紀錄","系統安全禁忌提醒"];
+    const headers = ["照顧員","次序","時段","預計抵達時間","預計離開時間","規定時間窗","準時狀態","前線打卡狀態","匿名編號","屋邨／地點","服務類別","時長(分)","上一段步行(分)","原配對狀態","社工覆核","個案紀錄","系統安全禁忌提醒"];
     const rows = [];
     currentWorkers.forEach(w => {
       const stops = plan.assignments[w.id] || [];
@@ -2624,8 +2677,10 @@
         const statusStr = leg.lateMin > 0 ? `預計遲到 ${leg.lateMin} 分鐘` : "準時";
         const relStr = s.preferredWorker === w.id ? "原配對留任" : `彈性調配(原:${s.preferredWorker || "-"})`;
         const rswStr = alerts.length === 0 ? "常規" : (s.rswVerified ? `已覆核(${s.rswVerifiedAt})` : "待社工覆核");
+        const stMap = { arrived: "已到步", done: "已完成", noanswer: "無人應門" };
+        const chkStr = s.visitStatus ? `${stMap[s.visitStatus] || s.visitStatus}(${s.visitStatusTime || ""})` : "未出發";
         rows.push([
-          w.label, idx+1, s.slot==="AM"?"上午":"下午", leg.etaStart, leg.etaEnd, twStr, statusStr,
+          w.label, idx+1, s.slot==="AM"?"上午":"下午", leg.etaStart, leg.etaEnd, twStr, statusStr, chkStr,
           s.id, s.estate, s.service, s.duration, leg.minutes, relStr, rswStr, s.careNotes||"", rem
         ].map(csvCell).join(","));
       });
@@ -2780,6 +2835,13 @@
   // =========================================================================
   const STORAGE_KEY = "careroute_3d_v5_state";
   let auditLogs = [];
+  let selfPayOrders = [];
+  const SELF_PAY_CATALOG = [
+    { id: "escort", label: "🏥 專人醫院覆診陪診（3 小時 · HK$ 480｜抽佣 18% = HK$ 86）", price: 480, comm: 86 },
+    { id: "bath",   label: "🛁 額外上門個人照顧／沖涼（1 節 · HK$ 260｜抽佣 18% = HK$ 47）", price: 260, comm: 47 },
+    { id: "safety", label: "🛡️ 家居防跌安全評估及扶手改造轉介（HK$ 880｜抽佣 15% = HK$ 132）", price: 880, comm: 132 },
+    { id: "cog",    label: "🧠 認知障礙一對一上門健腦訓練（1.5 小時 · HK$ 380｜抽佣 18% = HK$ 68）", price: 380, comm: 68 }
+  ];
 
   let currentUser = null;
   function logAudit(action, detail) {
@@ -2829,19 +2891,25 @@
           const { data: sessData } = await sbCloud.auth.getSession();
           uid = sessData?.session?.user?.id || null;
         } catch (e) {}
+        const b = document.getElementById("saveStatusBadge");
+        if (!uid) {
+          if (b) b.textContent = `💾 本機示範模式已存檔（${currentUser.name} · 註冊新帳號可跨機雲端同步）`;
+          return;
+        }
         const row = {
           user_email: currentUser.email.toLowerCase(),
+          user_id: uid,
           agency: currentUser.agency || "",
           payload,
           updated_at: new Date().toISOString()
         };
-        if (uid) row.user_id = uid;
         const { error } = await sbCloud.from("careroute_workspaces").upsert(row);
         if (!error) {
           const now = new Date();
           const hhmm = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
-          const b = document.getElementById("saveStatusBadge");
           if (b) b.textContent = `☁️ 雲端已自動同步（${currentUser.name} · ${hhmm}）`;
+        } else {
+          if (b) b.textContent = `⚠️ 本機已存檔（雲端權限待驗證：${error.code || "RLS"}）`;
         }
       } catch (e) {}
     }, 350);
@@ -2879,6 +2947,7 @@
         cases: currentCases,
         workers: currentWorkers,
         auditLogs: auditLogs.slice(0, 40),
+        selfPayOrders: selfPayOrders.slice(0, 50),
         voucherPrice: document.getElementById("voucherPrice").value,
         continuityWeight: document.getElementById("continuityWeight").value,
         lockHighContinuity: document.getElementById("lockHighContinuity").checked,
@@ -2917,6 +2986,7 @@
       }
       if (Array.isArray(st.cases) && st.cases.length > 0) currentCases = st.cases;
       if (Array.isArray(st.auditLogs)) auditLogs = st.auditLogs;
+      if (Array.isArray(st.selfPayOrders)) selfPayOrders = st.selfPayOrders;
       if (st.voucherPrice) document.getElementById("voucherPrice").value = st.voucherPrice;
       if (st.continuityWeight !== undefined) document.getElementById("continuityWeight").value = st.continuityWeight;
       if (st.lockHighContinuity !== undefined) document.getElementById("lockHighContinuity").checked = st.lockHighContinuity;
@@ -3278,7 +3348,7 @@
       if (p) p.classList.toggle("hidden", k !== tabName);
       if (b) b.classList.toggle("active", k === tabName);
     });
-    if (tabName === "schedule") setTimeout(() => map.invalidateSize(), 120);
+    if (tabName === "schedule") { const raf = window.requestAnimationFrame || (fn => setTimeout(fn, 60)); raf(() => { map.invalidateSize(false); if (showRiskHeatmap) renderRiskHeatmap(); }); }
   }
   document.getElementById("tabMainSystem").onclick = () => switchWorkspaceTab("schedule");
   document.getElementById("tabCasesMgmt").onclick = () => switchWorkspaceTab("cases");
