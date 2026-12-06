@@ -323,6 +323,86 @@
     .stop-item.status-noanswer { border-left: 3.5px solid #DF6E78; }
     .reassign-sel { padding: 3px 7px; font-size: 11.5px; border-radius: 6px; background: #101318; color: var(--gold-bright); border: 1px solid rgba(201,168,106,0.45); }
     .paused-strip { margin-bottom: 10px; padding: 8px 10px; border-radius: 7px; background: rgba(223,110,120,0.1); border: 1px dashed rgba(223,110,120,0.45); font-size: 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    body.theme-light {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-alt: #F1F5F9;
+      --border: rgba(15, 118, 110, 0.22);
+      --border-strong: rgba(15, 118, 110, 0.5);
+      --text: #0F172A;
+      --muted: #475569;
+      --gold: #0F766E;
+      --gold-bright: #0D5E58;
+      --primary: #0F766E;
+      --primary-hover: #115E59;
+      --primary-soft: rgba(15, 118, 110, 0.1);
+      --emerald: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.12);
+      --amber: #B45309;
+      --amber-soft: rgba(180, 83, 9, 0.12);
+      --rose: #BE123C;
+      --rose-soft: rgba(190, 18, 60, 0.1);
+      --violet: #6D28D9;
+      --violet-soft: rgba(109, 40, 217, 0.1);
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+      background: #F8FAFC !important;
+      color: #0F172A !important;
+    }
+    body.theme-light header,
+    body.theme-light nav {
+      background: rgba(255, 255, 255, 0.96) !important;
+      border-bottom-color: rgba(15, 118, 110, 0.2) !important;
+    }
+    body.theme-light .brand-logo {
+      background: #F0FDFA !important;
+      border-color: #0F766E !important;
+    }
+    body.theme-light .btn-primary,
+    body.theme-light .nav-tab.active,
+    body.theme-light .map-tab.active,
+    body.theme-light .worker-pill.active,
+    body.theme-light .auth-tab.active,
+    body.theme-light .tut-tab-btn.active {
+      background: #0F766E !important;
+      color: #FFFFFF !important;
+      border-color: #0D5E58 !important;
+    }
+    body.theme-light .kpi-card,
+    body.theme-light .alert-board,
+    body.theme-light .modal-box,
+    body.theme-light .modal-head,
+    body.theme-light .auth-box,
+    body.theme-light .attr-float,
+    body.theme-light .attr-float-head,
+    body.theme-light .tour-player-bar {
+      background: #FFFFFF !important;
+      color: #0F172A !important;
+    }
+    body.theme-light .privacy-bar {
+      background: #ECFDF5 !important;
+      color: #065F46 !important;
+      border-color: rgba(5, 150, 105, 0.35) !important;
+    }
+    body.theme-light .legend,
+    body.theme-light th,
+    body.theme-light #workerSummary,
+    body.theme-light #waOutput,
+    body.theme-light .checkin-btn,
+    body.theme-light .reassign-sel,
+    body.theme-light .transit-link,
+    body.theme-light .rsw-thought {
+      background: #F1F5F9 !important;
+      color: #0F172A !important;
+    }
+    body.theme-light .stop-item:hover { background: #E2E8F0 !important; }
+    body.theme-light .badge-emerald { color: #047857 !important; }
+    body.theme-light .badge-amber { color: #B45309 !important; }
+    body.theme-light .badge-rose { color: #BE123C !important; }
+    body.theme-light .badge-violet { color: #6D28D9 !important; }
+    body.theme-light .alert-do { color: #047857 !important; }
+    body.theme-light .alert-dont { color: #BE123C !important; }
+    body.theme-light .kpi-value.positive { color: #059669 !important; }
+
 
 
 
@@ -393,6 +473,7 @@
         <option value="hk_all">🇭🇰 全港 18 區綜合示範（港九新界跨區）</option>
       </optgroup>
     </select>
+    <button id="themeToggleBtn" class="btn-outline-teal" title="切換社福日間高對比模式／黑金護眼模式">☀️ 社福日間模式</button>
     <button id="openTutorialBtn" class="btn-outline-teal">📖 使用教學</button>
     <button id="scrollAddCaseBtn" class="btn-amber">➕ 社工新增／上載個案</button>
     <label for="csvUpload" style="display:inline-block;">
@@ -449,6 +530,7 @@
           <button id="viewOptimizedBtn" class="map-tab active">3D 優化路線</button>
           <button id="viewManualBtn" class="map-tab">原人手排班</button>
           <button id="toggleAllWorkersBtn" class="map-tab" title="切換只顯示當前所選社工路線或全部路線">👁️ 僅顯示所選社工</button>
+          <button id="toggleHeatmapBtn" class="map-tab" title="聚合無人應門、精神健康禁忌及配對中斷，顯示零私隱社區隱蔽風險熱力圖">🔥 隱蔽風險熱力圖</button>
         </div>
       </div>
       <div id="map"></div>
@@ -1977,6 +2059,60 @@
   let showAllWorkersOnMap = false;
   const walkRouteCache = {};
   const walkRouteLayerGroup = L.layerGroup().addTo(map);
+  let showRiskHeatmap = false;
+  const riskHeatmapLayerGroup = L.layerGroup().addTo(map);
+
+  function computeCaseRiskScore(c, assignedWorkerId) {
+    let score = 0;
+    const reasons = [];
+    const alerts = analyzeCaseReminders(c);
+    if (c.visitStatus === "noanswer") { score += 35; reasons.push("今日無人應門異常"); }
+    if (alerts.some(a => a.id === "psychosis" || a.id === "aggression")) { score += 30; reasons.push("精神健康／拒門高關注"); }
+    if (alerts.some(a => a.id === "dementia" || a.id === "depression")) { score += 20; reasons.push("認知障礙／抑鬱情緒"); }
+    if (alerts.some(a => a.id === "dysphagia" || a.id === "fall")) { score += 15; reasons.push("吞嚥／跌倒臨床風險"); }
+    if (c.continuity === "高" && assignedWorkerId && c.preferredWorker && assignedWorkerId !== c.preferredWorker) {
+      score += 18; reasons.push("高信任原配對中斷");
+    }
+    if (c.liftAccess === false && (c.elev || 0) >= 45) { score += 12; reasons.push("高海拔無升降機孤立樓宇"); }
+    return { score: Math.min(100, score), reasons };
+  }
+
+  function renderRiskHeatmap() {
+    riskHeatmapLayerGroup.clearLayers();
+    if (!showRiskHeatmap || !lastResult) return;
+    const activePlan = viewMode === "optimized" ? lastResult.optimized : lastResult.manual;
+    const ownerMap = {};
+    Object.entries(activePlan.assignments).forEach(([wid, list]) => list.forEach(c => { ownerMap[c.id] = wid; }));
+
+    let highCount = 0;
+    currentCases.filter(c => !c.paused && !c.isCentreActivity).forEach(c => {
+      const { score, reasons } = computeCaseRiskScore(c, ownerMap[c.id]);
+      if (score < 20) return;
+      if (score >= 45) highCount++;
+      const color = score >= 55 ? "#E11D48" : (score >= 35 ? "#F59E0B" : "#8B5CF6");
+      // Outer soft radar glow
+      L.circle([c.lat, c.lng], {
+        radius: 90 + score * 2.1,
+        color, weight: 1, opacity: 0.35, fillColor: color, fillOpacity: 0.18, interactive: false
+      }).addTo(riskHeatmapLayerGroup);
+      // Inner core pulse zone
+      const core = L.circle([c.lat, c.lng], {
+        radius: 42 + score * 0.85,
+        color, weight: 2, opacity: 0.8, fillColor: color, fillOpacity: 0.36
+      }).bindTooltip(
+        `<strong>🔥 隱蔽風險雷達：${escapeHtml(c.estate)}</strong><br/>` +
+        `綜合風險指數：<strong>${score} / 100</strong>（零私隱樓宇聚合）<br/>` +
+        `觸發因素：${escapeHtml(reasons.join("、"))}<br/>` +
+        `<span style="color:#F59BA3;">建議：註冊社工優先外展跟進／維持原配對</span>`,
+        { sticky: true }
+      ).addTo(riskHeatmapLayerGroup);
+      core.on("click", () => openCaseAttributeFloat(c.id));
+    });
+    const badge = document.getElementById("mapStatusBadge");
+    if (badge) {
+      badge.textContent = `🔥 隱蔽風險雷達開啟中（偵測 ${highCount} 個高危獨居照顧盲區 · Zero-PII）`;
+    }
+  }
   const PED_ROUTE_HOST = "mapapi.hkmapservice.gov.hk/PedRoute/NAServer/route/solve";
 
   async function queryWalkinHkLeg(fromPt, toPt, barrierFree) {
@@ -2057,8 +2193,11 @@
       }
     }
     const badge = document.getElementById("mapStatusBadge");
-    if (badge && usedWalkinApi && !badge.textContent.includes("Walkin'HK")) {
-      badge.textContent += " · 🚶 Walkin'HK 3D 行走路線";
+    if (badge && !showRiskHeatmap) {
+      const baseLbl = BASEMAP_LABELS[document.getElementById("basemapSelect").value] || BASEMAP_LABELS.hkgov;
+      badge.textContent = usedWalkinApi
+        ? `${baseLbl} · 🚶 Walkin'HK 3D 行走路線`
+        : `${baseLbl} · 🗺️ 已自動切換 2D 估算街道動線`;
     }
   }
 
@@ -2192,6 +2331,7 @@
     });
 
     drawWalkingRoutesAsync(workersToDraw, activePlan);
+    renderRiskHeatmap();
     document.getElementById("mapLegend").innerHTML = legendItems.join("") + `<span class="legend-item" style="margin-left:auto;color:#e11d48;">🔴 紅圈 = 精神健康／臨床禁忌（點擊開啟浮動屬性視窗）</span>`;
   }
 
@@ -2324,6 +2464,7 @@
           logAudit("前線打卡", `${s.id} ${s.visitStatus ? labels[s.visitStatus] + " (" + hhmm + ")" : "清除打卡狀態"}`);
           saveStateToLocal();
           renderWorkerPanel();
+          if (showRiskHeatmap) renderRiskHeatmap();
         };
       });
       const reSel = item.querySelector(".reassign-sel");
@@ -2588,6 +2729,35 @@
     document.getElementById("viewManualBtn").classList.remove("active");
     renderMap(); renderWorkerPanel(); renderCaseTable();
   };
+  function applyTheme(mode, silent = false) {
+    const isLight = (mode === "light");
+    document.body.classList.toggle("theme-light", isLight);
+    const tb = document.getElementById("themeToggleBtn");
+    if (tb) tb.textContent = isLight ? "🌙 黑金護眼模式" : "☀️ 社福日間模式";
+    if (!silent) {
+      logAudit("切換介面主題", isLight ? "社福醫療日間高對比模式" : "黑金深色護眼模式");
+      saveStateToLocal();
+    }
+  }
+  document.getElementById("themeToggleBtn").onclick = () => {
+    applyTheme(document.body.classList.contains("theme-light") ? "dark" : "light");
+  };
+
+  const toggleHeatBtn = document.getElementById("toggleHeatmapBtn");
+  toggleHeatBtn.onclick = () => {
+    showRiskHeatmap = !showRiskHeatmap;
+    toggleHeatBtn.classList.toggle("active", showRiskHeatmap);
+    toggleHeatBtn.textContent = showRiskHeatmap ? "🔥 關閉風險熱力圖" : "🔥 隱蔽風險熱力圖";
+    if (!showRiskHeatmap) {
+      riskHeatmapLayerGroup.clearLayers();
+      const baseLbl = BASEMAP_LABELS[document.getElementById("basemapSelect").value] || BASEMAP_LABELS.hkgov;
+      document.getElementById("mapStatusBadge").textContent = baseLbl;
+    } else {
+      renderRiskHeatmap();
+    }
+    logAudit("隱蔽風險熱力圖", showRiskHeatmap ? "開啟 Zero-PII 社區隱蔽風險雷達" : "關閉風險雷達");
+  };
+
   const toggleAllBtn = document.getElementById("toggleAllWorkersBtn");
   toggleAllBtn.classList.add("active");
   toggleAllBtn.onclick = () => {
@@ -2654,12 +2824,19 @@
     clearTimeout(cloudSyncTimer);
     cloudSyncTimer = setTimeout(async () => {
       try {
-        const { error } = await sbCloud.from("careroute_workspaces").upsert({
+        let uid = null;
+        try {
+          const { data: sessData } = await sbCloud.auth.getSession();
+          uid = sessData?.session?.user?.id || null;
+        } catch (e) {}
+        const row = {
           user_email: currentUser.email.toLowerCase(),
           agency: currentUser.agency || "",
           payload,
           updated_at: new Date().toISOString()
-        });
+        };
+        if (uid) row.user_id = uid;
+        const { error } = await sbCloud.from("careroute_workspaces").upsert(row);
         if (!error) {
           const now = new Date();
           const hhmm = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
@@ -2709,6 +2886,7 @@
         prioritizeBarrierFree: document.getElementById("prioritizeBarrierFree").checked,
         basemap: document.getElementById("basemapSelect").value,
         role: document.getElementById("roleSelect").value,
+        theme: document.body.classList.contains("theme-light") ? "light" : "dark",
         savedAt: now.toISOString()
       };
       localStorage.setItem(getActiveStorageKey(), JSON.stringify(payload));
@@ -2752,6 +2930,8 @@
         document.getElementById("roleSelect").value = st.role;
         applyRoleMode(st.role, true);
       }
+      if (st.theme === "light") applyTheme("light", true);
+      else if (st.theme === "dark") applyTheme("dark", true);
       const wSick = currentWorkers.find(w => w.id === "PCW-B") || currentWorkers[1];
       if (wSick) {
         document.getElementById("sickLeaveBtn").textContent = wSick.sick ? `✅ 恢復 ${wSick.id} 出勤` : `🚨 模擬 ${wSick.id} 請病假`;
@@ -3525,6 +3705,23 @@
 
     if (sbCloud) {
       try {
+        // Real Supabase Auth JWT sign-in (populates auth.uid() for strict RLS)
+        const { data: authData } = await sbCloud.auth.signInWithPassword({ email, password: pass });
+        if (authData && authData.user) {
+          const meta = authData.user.user_metadata || {};
+          hit = {
+            email: authData.user.email, passHash: h,
+            name: meta.name || email.split("@")[0],
+            agency: meta.agency || "香港社區照顧服務隊",
+            role: meta.role || "rsw",
+            district: meta.district || "ssp",
+            uid: authData.user.id
+          };
+        }
+      } catch (e) {}
+    }
+    if (!hit && sbCloud) {
+      try {
         const { data, error } = await sbCloud
           .from("careroute_users")
           .select("*")
@@ -3579,6 +3776,13 @@
 
     if (sbCloud) {
       try {
+        // Register real Supabase Auth user so strict auth.uid() RLS protects their workspace
+        await sbCloud.auth.signUp({
+          email, password: pass,
+          options: { data: { name, agency, role, district } }
+        });
+      } catch (e) {}
+      try {
         const { data: existing } = await sbCloud
           .from("careroute_users")
           .select("email")
@@ -3609,7 +3813,8 @@
     await applyLoggedInUser(newUser, true);
   };
 
-  document.getElementById("logoutBtn").onclick = () => {
+  document.getElementById("logoutBtn").onclick = async () => {
+    if (sbCloud) { try { await sbCloud.auth.signOut(); } catch (e) {} }
     if (currentUser) logAudit("帳號登出", `${currentUser.name} 已安全登出`);
     currentUser = null;
     localStorage.removeItem(AUTH_SESSION_KEY);
