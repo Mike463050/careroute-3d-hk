@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #0B0D10;
@@ -817,10 +818,10 @@
       <div>
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
           <span class="badge badge-teal">全港 18 區社福系統</span>
-          <span class="badge badge-emerald">SHA-256 本機加密</span>
+          <span class="badge badge-emerald">☁️ 全港雲端跨機同步</span>
         </div>
         <h2 style="color:var(--gold-bright);font-size:20px;">CareRoute 3D 機構帳號登入</h2>
-        <p style="font-size:12px;color:var(--muted);margin-top:2px;">所有帳號密碼僅以 SHA-256 雜湊存於本機瀏覽器，確保符合香港 PDPO 私隱原則</p>
+        <p style="font-size:12px;color:var(--muted);margin-top:2px;">已連接全港 18 區雲端多人同步系統（密碼經 SHA-256 加密，長者資料零私隱去識別化）</p>
       </div>
       <button id="closeAuthModalBtn" class="btn-danger" style="padding:4px 10px;font-size:12px;">✕</button>
     </div>
@@ -2617,6 +2618,56 @@
     `).join("") || `<div style="color:var(--muted);">尚無操作紀錄。</div>`;
   }
 
+  // =========================================================================
+  // 5C. BUILT-IN ZERO-CONFIG SUPABASE CLOUD ENGINE (ALL-HK MULTI-USER SYNC)
+  // =========================================================================
+  const SB_CLOUD_URL = "https://hecsabbynczmiqwjwfts.supabase.co";
+  const SB_CLOUD_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhlY3NhYmJ5bmN6bWlxd2p3ZnRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0OTEwMTQsImV4cCI6MjExMjA2NzAxNH0.bsqgR-5oqCvPjSvwhW12pwNoKerowx8RusuURj9DFik";
+  let sbCloud = null;
+  try {
+    if (window.supabase && window.supabase.createClient) {
+      sbCloud = window.supabase.createClient(SB_CLOUD_URL, SB_CLOUD_KEY);
+    }
+  } catch (e) { sbCloud = null; }
+
+  let cloudSyncTimer = null;
+  function queueCloudWorkspaceSync(payload) {
+    if (!sbCloud || !currentUser || !currentUser.email) return;
+    clearTimeout(cloudSyncTimer);
+    cloudSyncTimer = setTimeout(async () => {
+      try {
+        const { error } = await sbCloud.from("careroute_workspaces").upsert({
+          user_email: currentUser.email.toLowerCase(),
+          agency: currentUser.agency || "",
+          payload,
+          updated_at: new Date().toISOString()
+        });
+        if (!error) {
+          const now = new Date();
+          const hhmm = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+          const b = document.getElementById("saveStatusBadge");
+          if (b) b.textContent = `☁️ 雲端已自動同步（${currentUser.name} · ${hhmm}）`;
+        }
+      } catch (e) {}
+    }, 350);
+  }
+
+  async function pullCloudWorkspace(email) {
+    if (!sbCloud || !email) return false;
+    try {
+      const { data, error } = await sbCloud
+        .from("careroute_workspaces")
+        .select("payload")
+        .eq("user_email", email.toLowerCase())
+        .maybeSingle();
+      if (!error && data && data.payload) {
+        localStorage.setItem(`careroute_3d_user_state::${email.toLowerCase()}`, JSON.stringify(data.payload));
+        return loadStateFromLocal();
+      }
+    } catch (e) {}
+    return false;
+  }
+
   function getActiveStorageKey() {
     if (currentUser && currentUser.email) {
       return `careroute_3d_user_state::${currentUser.email.toLowerCase()}`;
@@ -2643,6 +2694,7 @@
         savedAt: now.toISOString()
       };
       localStorage.setItem(getActiveStorageKey(), JSON.stringify(payload));
+      queueCloudWorkspaceSync(payload);
       const b = document.getElementById("saveStatusBadge");
       if (b) {
         b.textContent = currentUser
@@ -3405,7 +3457,7 @@
     updateAuthUI();
 
     // Load this user's own saved workspace if it exists; otherwise initialize with their district & role
-    const restored = loadStateFromLocal();
+    const restored = (await pullCloudWorkspace(user.email)) || loadStateFromLocal();
     if (!restored) {
       const targetDist = (user.district && DISTRICTS[user.district]) ? user.district : currentDistrictKey;
       currentDistrictKey = targetDist;
@@ -3448,12 +3500,37 @@
     const pass = document.getElementById("loginPass").value;
     const msg = document.getElementById("loginMsg");
     if (!email || !pass) { msg.textContent = "請輸入登入帳號與密碼。"; return; }
-    const users = await ensureDefaultAccounts();
+    msg.style.color = "#E2C78E";
+    msg.textContent = "☁️ 正在驗證雲端帳號...";
     const h = await hashPassword(pass);
-    const hit = users.find(u => u.email.toLowerCase() === email && u.passHash === h);
-    if (!hit) { msg.textContent = "❌ 帳號或密碼錯誤（示範帳號：rsw@careroute.hk / care2026）。"; return; }
+    let hit = null;
+
+    if (sbCloud) {
+      try {
+        const { data, error } = await sbCloud
+          .from("careroute_users")
+          .select("*")
+          .eq("email", email)
+          .maybeSingle();
+        if (!error && data && data.pass_hash === h) {
+          hit = {
+            email: data.email, passHash: data.pass_hash, name: data.name,
+            agency: data.agency, role: data.role || "rsw", district: data.district || "ssp"
+          };
+        }
+      } catch (e) {}
+    }
+    if (!hit) {
+      const users = await ensureDefaultAccounts();
+      hit = users.find(u => u.email.toLowerCase() === email && u.passHash === h);
+    }
+    if (!hit) {
+      msg.style.color = "var(--rose)";
+      msg.textContent = "❌ 帳號或密碼錯誤（示範帳號：rsw@careroute.hk / care2026）。";
+      return;
+    }
     msg.textContent = "";
-    applyLoggedInUser(hit, true);
+    await applyLoggedInUser(hit, true);
   };
 
   document.getElementById("quickDemoRswBtn").onclick = async () => {
@@ -3474,20 +3551,44 @@
     const pass = document.getElementById("signupPass").value;
     const msg = document.getElementById("signupMsg");
     if (!name || !email || pass.length < 6) {
+      msg.style.color = "var(--rose)";
       msg.textContent = "請填寫稱呼、登入電郵，並設定至少 6 位密碼。";
       return;
     }
-    const users = await ensureDefaultAccounts();
-    if (users.some(u => u.email.toLowerCase() === email)) {
-      msg.textContent = "⚠️ 此帳號已註冊，請直接切換至「帳號登入」。";
-      return;
-    }
+    msg.style.color = "#E2C78E";
+    msg.textContent = "☁️ 正在建立雲端帳號...";
     const passHash = await hashPassword(pass);
+
+    if (sbCloud) {
+      try {
+        const { data: existing } = await sbCloud
+          .from("careroute_users")
+          .select("email")
+          .eq("email", email)
+          .maybeSingle();
+        if (existing) {
+          msg.style.color = "var(--rose)";
+          msg.textContent = "⚠️ 此帳號已於雲端註冊，請直接切換至「帳號登入」。";
+          return;
+        }
+        const { error: insErr } = await sbCloud.from("careroute_users").insert({
+          email, pass_hash: passHash, name, agency, role, district
+        });
+        if (insErr) {
+          msg.style.color = "var(--rose)";
+          msg.textContent = "⚠️ 雲端寫入提示：" + insErr.message + "（已先以本機模式建立）";
+        }
+      } catch (e) {}
+    }
+
+    const users = await ensureDefaultAccounts();
     const newUser = { email, passHash, name, agency, role, district };
-    users.push(newUser);
-    localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(users));
+    if (!users.some(u => u.email.toLowerCase() === email)) {
+      users.push(newUser);
+      localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(users));
+    }
     msg.textContent = "";
-    applyLoggedInUser(newUser, true);
+    await applyLoggedInUser(newUser, true);
   };
 
   document.getElementById("logoutBtn").onclick = () => {
@@ -3510,9 +3611,12 @@
   ensureDefaultAccounts();
 
   loadStateFromLocal();
-  if (auditLogs.length === 0) logAudit("系統啟動", "已載入全港 18 區零私隱 3D 排班引擎 v5.1");
+  if (auditLogs.length === 0) logAudit("系統啟動", "已載入全港 18 區雲端零私隱 3D 排班引擎");
   renderAuditLogs();
   runAndRender();
+  if (currentUser && currentUser.email && sbCloud) {
+    pullCloudWorkspace(currentUser.email).then(ok => { if (ok) { renderAuditLogs(); runAndRender(); } });
+  }
 })();
 </script>
 </body>
