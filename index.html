@@ -1890,7 +1890,7 @@
     const spComm = selfPayOrders.reduce((s, o) => s + (o.comm || 0), 0);
     document.getElementById("kpiRevenue").textContent = `HK$ ${(monthlyRev + spComm).toLocaleString()}`;
     const spTag = document.getElementById("selfPayKpiNote");
-    if (spTag) spTag.textContent = spGross > 0 ? `｜含家屬自費 ${selfPayOrders.length} 單（抽佣 +HK$ ${spComm}）` : "";
+    if (spTag) spTag.textContent = spGross > 0 ? `｜含家屬自費支援 ${selfPayOrders.length} 單（+HK$ ${spGross}）` : "";
 
     const uBadge = document.getElementById("unassignedBadge");
     uBadge.className = optimized.unassigned.length === 0 ? "badge badge-emerald" : "badge badge-rose";
@@ -2260,7 +2260,7 @@
         </div>
       </div>` : ""}
       <div style="padding:10px 12px;border-radius:8px;background:rgba(201,168,106,0.08);border:1px solid var(--gold);margin-top:8px;">
-        <div style="font-weight:700;color:var(--gold-bright);margin-bottom:5px;">💎 家屬自費加購＋居家風險評估派單（B2B2C 增收）</div>
+        <div style="font-weight:700;color:var(--gold-bright);margin-bottom:5px;">💎 家屬自費支援服務＋居家風險評估簡報</div>
         <select id="floatSelfPaySel" style="width:100%;margin-bottom:7px;font-size:12px;">
           ${SELF_PAY_CATALOG.map(p => `<option value="${p.id}">${escapeHtml(p.label)}</option>`).join("")}
         </select>
@@ -2313,9 +2313,9 @@
       bookSpBtn.onclick = () => {
         const prod = SELF_PAY_CATALOG.find(p => p.id === spSel.value) || SELF_PAY_CATALOG[0];
         selfPayOrders.unshift({ caseId: c.id, estate: c.estate, item: prod.id, price: prod.price, comm: prod.comm, at: new Date().toISOString() });
-        logAudit("家屬自費成單", `${c.id} 加購 ${prod.id}（HK$ ${prod.price}｜平台抽佣 HK$ ${prod.comm}）`);
+        logAudit("家屬自費成單", `${c.id} 加購 ${prod.id}（HK$ ${prod.price}）`);
         runAndRender();
-        if (spMsg) spMsg.textContent = `💰 已記錄成單！累計自費 ${selfPayOrders.length} 單，平台收益 +HK$ ${prod.comm}`;
+        if (spMsg) spMsg.textContent = `💰 已記錄成單！累計自費 ${selfPayOrders.length} 單，服務營運額 +HK$ ${prod.price}`;
       };
     }
 
@@ -2837,10 +2837,10 @@
   let auditLogs = [];
   let selfPayOrders = [];
   const SELF_PAY_CATALOG = [
-    { id: "escort", label: "🏥 專人醫院覆診陪診（3 小時 · HK$ 480｜抽佣 18% = HK$ 86）", price: 480, comm: 86 },
-    { id: "bath",   label: "🛁 額外上門個人照顧／沖涼（1 節 · HK$ 260｜抽佣 18% = HK$ 47）", price: 260, comm: 47 },
-    { id: "safety", label: "🛡️ 家居防跌安全評估及扶手改造轉介（HK$ 880｜抽佣 15% = HK$ 132）", price: 880, comm: 132 },
-    { id: "cog",    label: "🧠 認知障礙一對一上門健腦訓練（1.5 小時 · HK$ 380｜抽佣 18% = HK$ 68）", price: 380, comm: 68 }
+    { id: "escort", label: "🏥 專人醫院覆診陪診（3 小時 · HK$ 480）", price: 480, comm: 86 },
+    { id: "bath",   label: "🛁 額外上門個人照顧／沖涼（1 節 · HK$ 260）", price: 260, comm: 47 },
+    { id: "safety", label: "🛡️ 家居防跌安全評估及扶手改造轉介（HK$ 880）", price: 880, comm: 132 },
+    { id: "cog",    label: "🧠 認知障礙一對一上門健腦訓練（1.5 小時 · HK$ 380）", price: 380, comm: 68 }
   ];
 
   let currentUser = null;
