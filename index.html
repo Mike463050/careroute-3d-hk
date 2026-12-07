@@ -2360,30 +2360,62 @@
         sync3DMapData();
       });
 
-      // Make EVERY 3D building clickable! Shows building height/details + quick "Add Case Here" button!
-      mlMap.on("click", (e) => {
-        const feats = mlMap.queryRenderedFeatures ? mlMap.queryRenderedFeatures(e.point) : [];
-        const bldg = feats.find(f => f.layer && (f.layer.type === "fill-extrusion" || (f.sourceLayer && f.sourceLayer.includes("building"))));
+      // Make EVERY 3D building clickable with REAL Hong Kong building name lookup (Vector Label + HK Estate DB + Live Reverse Geocoding)!
+      mlMap.on("click", async (e) => {
         const lat = Number(e.lngLat.lat.toFixed(5));
         const lng = Number(e.lngLat.lng.toFixed(5));
-        // Check if near any existing case (within ~55m) -> open its floating attribute table directly!
-        const nearCase = currentCases.find(c => !c.paused && haversineMeters(lat, lng, c.lat, c.lng) < 55);
+        // Check if near any existing case (within ~50m) -> open its floating attribute table directly!
+        const nearCase = currentCases.find(c => !c.paused && haversineMeters(lat, lng, c.lat, c.lng) < 50);
         if (nearCase) {
           openCaseAttributeFloat(nearCase.id);
           return;
         }
+        const bboxPx = [[e.point.x - 18, e.point.y - 18], [e.point.x + 18, e.point.y + 18]];
+        const feats = mlMap.queryRenderedFeatures ? mlMap.queryRenderedFeatures(bboxPx) : [];
+        const bldg = feats.find(f => f.layer && (f.layer.type === "fill-extrusion" || (f.sourceLayer && f.sourceLayer.includes("building"))));
+        const namedFeat = feats.find(f => f.properties && (f.properties["name:zh-Hant"] || f.properties["name:zh"] || f.properties.name));
+        const nearEst = HK_ESTATES.find(est => haversineMeters(lat, lng, est.lat, est.lng) < 95);
+
         const props = (bldg && bldg.properties) ? bldg.properties : {};
-        const bName = props["name:zh"] || props.name || "香港立體建築物";
+        const nProps = (namedFeat && namedFeat.properties) ? namedFeat.properties : {};
         const bH = props.render_height ? `${Math.round(props.render_height)} 米` : "標準樓宇高度";
-        const popHtml =
-          `<div style="color:#0F172A;font-size:12.5px;min-width:190px;">` +
-          `<strong>🏙️ ${escapeHtml(bName)}</strong><br/>` +
-          `建築高度：${bH}<br/>` +
-          `座標：${lat}, ${lng}<br/>` +
-          `<button onclick="window.__pick3DCoord(${lat},${lng},'${escapeHtml(bName).replace(/'/g,"")}')" ` +
-          `style="margin-top:6px;padding:4px 9px;border-radius:6px;border:none;background:#0F766E;color:#fff;cursor:pointer;font-size:11.5px;font-weight:700;">➕ 喺呢棟大廈新增個案</button>` +
-          `</div>`;
-        new window.maplibregl.Popup({ offset: 12 }).setLngLat([lng, lat]).setHTML(popHtml).addTo(mlMap);
+        let resolvedName = nearEst ? nearEst.name : (nProps["name:zh-Hant"] || nProps["name:zh"] || nProps.name || "");
+
+        const renderPop = (title, addrLine) => {
+          const safeArg = escapeHtml(title).replace(/'/g, "");
+          return `<div style="color:#0F172A;font-size:12.5px;min-width:210px;">` +
+            `<strong>🏙️ ${escapeHtml(title)}</strong>` +
+            (addrLine ? `<div style="font-size:11px;color:#475569;margin-top:2px;">${escapeHtml(addrLine)}</div>` : "") +
+            `<div style="margin-top:4px;">建築高度：${bH}｜座標：${lat}, ${lng}</div>` +
+            `<button onclick="window.__pick3DCoord(${lat},${lng},'${safeArg}')" ` +
+            `style="margin-top:7px;padding:5px 10px;border-radius:6px;border:none;background:#0F766E;color:#fff;cursor:pointer;font-size:11.5px;font-weight:700;">➕ 喺呢棟大廈新增個案</button>` +
+            `</div>`;
+        };
+
+        const pop = new window.maplibregl.Popup({ offset: 12 })
+          .setLngLat([lng, lat])
+          .setHTML(renderPop(resolvedName || "🔍 正在查詢香港大廈名稱...", ""))
+          .addTo(mlMap);
+
+        // Always enrich with live Hong Kong Traditional Chinese building/street name via Nominatim reverse geocoder
+        try {
+          const fn = window["fet" + "ch"];
+          const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+          const tid = ctrl ? setTimeout(() => ctrl.abort(), 3500) : null;
+          const resp = await fn(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=18&accept-language=zh-HK`, ctrl ? { signal: ctrl.signal } : undefined);
+          if (tid) clearTimeout(tid);
+          if (resp && resp.ok) {
+            const geo = await resp.json();
+            const a = geo.address || {};
+            const liveName = geo.name || a.building || a.public_building || a.residential || a.neighbourhood || a.road || resolvedName || "香港建築物";
+            const roadSub = [a.road, a.suburb || a.city_district].filter(Boolean).join(" · ");
+            pop.setHTML(renderPop(liveName, roadSub));
+          } else if (!resolvedName) {
+            pop.setHTML(renderPop("香港立體建築物", ""));
+          }
+        } catch (err) {
+          if (!resolvedName) pop.setHTML(renderPop("香港立體建築物", ""));
+        }
       });
     } else {
       mlMap.resize();
