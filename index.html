@@ -90,9 +90,9 @@
       border: 1px solid transparent;
     }
     .badge-teal { background: var(--primary-soft); color: var(--gold-bright); border-color: rgba(201,168,106,0.35); }
-    .badge-emerald { background: var(--emerald-soft); color: #6EE7B7; border-color: rgba(56,161,130,0.35); }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald); border-color: rgba(56,161,130,0.35); }
     .badge-amber { background: var(--amber-soft); color: #F5C96B; border-color: rgba(217,164,65,0.35); }
-    .badge-rose { background: var(--rose-soft); color: #F59BA3; border-color: rgba(223,110,120,0.35); }
+    .badge-rose { background: var(--rose-soft); color: var(--rose); border-color: rgba(223,110,120,0.35); }
     .badge-violet { background: var(--violet-soft); color: #D8C7F7; border-color: rgba(188,162,234,0.35); }
     .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     select, button, input[type="number"], input[type="text"], textarea {
@@ -113,7 +113,7 @@
       font-weight: 700;
     }
     .btn-primary:hover { background: linear-gradient(135deg, #C9A86A, #EAD09B); color: #0B0D10; }
-    .btn-danger { background: rgba(223, 110, 120, 0.14); color: #F59BA3; border-color: rgba(223, 110, 120, 0.45); font-weight: 600; }
+    .btn-danger { background: rgba(223, 110, 120, 0.14); color: var(--rose); border-color: rgba(223, 110, 120, 0.45); font-weight: 600; }
     .btn-outline-teal { border-color: var(--gold); color: var(--gold-bright); background: transparent; font-weight: 600; }
     .btn-amber { background: rgba(201, 168, 106, 0.14); color: var(--gold-bright); border-color: rgba(201, 168, 106, 0.45); font-weight: 600; }
     .container { max-width: 1460px; margin: 0 auto; padding: 20px 26px 40px; }
@@ -145,7 +145,7 @@
     }
     .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
     .kpi-value { font-size: 28px; font-weight: 700; color: var(--gold-bright); letter-spacing: 0.02em; }
-    .kpi-value.positive { color: #6EE7B7; }
+    .kpi-value.positive { color: var(--emerald); }
     .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 5px; }
     .viz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; }
     @media (max-width: 960px) { .viz-grid { grid-template-columns: 1fr; } }
@@ -172,7 +172,7 @@
     .alert-item.mental { border-left-color: var(--violet); }
     .alert-item.clinical { border-left-color: var(--gold); }
     .alert-do { color: #7EE2BE; margin-top: 5px; }
-    .alert-dont { color: #F59BA3; font-weight: 600; margin-top: 5px; }
+    .alert-dont { color: var(--rose); font-weight: 600; margin-top: 5px; }
     .workspace { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; align-items: start; }
     @media (max-width: 1080px) { .workspace { grid-template-columns: 1fr; } }
     .card {
@@ -199,13 +199,13 @@
     .map-controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .map-tab { border: 1px solid var(--border); background: var(--surface-alt); padding: 6px 11px; font-size: 12px; font-weight: 600; border-radius: 6px; color: var(--muted); }
     .map-tab.active { background: var(--gold); color: #0B0D10; border-color: var(--gold-bright); }
-    .legend { display: flex; flex-wrap: wrap; gap: 12px; padding: 10px 18px; background: #101318; border-top: 1px solid var(--border); font-size: 12px; align-items: center; color: var(--muted); }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; padding: 10px 18px; background: var(--surface-alt); border-top: 1px solid var(--border); font-size: 12px; align-items: center; color: var(--muted); }
     .legend-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
     .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
     .worker-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .worker-pill { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); display: inline-flex; align-items: center; gap: 6px; }
     .worker-pill.active { background: var(--gold); color: #0B0D10; border-color: var(--gold-bright); }
-    .worker-pill.sick { text-decoration: line-through; opacity: 0.55; background: var(--rose-soft); color: #F59BA3; }
+    .worker-pill.sick { text-decoration: line-through; opacity: 0.55; background: var(--rose-soft); color: var(--rose); }
     .timeline { display: flex; flex-direction: column; gap: 10px; max-height: 460px; overflow-y: auto; padding-right: 4px; }
     .stop-item { border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; background: var(--surface-alt); cursor: pointer; transition: border-color 0.15s; }
     .stop-item:hover { border-color: var(--gold); background: #202530; }
@@ -217,7 +217,7 @@
     .reminder-box.mental { background: rgba(188,162,234,0.1); border-color: rgba(188,162,234,0.35); }
     .transit-chip { font-size: 11.5px; color: var(--text); background: rgba(201,168,106,0.07); border: 1px dashed rgba(201,168,106,0.4); border-left: 3px solid var(--gold); padding: 7px 11px; border-radius: 7px; margin: -2px 0 -2px 10px; display: flex; flex-direction: column; gap: 4px; }
     .transit-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
-    .transit-link { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(201,168,106,0.45); background: #141820; color: var(--gold-bright); text-decoration: none; display: inline-flex; align-items: center; gap: 3px; }
+    .transit-link { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(201,168,106,0.45); background: var(--surface-alt); color: var(--gold-bright); text-decoration: none; display: inline-flex; align-items: center; gap: 3px; }
     .transit-link:hover { background: var(--gold); color: #0B0D10; }
     .form-card { margin-top: 18px; }
     .form-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
@@ -232,7 +232,7 @@
     .table-wrap { overflow-x: auto; margin-top: 18px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 11px 13px; text-align: left; border-bottom: 1px solid rgba(201,168,106,0.14); vertical-align: top; }
-    th { background: #101318; font-weight: 700; color: var(--gold-bright); font-size: 12px; letter-spacing: 0.04em; }
+    th { background: var(--surface-alt); font-weight: 700; color: var(--gold-bright); font-size: 12px; letter-spacing: 0.04em; }
     tr:hover td { background: rgba(201, 168, 106, 0.05); }
     .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #141820 !important; color: #F3EFE6 !important; border: 1px solid rgba(201,168,106,0.45); box-shadow: 0 8px 24px rgba(0,0,0,0.6) !important; }
     .hidden { display: none !important; }
@@ -240,7 +240,7 @@
 
     .modal-backdrop { position:fixed; inset:0; background:rgba(5,7,10,0.82); backdrop-filter:blur(6px); z-index:9999; display:flex; align-items:center; justify-content:center; padding:20px; }
     .modal-box { background:linear-gradient(180deg,#161A22 0%,#0E1117 100%); border:1px solid var(--gold); border-radius:12px; max-width:920px; width:100%; max-height:88vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,0.75); }
-    .modal-head { padding:18px 24px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; background:#141820; z-index:2; }
+    .modal-head { padding:18px 24px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; background:var(--surface-alt); z-index:2; }
     .modal-body { padding:22px 24px; }
     .tut-step { background:var(--surface-alt); border:1px solid var(--border); border-left:3px solid var(--gold); border-radius:8px; padding:14px 16px; margin-bottom:12px; }
     .tut-step h4 { color:var(--gold-bright); font-size:15px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
@@ -265,11 +265,11 @@
       display: inline-flex; align-items: center; gap: 5px;
       padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700;
       margin: 4px 4px 4px 0; border: 1px solid var(--gold);
-      background: #1A1E26; color: var(--gold-bright); vertical-align: middle;
+      background: var(--surface-alt); color: var(--gold-bright); vertical-align: middle;
     }
     .btn-preview.gold { background: linear-gradient(135deg,#B59252,#D8BA7C); color: #0B0D10; }
-    .btn-preview.red { background: rgba(223,110,120,0.18); color: #F59BA3; border-color: rgba(223,110,120,0.55); }
-    .btn-preview.green { background: rgba(56,161,130,0.18); color: #6EE7B7; border-color: rgba(56,161,130,0.55); }
+    .btn-preview.red { background: rgba(223,110,120,0.18); color: var(--rose); border-color: rgba(223,110,120,0.55); }
+    .btn-preview.green { background: rgba(56,161,130,0.18); color: var(--emerald); border-color: rgba(56,161,130,0.55); }
     .tour-player-bar {
       position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
       width: min(860px, 94vw); z-index: 10000;
@@ -282,12 +282,12 @@
     .tut-tabs { display:flex; gap:8px; margin-bottom:16px; border-bottom:1px solid var(--border); padding-bottom:12px; flex-wrap:wrap; }
     .tut-tab-btn { padding:8px 16px; border-radius:8px; font-size:13px; font-weight:700; border:1px solid var(--border); background:var(--surface-alt); color:var(--muted); }
     .tut-tab-btn.active { background:linear-gradient(135deg,#B59252,#D8BA7C); color:#0B0D10; border-color:var(--gold-bright); }
-    .rsw-persona-card { background:linear-gradient(135deg,rgba(22,66,54,0.5),rgba(20,24,32,0.92)); border:1px solid var(--gold); border-radius:10px; padding:16px 18px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; }
+    .rsw-persona-card { background:var(--emerald-soft); border:1px solid var(--gold); border-radius:10px; padding:16px 18px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; }
     .rsw-scene-card { background:var(--surface-alt); border:1px solid var(--border); border-left:3.5px solid var(--emerald); border-radius:9px; padding:14px 16px; margin-bottom:12px; transition:border-color 0.2s; }
     .rsw-scene-card.done { border-left-color:var(--gold); background:rgba(201,168,106,0.06); }
-    .rsw-time-pill { font-size:11.5px; font-weight:700; padding:3px 9px; border-radius:999px; background:rgba(56,161,130,0.18); color:#6EE7B7; border:1px solid rgba(56,161,130,0.4); }
-    .rsw-thought { margin:8px 0; padding:9px 12px; border-radius:7px; background:#0F1319; border-left:2.5px solid var(--violet); font-size:12.5px; color:#DDD4EE; font-style:italic; }
-    .rsw-outcome { margin-top:7px; font-size:12px; color:#7EE2BE; }
+    .rsw-time-pill { font-size:11.5px; font-weight:700; padding:3px 9px; border-radius:999px; background:rgba(56,161,130,0.18); color:var(--emerald); border:1px solid rgba(56,161,130,0.4); }
+    .rsw-thought { margin:8px 0; padding:9px 12px; border-radius:7px; background:var(--surface-alt); border-left:2.5px solid var(--violet); font-size:12.5px; color:var(--text); font-style:italic; }
+    .rsw-outcome { margin-top:7px; font-size:12px; color:var(--emerald); }
     .auth-box { background:linear-gradient(180deg,#151922 0%,#0B0D10 100%); border:1.5px solid var(--gold); border-radius:14px; max-width:500px; width:100%; padding:26px 28px; box-shadow:0 24px 68px rgba(0,0,0,0.85); }
     .auth-tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:14px 0 18px; }
     .auth-tab { padding:9px; border-radius:8px; font-size:13.5px; font-weight:700; border:1px solid var(--border); background:var(--surface-alt); color:var(--muted); text-align:center; }
@@ -316,14 +316,14 @@
     .nav-tab { padding: 8px 16px; font-size: 13.5px; font-weight: 700; border-radius: 7px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--muted); }
     .nav-tab.active { background: linear-gradient(135deg, #B59252, #D8BA7C); color: #0B0D10; border-color: var(--gold-bright); }
     .stop-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 9px; padding-top: 8px; border-top: 1px dashed rgba(201,168,106,0.22); }
-    .checkin-btn { padding: 4px 9px; font-size: 11.5px; border-radius: 6px; border: 1px solid var(--border); background: #12151C; color: var(--muted); font-weight: 600; }
+    .checkin-btn { padding: 4px 9px; font-size: 11.5px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--muted); font-weight: 600; }
     .checkin-btn.active-arrived { background: rgba(217,164,65,0.22); color: #F5C96B; border-color: #D9A441; }
-    .checkin-btn.active-done { background: rgba(56,161,130,0.25); color: #6EE7B7; border-color: #38A182; }
-    .checkin-btn.active-noanswer { background: rgba(223,110,120,0.22); color: #F59BA3; border-color: #DF6E78; }
+    .checkin-btn.active-done { background: rgba(56,161,130,0.25); color: var(--emerald); border-color: #38A182; }
+    .checkin-btn.active-noanswer { background: rgba(223,110,120,0.22); color: var(--rose); border-color: #DF6E78; }
     .stop-item.status-done { border-left: 3.5px solid #38A182; }
     .stop-item.status-arrived { border-left: 3.5px solid #D9A441; }
     .stop-item.status-noanswer { border-left: 3.5px solid #DF6E78; }
-    .reassign-sel { padding: 3px 7px; font-size: 11.5px; border-radius: 6px; background: #101318; color: var(--gold-bright); border: 1px solid rgba(201,168,106,0.45); }
+    .reassign-sel { padding: 3px 7px; font-size: 11.5px; border-radius: 6px; background: var(--surface-alt); color: var(--gold-bright); border: 1px solid rgba(201,168,106,0.45); }
     .paused-strip { margin-bottom: 10px; padding: 8px 10px; border-radius: 7px; background: rgba(223,110,120,0.1); border: 1px dashed rgba(223,110,120,0.45); font-size: 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     body.theme-light {
       --bg: #F8FAFC;
@@ -687,7 +687,7 @@
     .badge-amber { background: var(--amber-soft); color: var(--amber); border-color: rgba(154, 91, 19, 0.28); }
     .badge-rose { background: #A82424 !important; color: #FFFFFF !important; border-color: #8E1B1B !important; }
     .badge-violet { background: var(--violet-soft); color: var(--violet); border-color: rgba(30, 58, 95, 0.24); }
-    body.theme-dark .badge-emerald { color: #6EE7B7; }
+    body.theme-dark .badge-emerald { color: var(--emerald); }
     body.theme-dark .badge-amber { color: #F5C96B; }
     body.theme-dark .badge-violet { color: #A6C8EB; }
 
@@ -885,10 +885,10 @@
         </defs>
         <circle cx="32" cy="32" r="29" fill="none" stroke="url(#crGold)" stroke-width="1.8"/>
         <circle cx="32" cy="32" r="24" fill="none" stroke="rgba(201,168,106,0.55)" stroke-width="1" stroke-dasharray="2.5 3.5"/>
-        <polygon points="32,1 34.5,6 29.5,6" fill="#E2C78E"/>
-        <polygon points="32,63 34.5,58 29.5,58" fill="#E2C78E"/>
-        <polygon points="1,32 6,29.5 6,34.5" fill="#E2C78E"/>
-        <polygon points="63,32 58,29.5 58,34.5" fill="#E2C78E"/>
+        <polygon points="32,1 34.5,6 29.5,6" fill="var(--gold-bright)"/>
+        <polygon points="32,63 34.5,58 29.5,58" fill="var(--gold-bright)"/>
+        <polygon points="1,32 6,29.5 6,34.5" fill="var(--gold-bright)"/>
+        <polygon points="63,32 58,29.5 58,34.5" fill="var(--gold-bright)"/>
         <path d="M32 48 C19 39 15 29 20 22 C24 16 30 18 32 23 C34 18 40 16 44 22 C49 29 45 39 32 48 Z" fill="none" stroke="#38A182" stroke-width="3.6" stroke-linejoin="round"/>
         <path d="M24 51 C28 43 38 40 36 33 C34 27 26 28 31 20 C35 16 41 16 44 21" fill="none" stroke="url(#crGold)" stroke-width="3.6" stroke-linecap="round"/>
       </svg>
@@ -899,7 +899,7 @@
         <span id="badgeZeroPii" class="badge badge-teal">零私隱 Zero-PII</span>
         <span id="badgeSafety" class="badge badge-violet">社工安全提醒</span>
       </h1>
-      <p id="brandSubtitle">香港社福上門照顧 3D 排班與臨床安全提醒平台 · 全港 18 區</p>
+      <p id="brandSubtitle">香港體弱長者家居照顧（HCS／CCSV）排班與臨床安全提醒平台 · 全港 18 區</p>
     </div>
   </div>
   <div class="header-actions">
@@ -1055,12 +1055,12 @@
           </div>
         </div>
         <div id="workerTabs" class="worker-tabs"></div>
-        <div id="workerSummary" style="font-size:12.5px;color:var(--muted);margin-bottom:12px;padding:8px 10px;background:#1A1E26;border-radius:8px;border:1px solid var(--border);"></div>
+        <div id="workerSummary" style="font-size:12.5px;color:var(--muted);margin-bottom:12px;padding:8px 10px;background:var(--surface-alt);border-radius:8px;border:1px solid var(--border);"></div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
           <button id="copyWorkerWaBtn" class="btn-primary" style="padding:6px 12px;font-size:12px;">📲 一鍵複製當前 PCW WhatsApp 更表</button>
           <button id="copyAllWaBtn" class="btn-outline-teal" style="padding:6px 12px;font-size:12px;">📋 複製全隊 WhatsApp 派更總表</button>
           <a id="openFullGmapBtn" href="#" target="_blank" rel="noopener" class="btn-amber" style="padding:6px 12px;font-size:12px;border-radius:6px;border:1px solid rgba(201,168,106,0.45);text-decoration:none;display:inline-flex;align-items:center;gap:4px;">🧭 開啟全日 Google Maps 導航</a>
-          <span id="waCopyFeedback" style="font-size:11.5px;color:#6EE7B7;font-weight:600;"></span>
+          <span id="waCopyFeedback" style="font-size:11.5px;color:var(--emerald);font-weight:600;"></span>
         </div>
         <div id="pausedStrip" class="paused-strip hidden"></div>
         <div id="timeline" class="timeline"></div>
@@ -1075,7 +1075,7 @@
   <div id="safetyBoard" class="alert-board">
     <div class="alert-board-head">
       <div>
-        <strong style="font-size:15px;color:#E2C78E;">🔔 社工及照顧員探訪前安全簡報（根據檔案紀錄自動生成）</strong>
+        <strong style="font-size:15px;color:var(--gold-bright);">🔔 社工及照顧員探訪前安全簡報（根據檔案紀錄自動生成）</strong>
         <span id="safetyCountBadge" class="badge badge-rose" style="margin-left:8px;">0 個高關注個案</span>
       </div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
@@ -1102,7 +1102,7 @@
           <button id="waSampleBtn" class="btn-amber">填入示範廣東話訊息（含敏感個資測試）</button>
           <button id="waParseBtn" class="btn-primary">🤖 AI 解析並即時加入 3D 排班</button>
         </div>
-        <div id="waOutput" style="font-size:12px;padding:10px 12px;border-radius:8px;background:#0E1117;border:1px solid var(--border);color:var(--muted);white-space:pre-wrap;">等待輸入 WhatsApp 訊息...</div>
+        <div id="waOutput" style="font-size:12px;padding:10px 12px;border-radius:8px;background:var(--surface-alt);border:1px solid var(--border);color:var(--muted);white-space:pre-wrap;">等待輸入 WhatsApp 訊息...</div>
       </div>
     </div>
 
@@ -1243,7 +1243,7 @@
       <div class="kpi-label"><span>估計每月可增收 CCSV 營運額</span><span class="badge badge-emerald">直接 ROI</span></div>
       <div id="kpiRevenue" class="kpi-value positive">HK$ --</div>
       <div id="kpiRevSub" class="kpi-sub">
-        CCSV 單價 HK$ <input type="number" id="voucherPrice" value="180" min="80" max="600" step="10" style="width:68px;padding:2px 6px;font-size:12px;" /> ／節 <span id="selfPayKpiNote" style="color:#6EE7B7;font-weight:600;"></span>
+        CCSV 單價 HK$ <input type="number" id="voucherPrice" value="180" min="80" max="600" step="10" style="width:68px;padding:2px 6px;font-size:12px;" /> ／節 <span id="selfPayKpiNote" style="color:var(--emerald);font-weight:600;"></span>
       </div>
     </div>
   </div>
@@ -1311,7 +1311,7 @@
               <span id="rswSimProgressBadge" class="badge badge-teal">實戰進度：0 / 7 步</span>
             </div>
             <strong style="color:var(--gold-bright);font-size:16px;">👩‍💼 角色設定：陳姑娘（Miss Chan · 深水埗家居照顧及支援服務隊 註冊社工）</strong>
-            <p style="font-size:12.5px;color:#CBEBE0;margin-top:4px;">
+            <p style="font-size:12.5px;color:var(--text);margin-top:4px;">
               今日星期一早上 08:15，你要統籌 4 位個人照顧員（PCW-A 至 D）、20 個長者個案（含思覺失調、吞嚥困難及 10:30 返中心帶小組）。你可以按右側按鈕<strong>自動連續播放模擬</strong>，或逐個步驟按「▶ 現場模擬這一步」親手體驗真實系統反應。
             </p>
           </div>
@@ -1326,10 +1326,10 @@
 
       <!-- TAB 2: Exact Button Reference Guide -->
       <div id="tutPaneButtons" class="hidden">
-        <div style="background:linear-gradient(135deg,rgba(22,66,54,0.45),rgba(181,146,82,0.18));border:1px solid var(--gold);border-radius:10px;padding:16px 18px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div style="background:var(--surface-alt);border:1px solid var(--gold);border-radius:10px;padding:16px 18px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
           <div>
             <strong style="color:var(--gold-bright);font-size:15.5px;">🎬 30 秒功能總覽自動演示（自動點擊真實按鈕）</strong>
-            <p style="font-size:12.5px;color:#CBEBE0;margin-top:3px;">系統會自動捲動頁面、用香檳金光圈框出每個按鈕，並現場演示切換路線、調整關係鎖定、請病假重排及 WhatsApp AI 解析。</p>
+            <p style="font-size:12.5px;color:var(--text);margin-top:3px;">系統會自動捲動頁面、用香檳金光圈框出每個按鈕，並現場演示切換路線、調整關係鎖定、請病假重排及 WhatsApp AI 解析。</p>
           </div>
           <button id="modalPlayTourBtn" class="btn-primary" style="padding:10px 18px;font-size:13.5px;">▶ 立即播放 30 秒總覽</button>
         </div>
@@ -1496,7 +1496,7 @@
 
     <!-- LOGGED-IN ACCOUNT SUMMARY FOOTER -->
     <div id="authCurrentSessionBox" class="hidden" style="margin-top:14px;padding:10px 12px;border-radius:8px;background:rgba(56,161,130,0.12);border:1px solid rgba(56,161,130,0.4);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-      <div id="authCurrentSessionText" style="font-size:12px;color:#CBEBE0;"></div>
+      <div id="authCurrentSessionText" style="font-size:12px;color:var(--text);"></div>
       <button id="logoutBtn" class="btn-danger" style="padding:5px 12px;font-size:12px;">登出目前帳號</button>
     </div>
   </div>
@@ -2425,10 +2425,10 @@
       return `
         <div style="margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
-            <span><strong style="color:#E2C78E;">${escapeHtml(w.id)}</strong>（服務 ${om.serviceMin}分）</span>
-            <span style="color:#A39B8F;">步程：${mm.walkMin}分 → <strong style="color:#6EE7B7;">${om.walkMin}分</strong>${saved > 0 ? ` (省 ${saved}分)` : ""}</span>
+            <span><strong style="color:var(--gold-bright);">${escapeHtml(w.id)}</strong>（服務 ${om.serviceMin}分）</span>
+            <span style="color:var(--muted);">步程：${mm.walkMin}分 → <strong style="color:var(--emerald);">${om.walkMin}分</strong>${saved > 0 ? ` (省 ${saved}分)` : ""}</span>
           </div>
-          <div style="height:14px;background:#0D1015;border:1px solid rgba(201,168,106,0.22);border-radius:4px;overflow:hidden;display:flex;">
+          <div style="height:14px;background:var(--surface-alt);border:1px solid rgba(201,168,106,0.22);border-radius:4px;overflow:hidden;display:flex;">
             <div style="width:${servPct}%;background:linear-gradient(90deg,#1F6E57,#38A182);" title="上門服務時間 ${om.serviceMin} 分"></div>
             <div style="width:${optWalkPct}%;background:linear-gradient(90deg,#B59252,#E2C78E);" title="優化後步行時間 ${om.walkMin} 分"></div>
           </div>
@@ -2436,7 +2436,7 @@
     }).join("");
 
     document.getElementById("workloadChart").innerHTML = rowsHtml +
-      `<div style="display:flex;gap:16px;font-size:11.5px;color:#A39B8F;margin-top:8px;">
+      `<div style="display:flex;gap:16px;font-size:11.5px;color:var(--muted);margin-top:8px;">
         <span><span class="dot" style="background:#38A182;"></span> 上門服務工時</span>
         <span><span class="dot" style="background:#C9A86A;"></span> 3D 優化後步行／轉乘時間</span>
       </div>`;
@@ -2451,7 +2451,7 @@
     }))];
 
     if (pts.length <= 1) {
-      document.getElementById("elevChart").innerHTML = `<div style="padding:36px;text-align:center;color:#A39B8F;font-size:13px;">此照顧員暫無出勤路線。</div>`;
+      document.getElementById("elevChart").innerHTML = `<div style="padding:36px;text-align:center;color:var(--muted);font-size:13px;">此照顧員暫無出勤路線。</div>`;
       return;
     }
 
@@ -2467,27 +2467,27 @@
     const lineD = coords.map((c, i) => `${i === 0 ? "M" : "L"}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
     const areaD = `${lineD} L${coords[coords.length - 1].x.toFixed(1)},${H - padB} L${coords[0].x.toFixed(1)},${H - padB} Z`;
     const dotsSvg = coords.map(c => `
-      <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${c.alert ? 5.5 : 4.2}" fill="${c.alert ? "#DF6E78" : "#E2C78E"}" stroke="#0B0D10" stroke-width="1.5">
+      <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${c.alert ? 5.5 : 4.2}" fill="${c.alert ? "#DF6E78" : "#E2C78E"}" stroke="var(--surface)" stroke-width="1.5">
         <title>${escapeHtml(c.estate || c.label)} · 海拔 ${c.elev}m</title>
       </circle>
-      <text x="${c.x.toFixed(1)}" y="${(c.y - 9).toFixed(1)}" text-anchor="middle" fill="#E2C78E" font-size="10">${c.elev}m</text>
-      <text x="${c.x.toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="#A39B8F" font-size="10">${escapeHtml(c.label)}</text>
+      <text x="${c.x.toFixed(1)}" y="${(c.y - 9).toFixed(1)}" text-anchor="middle" fill="var(--gold-bright)" font-size="10">${c.elev}m</text>
+      <text x="${c.x.toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="var(--muted)" font-size="10">${escapeHtml(c.label)}</text>
     `).join("");
 
     document.getElementById("elevChart").innerHTML = `
       <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">
         <defs>
           <linearGradient id="goldGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#C9A86A" stop-opacity="0.38" />
-            <stop offset="100%" stop-color="#C9A86A" stop-opacity="0.02" />
+            <stop offset="0%" stop-color="var(--primary)" stop-opacity="0.38" />
+            <stop offset="100%" stop-color="var(--primary)" stop-opacity="0.02" />
           </linearGradient>
         </defs>
         <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="rgba(201,168,106,0.28)" />
         <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="rgba(201,168,106,0.28)" />
-        <text x="6" y="${padT + 4}" fill="#A39B8F" font-size="10">${Math.round(maxElev)}m</text>
-        <text x="14" y="${H - padB}" fill="#A39B8F" font-size="10">0m</text>
+        <text x="6" y="${padT + 4}" fill="var(--muted)" font-size="10">${Math.round(maxElev)}m</text>
+        <text x="14" y="${H - padB}" fill="var(--muted)" font-size="10">0m</text>
         <path d="${areaD}" fill="url(#goldGrad)" />
-        <path d="${lineD}" fill="none" stroke="#C9A86A" stroke-width="2.2" />
+        <path d="${lineD}" fill="none" stroke="var(--primary)" stroke-width="2.2" />
         ${dotsSvg}
       </svg>`;
   }
@@ -2697,7 +2697,7 @@
     // Add Service Centre hub marker in 3D
     if (w0 && w0.start) {
       const hubEl = document.createElement("div");
-      hubEl.style.cssText = "background:#0B0D10;color:#E2C78E;width:30px;height:30px;border-radius:50%;border:2.5px solid #E2C78E;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;z-index:25;box-shadow:0 4px 12px rgba(0,0,0,0.7);";
+      hubEl.style.cssText = "background:#0B0D10;color:var(--gold-bright);width:30px;height:30px;border-radius:50%;border:2.5px solid #E2C78E;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;z-index:25;box-shadow:0 4px 12px rgba(0,0,0,0.7);";
       hubEl.textContent = "🏢";
       hubEl.title = `服務中心出發點：${w0.start.estate}`;
       hubEl.addEventListener("click", (ev) => {
@@ -2719,7 +2719,7 @@
         const el = document.createElement("div");
         el.style.cssText = "display:flex;align-items:center;gap:5px;cursor:pointer;z-index:30;pointer-events:auto;";
         el.innerHTML = `<div style="background:${w.color};color:#fff;width:28px;height:28px;border-radius:50%;border:2px solid #fff;${ring}display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;flex-shrink:0;">${idx + 1}</div>` +
-          `<div style="background:rgba(11,13,16,0.88);color:#F3EFE6;border:1px solid #C9A86A;border-radius:5px;padding:2px 6px;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,0.6);">${escapeHtml(s.estate)}</div>`;
+          `<div style="background:rgba(11,13,16,0.88);color:var(--text);border:1px solid #C9A86A;border-radius:5px;padding:2px 6px;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,0.6);">${escapeHtml(s.estate)}</div>`;
         el.title = `${s.id} · ${s.estate}（點擊開啟浮動資料視窗）`;
         el.addEventListener("click", (ev) => {
           ev.stopPropagation();
@@ -2853,7 +2853,7 @@
       const ok = await ensureMapLibreLoaded();
       if (!is3DMapMode) return;
       if (!ok || !window.maplibregl) {
-        map3dEl.innerHTML = `<div style="padding:40px;text-align:center;color:var(--gold-bright);">⚠️ 3D 引擎離線或載入逾時，請稍候重試，或直接開啟 <a href="https://3d.map.gov.hk/" target="_blank" style="color:#6EE7B7;">香港 Open3Dhk 實景 3D 地圖</a>。</div>`;
+        map3dEl.innerHTML = `<div style="padding:40px;text-align:center;color:var(--gold-bright);">⚠️ 3D 引擎離線或載入逾時，請稍候重試，或直接開啟 <a href="https://3d.map.gov.hk/" target="_blank" style="color:var(--emerald);">香港 Open3Dhk 實景 3D 地圖</a>。</div>`;
         return;
       }
       map3dEl.innerHTML = "";
@@ -3035,7 +3035,7 @@
         `<strong>🔥 隱蔽風險雷達：${escapeHtml(c.estate)}</strong><br/>` +
         `綜合風險指數：<strong>${score} / 100</strong>（零私隱樓宇聚合）<br/>` +
         `觸發因素：${escapeHtml(reasons.join("、"))}<br/>` +
-        `<span style="color:#F59BA3;">建議：註冊社工優先外展跟進／維持原配對</span>`,
+        `<span style="color:var(--rose);">建議：註冊社工優先外展跟進／維持原配對</span>`,
         { sticky: true }
       ).addTo(riskHeatmapLayerGroup);
       core.on("click", () => openCaseAttributeFloat(c.id));
@@ -3154,26 +3154,13 @@
     const transitUrl = prevPt ? buildGmapLegUrl(prevPt, c, "transit") : "#";
 
     document.getElementById("attrFloatTitle").textContent = `📋 ${c.id} · ${c.estate}`;
-    const alertBlock = alerts.length > 0
-      ? `<div class="reminder-box ${alerts[0].type === "mental" ? "mental" : ""}" style="margin-bottom:10px;">
-          <div style="font-weight:700;">🔔 探訪前安全提醒：${alerts.map(a => a.badge).join(" · ")}</div>
-          <div class="alert-dont">⛔ 切勿：${escapeHtml(alerts[0].dont)}</div>
-          <div class="alert-do">✅ 建議：${escapeHtml(alerts[0].doTip)}</div>
-          <div style="margin-top:8px;">
-            <button id="floatVerifyBtn" class="${c.rswVerified ? "btn-primary" : "btn-outline-teal"}" style="padding:4px 10px;font-size:11.5px;">
-              ${c.rswVerified ? `✓ 註冊社工已覆核 (${c.rswVerifiedAt})` : "✍️ 註冊社工覆核確認"}
-            </button>
-          </div>
-        </div>`
-      : `<div style="padding:8px 10px;border-radius:6px;background:rgba(56,161,130,0.12);border:1px solid rgba(56,161,130,0.35);margin-bottom:10px;font-size:12px;color:#7EE2BE;">✅ 常規探訪個案（無特殊精神健康或臨床禁忌）</div>`;
-
     const floatAlertPinned = alerts.length > 0
       ? `<div class="reminder-box ${alerts[0].type === "mental" ? "mental" : ""}" style="margin-top:0;margin-bottom:12px;border-width:1.5px;">
           <div style="font-weight:700;font-size:13px;">🚨 探訪前高危臨床警示：${alerts.map(a => a.badge).join(" · ")}</div>
           <div class="alert-dont">⛔ 切勿：${escapeHtml(alerts[0].dont)}</div>
           <div class="alert-do">✅ 建議：${escapeHtml(alerts[0].doTip)}</div>
         </div>`
-      : `<div style="padding:8px 10px;border-radius:8px;background:var(--emerald-soft);border:1px solid rgba(56,161,130,0.35);margin-bottom:12px;font-size:12px;color:#6EE7B7;">✅ 常規探訪個案（無特殊精神健康或臨床禁忌）</div>`;
+      : `<div style="padding:8px 10px;border-radius:8px;background:var(--emerald-soft);border:1px solid rgba(56,161,130,0.35);margin-bottom:12px;font-size:12px;color:var(--emerald);">✅ 常規探訪個案（無特殊精神健康或臨床禁忌）</div>`;
 
     const curSt = c.visitStatus || "";
     document.getElementById("caseAttrFloatBody").innerHTML = `
@@ -3215,7 +3202,7 @@
               <button id="floatCopyFamilyReportBtn" class="btn-primary" style="flex:1;padding:6px 10px;font-size:11.5px;">📲 複製家屬風險報告＋FPS預約</button>
               <button id="floatBookSelfPayBtn" class="btn-outline-teal" style="padding:6px 10px;font-size:11.5px;">💰 記錄成單</button>
             </div>
-            <div id="floatSelfPayMsg" style="font-size:11px;color:#6EE7B7;margin-top:5px;"></div>
+            <div id="floatSelfPayMsg" style="font-size:11px;color:var(--emerald);margin-top:5px;"></div>
           </div>
         </div>
       </details>
@@ -3383,7 +3370,7 @@
     if (pStrip) {
       if (pausedList.length > 0) {
         pStrip.classList.remove("hidden");
-        pStrip.innerHTML = `<strong style="color:#F59BA3;">⏸️ 今日臨時停訪（${pausedList.length} 戶）：</strong>` +
+        pStrip.innerHTML = `<strong style="color:var(--rose);">⏸️ 今日臨時停訪（${pausedList.length} 戶）：</strong>` +
           pausedList.map(pc => `<button class="restore-paused-btn btn-outline-teal" data-cid="${escapeHtml(pc.id)}" style="padding:3px 8px;font-size:11px;">↺ 恢復 ${escapeHtml(pc.id)} ${escapeHtml(pc.estate.split(" ")[0])}</button>`).join("");
         pStrip.querySelectorAll(".restore-paused-btn").forEach(b => {
           b.onclick = () => {
@@ -3420,7 +3407,7 @@
       transit.className = "transit-chip";
       transit.innerHTML = `
         <div style="font-weight:700;color:var(--gold-bright);">↓ ${escapeHtml(fromLabel)} ➔ ${escapeHtml(toLabel)}</div>
-        <div><strong style="color:#6EE7B7;">${escapeHtml(sug.mode)}</strong> ｜ <span style="color:var(--muted);">${escapeHtml(sug.detail)}</span></div>
+        <div><strong style="color:var(--emerald);">${escapeHtml(sug.mode)}</strong> ｜ <span style="color:var(--muted);">${escapeHtml(sug.detail)}</span></div>
         <div class="transit-links">
           <a class="transit-link" href="${walkUrl}" target="_blank" rel="noopener">🚶 Google Maps 步行路線</a>
           <a class="transit-link" href="${transitUrl}" target="_blank" rel="noopener">🚌 Google Maps 巴士／港鐵建議</a>
@@ -3468,7 +3455,7 @@
           <select class="reassign-sel" title="手動改派此個案予另一位照顧員">
             ${workerOpts}
           </select>
-          <button class="checkin-btn pause-case-btn" style="margin-left:auto;border-color:rgba(223,110,120,0.45);color:#F59BA3;" title="長者臨時入院或取消今日探訪">⏸️ 臨時停訪</button>
+          <button class="checkin-btn pause-case-btn" style="margin-left:auto;border-color:rgba(223,110,120,0.45);color:var(--rose);" title="長者臨時入院或取消今日探訪">⏸️ 臨時停訪</button>
         </div>`;
 
       item.querySelectorAll(".checkin-btn[data-act]").forEach(btn => {
@@ -3513,7 +3500,7 @@
     document.getElementById("caseTableBody").innerHTML = currentCases.map(c => {
       const alerts = analyzeCaseReminders(c);
       const alertCell = alerts.length > 0
-        ? alerts.map(a => `<div style="margin-bottom:4px;"><span class="badge ${a.type === "mental" ? "badge-violet" : "badge-rose"}">${a.badge}</span><div style="font-size:11.5px;color:#8C2D38;margin-top:2px;">⛔ ${escapeHtml(a.dont)}</div></div>`).join("")
+        ? alerts.map(a => `<div style="margin-bottom:4px;"><span class="badge ${a.type === "mental" ? "badge-violet" : "badge-rose"}">${a.badge}</span><div style="font-size:11.5px;color:var(--rose);margin-top:2px;">⛔ ${escapeHtml(a.dont)}</div></div>`).join("")
         : `<span style="font-size:12px;color:var(--muted);">常規探訪</span>`;
       return `
         <tr style="cursor:pointer;" onclick="window.__openAttrFloat('${escapeHtml(c.id)}')">
@@ -3755,7 +3742,7 @@
       htmlLang: "zh-Hant-HK",
       badgeZeroPii: "零私隱 Zero-PII",
       badgeSafety: "社工安全提醒",
-      brandSubtitle: "香港社福上門照顧 3D 排班與臨床安全提醒平台 · 全港 18 區",
+      brandSubtitle: "香港體弱長者家居照顧（HCS／CCSV）排班與臨床安全提醒平台 · 全港 18 區",
       roleRsw: "主任／註冊社工模式",
       rolePcw: "前線照顧員模式",
       sickLeave: "模擬 PCW-B 請病假",
@@ -4237,13 +4224,13 @@
       const clamped = Math.max(0, Math.min(100, pct));
       const offset = circ * (1 - clamped / 100);
       return `
-        <div style="background:#0E1117;border:1px solid var(--border);border-radius:10px;padding:14px 10px;">
+        <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:10px;padding:14px 10px;">
           <svg viewBox="0 0 120 120" style="width:112px;height:112px;display:block;margin:0 auto;">
             <circle cx="60" cy="60" r="${r}" fill="none" stroke="rgba(201,168,106,0.16)" stroke-width="8" />
             <circle cx="60" cy="60" r="${r}" fill="none" stroke="${color}" stroke-width="8"
               stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"
               stroke-linecap="round" transform="rotate(-90 60 60)" />
-            <text x="60" y="64" text-anchor="middle" fill="#F3EFE6" font-size="22" font-weight="700">${clamped}%</text>
+            <text x="60" y="64" text-anchor="middle" fill="var(--text)" font-size="22" font-weight="700">${clamped}%</text>
           </svg>
           <div style="font-size:13.5px;font-weight:700;color:var(--gold-bright);margin-top:6px;">${title}</div>
           <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${sub}</div>
@@ -4252,9 +4239,9 @@
     const el = document.getElementById("tripleGaugeViz");
     if (!el) return;
     el.innerHTML =
-      makeGauge("3D 步程時間節省", timePct, "#C9A86A", "對比原人手 Excel 排班") +
-      makeGauge("精準時間窗準時率", onTimeRate, "#38A182", "09:00 / 13:30 逐分鐘 ETA") +
-      makeGauge("原社工關係保留率", keptPct, "#BCA2EA", "A 用戶 ↔ X 社工不拆散比率");
+      makeGauge("3D 步程時間節省", timePct, "var(--primary)", "對比原人手 Excel 排班") +
+      makeGauge("精準時間窗準時率", onTimeRate, "var(--emerald)", "09:00 / 13:30 逐分鐘 ETA") +
+      makeGauge("原社工關係保留率", keptPct, "var(--violet)", "A 用戶 ↔ X 社工不拆散比率");
   }
 
   function applyRoleMode(role, silent = false) {
@@ -4990,7 +4977,7 @@
     const pass = document.getElementById("loginPass").value;
     const msg = document.getElementById("loginMsg");
     if (!email || !pass) { msg.textContent = "請輸入登入帳號與密碼。"; return; }
-    msg.style.color = "#E2C78E";
+    msg.style.color = "var(--primary)";
     msg.textContent = "☁️ 正在驗證雲端帳號...";
     const h = await hashPassword(pass);
     let hit = null;
@@ -5062,7 +5049,7 @@
       msg.textContent = "請填寫稱呼、登入電郵，並設定至少 6 位密碼。";
       return;
     }
-    msg.style.color = "#E2C78E";
+    msg.style.color = "var(--primary)";
     msg.textContent = "☁️ 正在建立雲端帳號...";
     const passHash = await hashPassword(pass);
 
