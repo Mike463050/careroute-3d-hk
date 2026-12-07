@@ -2183,13 +2183,16 @@
     plotAccessItems(useList, "香港公屋無障礙節點庫");
   }
 
-  // True 3D Extruded Buildings View (MapLibre GL JS + Free OpenFreeMap 3D Vector Tiles)
+  // True 3D Extruded Buildings View (MapLibre GL JS + Real Walkin'HK 3D Walking Route + Clickable 3D Buildings)
   let is3DMapMode = false;
   let mlMap = null;
   let mlMarkers = [];
+  let mlStyleReady = false;
+  let mlRouteToken = 0;
 
-  function sync3DMapData() {
+  async function sync3DMapData() {
     if (!mlMap || !is3DMapMode || !lastResult) return;
+    const myTok = ++mlRouteToken;
     const activePlan = viewMode === "optimized" ? lastResult.optimized : lastResult.manual;
     const workersToDraw = showAllWorkersOnMap
       ? currentWorkers.filter(w => !w.sick)
@@ -2199,42 +2202,109 @@
     mlMarkers.forEach(m => m.remove());
     mlMarkers = [];
 
-    const features = [];
+    // Add Service Centre hub marker in 3D
+    if (w0 && w0.start) {
+      const hubEl = document.createElement("div");
+      hubEl.style.cssText = "background:#0B0D10;color:#E2C78E;width:30px;height:30px;border-radius:50%;border:2.5px solid #E2C78E;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;z-index:25;box-shadow:0 4px 12px rgba(0,0,0,0.7);";
+      hubEl.textContent = "🏢";
+      hubEl.title = `服務中心出發點：${w0.start.estate}`;
+      hubEl.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        new window.maplibregl.Popup({ offset: 18 })
+          .setLngLat([w0.start.lng, w0.start.lat])
+          .setHTML(`<div style="color:#0F172A;font-size:12.5px;"><strong>🏢 ${escapeHtml(w0.start.estate)}</strong><br/>出發點（海拔 ${w0.start.elev}m）</div>`)
+          .addTo(mlMap);
+      });
+      mlMarkers.push(new window.maplibregl.Marker({ element: hubEl }).setLngLat([w0.start.lng, w0.start.lat]).addTo(mlMap));
+    }
+
+    // Add clickable numbered client markers in 3D
     workersToDraw.forEach(w => {
       const stops = activePlan.assignments[w.id] || [];
-      if (stops.length > 0) {
-        features.push({
-          type: "Feature",
-          properties: { color: w.color },
-          geometry: {
-            type: "LineString",
-            coordinates: [[w.start.lng, w.start.lat], ...stops.map(s => [s.lng, s.lat])]
-          }
-        });
-      }
       stops.forEach((s, idx) => {
+        const alerts = analyzeCaseReminders(s);
+        const ring = alerts.length > 0 ? "box-shadow:0 0 0 3px #e11d48,0 4px 12px rgba(0,0,0,0.7);" : "box-shadow:0 4px 12px rgba(0,0,0,0.65);";
         const el = document.createElement("div");
-        el.style.cssText = `background:${w.color};color:#fff;width:26px;height:26px;border-radius:50%;border:2px solid #E2C78E;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,0.6);`;
+        el.style.cssText = `background:${w.color};color:#fff;width:30px;height:30px;border-radius:50%;border:2.5px solid #fff;${ring}display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;cursor:pointer;z-index:30;pointer-events:auto;`;
         el.textContent = String(idx + 1);
-        el.title = `${s.id} · ${s.estate}`;
-        el.onclick = () => openCaseAttributeFloat(s.id);
-        const mk = new window.maplibregl.Marker({ element: el }).setLngLat([s.lng, s.lat]).addTo(mlMap);
-        mlMarkers.push(mk);
+        el.title = `${s.id} · ${s.estate}（點擊開啟浮動資料視窗）`;
+        el.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          openCaseAttributeFloat(s.id);
+        });
+        mlMarkers.push(new window.maplibregl.Marker({ element: el }).setLngLat([s.lng, s.lat]).addTo(mlMap));
       });
     });
 
-    const geojson = { type: "FeatureCollection", features };
-    if (mlMap.getSource && mlMap.getSource("cr3d-routes")) {
-      mlMap.getSource("cr3d-routes").setData(geojson);
-    } else if (mlMap.isStyleLoaded && mlMap.isStyleLoaded()) {
-      mlMap.addSource("cr3d-routes", { type: "geojson", data: geojson });
-      mlMap.addLayer({
-        id: "cr3d-routes-line", type: "line", source: "cr3d-routes",
-        paint: { "line-color": ["get", "color"], "line-width": 4.5, "line-opacity": 0.92 }
+    // Also plot lifts/accessibility pins in 3D if enabled
+    if (showAccessLayer) {
+      const dist = DISTRICTS[currentDistrictKey] || DISTRICTS.ssp;
+      const nearLifts = HK_LIFT_FALLBACK.filter(x => Math.abs(x.lat - dist.center[0]) < 0.08 && Math.abs(x.lng - dist.center[1]) < 0.08);
+      (nearLifts.length ? nearLifts : HK_LIFT_FALLBACK).forEach(it => {
+        const iconChar = it.kind === "lift" ? "🛗" : (it.kind === "toilet" ? "🚻" : "♿");
+        const bg = it.kind === "lift" ? "#0284C7" : (it.kind === "toilet" ? "#7C3AED" : "#059669");
+        const el = document.createElement("div");
+        el.style.cssText = `background:${bg};color:#fff;width:24px;height:24px;border-radius:6px;border:1.5px solid #fff;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;z-index:20;`;
+        el.textContent = iconChar;
+        el.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          new window.maplibregl.Popup({ offset: 14 })
+            .setLngLat([it.lng, it.lat])
+            .setHTML(`<div style="color:#0F172A;font-size:12px;"><strong>${iconChar} ${escapeHtml(it.name)}</strong><br/>無障礙設施節點</div>`)
+            .addTo(mlMap);
+        });
+        mlMarkers.push(new window.maplibregl.Marker({ element: el }).setLngLat([it.lng, it.lat]).addTo(mlMap));
       });
     }
+
+    // Build REAL Walkin'HK 3D walking routes for every leg in 3D view!
+    const barrierFree = document.getElementById("prioritizeBarrierFree").checked;
+    const features = [];
+    for (const w of workersToDraw) {
+      const stops = activePlan.assignments[w.id] || [];
+      let prev = w.start;
+      for (let i = 0; i < stops.length; i++) {
+        const s = stops[i];
+        const res = await queryWalkinHkLeg(prev, s, barrierFree);
+        if (myTok !== mlRouteToken) return;
+        const coords = res.latlngs.map(ll => [ll[1], ll[0]]);
+        features.push({
+          type: "Feature",
+          properties: { color: w.color, worker: w.id, leg: i + 1 },
+          geometry: { type: "LineString", coordinates: coords }
+        });
+        prev = s;
+      }
+    }
+
+    const applyRouteGeojson = () => {
+      if (!mlMap) return;
+      const geojson = { type: "FeatureCollection", features };
+      if (mlMap.getSource && mlMap.getSource("cr3d-routes")) {
+        mlMap.getSource("cr3d-routes").setData(geojson);
+      } else {
+        mlMap.addSource("cr3d-routes", { type: "geojson", data: geojson });
+        mlMap.addLayer({
+          id: "cr3d-routes-casing", type: "line", source: "cr3d-routes",
+          layout: { "line-join": "round", "line-cap": "round" },
+          paint: { "line-color": "#0B0D10", "line-width": 8, "line-opacity": 0.7 }
+        });
+        mlMap.addLayer({
+          id: "cr3d-routes-line", type: "line", source: "cr3d-routes",
+          layout: { "line-join": "round", "line-cap": "round" },
+          paint: { "line-color": ["get", "color"], "line-width": 5, "line-opacity": 0.96 }
+        });
+      }
+    };
+
+    if (mlStyleReady || (mlMap.isStyleLoaded && mlMap.isStyleLoaded())) {
+      applyRouteGeojson();
+    } else {
+      mlMap.once("load", applyRouteGeojson);
+    }
+
     if (w0 && w0.start) {
-      mlMap.flyTo({ center: [w0.start.lng, w0.start.lat], zoom: 15.6, pitch: 58, bearing: -22, duration: 900 });
+      mlMap.flyTo({ center: [w0.start.lng, w0.start.lat], zoom: 16.0, pitch: 60, bearing: -20, duration: 850 });
     }
   }
 
@@ -2258,22 +2328,78 @@
         container: "map3d",
         style: "https://tiles.openfreemap.org/styles/liberty",
         center: [dist.center[1], dist.center[0]],
-        zoom: 15.6,
-        pitch: 58,
-        bearing: -22,
+        zoom: 16.0,
+        pitch: 60,
+        bearing: -20,
         antialias: true
       });
       mlMap.addControl(new window.maplibregl.NavigationControl(), "top-right");
+
       mlMap.on("load", () => {
+        mlStyleReady = true;
+        // Ensure 3D extruded building layer is clearly visible
+        try {
+          const layers = mlMap.getStyle().layers || [];
+          const has3dBldg = layers.some(l => l.type === "fill-extrusion");
+          if (!has3dBldg && mlMap.getSource("openmaptiles")) {
+            mlMap.addLayer({
+              id: "cr3d-buildings-3d",
+              source: "openmaptiles",
+              "source-layer": "building",
+              type: "fill-extrusion",
+              minzoom: 14,
+              paint: {
+                "fill-extrusion-color": "#C9A86A",
+                "fill-extrusion-height": ["coalesce", ["get", "render_height"], 25],
+                "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0],
+                "fill-extrusion-opacity": 0.72
+              }
+            });
+          }
+        } catch (e) {}
         sync3DMapData();
+      });
+
+      // Make EVERY 3D building clickable! Shows building height/details + quick "Add Case Here" button!
+      mlMap.on("click", (e) => {
+        const feats = mlMap.queryRenderedFeatures ? mlMap.queryRenderedFeatures(e.point) : [];
+        const bldg = feats.find(f => f.layer && (f.layer.type === "fill-extrusion" || (f.sourceLayer && f.sourceLayer.includes("building"))));
+        const lat = Number(e.lngLat.lat.toFixed(5));
+        const lng = Number(e.lngLat.lng.toFixed(5));
+        // Check if near any existing case (within ~55m) -> open its floating attribute table directly!
+        const nearCase = currentCases.find(c => !c.paused && haversineMeters(lat, lng, c.lat, c.lng) < 55);
+        if (nearCase) {
+          openCaseAttributeFloat(nearCase.id);
+          return;
+        }
+        const props = (bldg && bldg.properties) ? bldg.properties : {};
+        const bName = props["name:zh"] || props.name || "香港立體建築物";
+        const bH = props.render_height ? `${Math.round(props.render_height)} 米` : "標準樓宇高度";
+        const popHtml =
+          `<div style="color:#0F172A;font-size:12.5px;min-width:190px;">` +
+          `<strong>🏙️ ${escapeHtml(bName)}</strong><br/>` +
+          `建築高度：${bH}<br/>` +
+          `座標：${lat}, ${lng}<br/>` +
+          `<button onclick="window.__pick3DCoord(${lat},${lng},'${escapeHtml(bName).replace(/'/g,"")}')" ` +
+          `style="margin-top:6px;padding:4px 9px;border-radius:6px;border:none;background:#0F766E;color:#fff;cursor:pointer;font-size:11.5px;font-weight:700;">➕ 喺呢棟大廈新增個案</button>` +
+          `</div>`;
+        new window.maplibregl.Popup({ offset: 12 }).setLngLat([lng, lat]).setHTML(popHtml).addTo(mlMap);
       });
     } else {
       mlMap.resize();
       sync3DMapData();
     }
     const b = document.getElementById("mapStatusBadge");
-    if (b) b.textContent = "🏙️ 真 3D 立體建築視角（按住右鍵或雙指可 360° 旋轉傾斜）";
+    if (b) b.textContent = "🏙️ 真 3D 立體建築與步行路線（點擊任何大廈或數字站點即可檢視／新增個案）";
   }
+
+  window.__pick3DCoord = (lat, lng, name) => {
+    document.getElementById("newLat").value = lat;
+    document.getElementById("newLng").value = lng;
+    if (name && name !== "香港立體建築物") document.getElementById("newEstate").value = name;
+    switchWorkspaceTab("cases");
+    setTimeout(() => document.getElementById("addCasePanel")?.scrollIntoView({ behavior: "smooth" }), 80);
+  };
 
   function renderRiskHeatmap() {
     riskHeatmapLayerGroup.clearLayers();
@@ -2999,6 +3125,7 @@
     toggleAccessBtn.classList.toggle("active", showAccessLayer);
     toggleAccessBtn.textContent = showAccessLayer ? "♿ 隱藏升降機圖層" : "♿ 升降機／無障礙";
     if (showAccessLayer) loadAccessibilityLayer();
+    if (is3DMapMode) sync3DMapData();
     else {
       accessLayerGroup.clearLayers();
       const baseLbl = BASEMAP_LABELS[document.getElementById("basemapSelect").value] || BASEMAP_LABELS.hkgov;
