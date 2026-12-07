@@ -526,6 +526,350 @@
       .layers-drawer { width: min(296px, 86vw); right: 0; }
       .checkin-btn, .nav-tab, .worker-pill { min-height: 38px; }
     }
+
+    /* === CareRoute 3D Institutional Editorial Redesign (Impeccable × Hallmark × Taste-Skill) === */
+    :root {
+      --bg: #F6F4EE;
+      --surface: #FFFFFF;
+      --surface-alt: #F1EFE8;
+      --border: #DDD7C9;
+      --border-strong: #C5BDA9;
+      --text: #181B20;
+      --muted: #525965;
+      --gold: #0F5E56;
+      --gold-bright: #0B4741;
+      --accent-brass: #9A7438;
+      --primary: #0F5E56;
+      --primary-hover: #0B4741;
+      --primary-soft: rgba(15, 94, 86, 0.09);
+      --emerald: #1F6E57;
+      --emerald-soft: #E9F5F0;
+      --amber: #9A5B13;
+      --amber-soft: #FDF4E6;
+      --rose: #A82424;
+      --rose-soft: #FDF0F0;
+      --violet: #1E3A5F;
+      --violet-soft: #EDF2F8;
+      --radius: 10px;
+      --shadow: 0 1px 2px rgba(24, 27, 32, 0.05), 0 6px 20px rgba(24, 27, 32, 0.04);
+      --cap-lift: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(24, 27, 32, 0.08);
+      --cap-press: inset 0 1px 2px rgba(24, 27, 32, 0.16);
+      --track-recess: inset 0 1px 3px rgba(24, 27, 32, 0.11), inset 0 -1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    body.theme-dark {
+      --bg: #121519;
+      --surface: #1A1F26;
+      --surface-alt: #222831;
+      --border: #2E3642;
+      --border-strong: #434E5E;
+      --text: #EFECE5;
+      --muted: #A7B0BC;
+      --gold: #C9A86A;
+      --gold-bright: #E2C78E;
+      --accent-brass: #C9A86A;
+      --primary: #C9A86A;
+      --primary-hover: #DFC082;
+      --primary-soft: rgba(201, 168, 106, 0.14);
+      --emerald: #38A182;
+      --emerald-soft: rgba(56, 161, 130, 0.16);
+      --amber: #D9A441;
+      --amber-soft: rgba(217, 164, 65, 0.16);
+      --rose: #DF5A64;
+      --rose-soft: rgba(223, 90, 100, 0.16);
+      --violet: #7BA1C7;
+      --violet-soft: rgba(123, 161, 199, 0.16);
+      --shadow: 0 8px 26px rgba(0, 0, 0, 0.38);
+      --cap-lift: inset 0 1px 0 rgba(255,255,255,0.08), 0 1px 2px rgba(0,0,0,0.35);
+      --cap-press: inset 0 1px 3px rgba(0,0,0,0.5);
+      --track-recess: inset 0 1px 3px rgba(0,0,0,0.45);
+      background: #121519 !important;
+      color: #EFECE5 !important;
+    }
+
+    ::selection { background: rgba(15, 94, 86, 0.18); color: #181B20; }
+    body.theme-dark ::selection { background: rgba(201, 168, 106, 0.28); color: #EFECE5; }
+
+    body, button, input, select, textarea, .leaflet-container, .maplibregl-map {
+      font-family: "Times New Roman", Times, "Songti TC", "Songti SC", "STSong", "Noto Serif TC", "Noto Serif SC", "PMingLiU", "MingLiU", Georgia, serif !important;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background: var(--bg) !important;
+      color: var(--text) !important;
+      font-size: 14.5px;
+      line-height: 1.65;
+      letter-spacing: 0.015em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    h1, h2, h3, .card-title { text-wrap: balance; }
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    header {
+      background: rgba(255, 255, 255, 0.96) !important;
+      border-bottom: 1px solid var(--border) !important;
+      padding: 13px 26px;
+      box-shadow: 0 1px 3px rgba(24, 27, 32, 0.04);
+    }
+    body.theme-dark header { background: rgba(22, 27, 34, 0.96) !important; }
+
+    .brand-logo {
+      width: 42px; height: 42px; border-radius: 10px;
+      background: #F6F4EE !important;
+      border: 1px solid var(--border-strong) !important;
+      box-shadow: none !important;
+    }
+    body.theme-dark .brand-logo { background: #1A2129 !important; border-color: var(--border-strong) !important; }
+    .brand h1 { font-size: 20px; font-weight: 700; color: var(--text); letter-spacing: 0.02em; }
+    body.theme-dark .brand h1 { color: var(--gold-bright); }
+    .brand p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+    nav {
+      background: var(--surface-alt) !important;
+      border-bottom: 1px solid var(--border) !important;
+      padding: 9px 26px !important;
+    }
+
+    select, button, input[type="number"], input[type="text"], textarea {
+      font-size: 13.5px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      padding: 8px 13px;
+      background: var(--surface);
+      color: var(--text);
+      min-height: 38px;
+    }
+    button:hover { background: var(--surface-alt); border-color: var(--primary); }
+    .btn-primary {
+      background: var(--primary) !important;
+      color: #FFFFFF !important;
+      border-color: var(--primary) !important;
+      font-weight: 700;
+    }
+    .btn-primary:hover { background: var(--primary-hover) !important; color: #FFFFFF !important; }
+    body.theme-dark .btn-primary { color: #121519 !important; }
+
+    .btn-danger {
+      background: var(--rose) !important;
+      color: #FFFFFF !important;
+      border-color: var(--rose) !important;
+      font-weight: 700;
+    }
+    .btn-danger:hover { filter: brightness(0.92); color: #FFFFFF !important; }
+
+    .btn-outline-teal {
+      border-color: var(--border-strong);
+      color: var(--text);
+      background: var(--surface);
+      font-weight: 600;
+    }
+    .btn-outline-teal:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+
+    .btn-amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-color: rgba(154, 91, 19, 0.35);
+      font-weight: 600;
+    }
+
+    .user-chip {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .badge { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 6px; }
+    .badge-teal { background: var(--primary-soft); color: var(--primary); border-color: rgba(15, 94, 86, 0.22); }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald); border-color: rgba(31, 110, 87, 0.25); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); border-color: rgba(154, 91, 19, 0.28); }
+    .badge-rose { background: #A82424 !important; color: #FFFFFF !important; border-color: #8E1B1B !important; }
+    .badge-violet { background: var(--violet-soft); color: var(--violet); border-color: rgba(30, 58, 95, 0.24); }
+    body.theme-dark .badge-emerald { color: #6EE7B7; }
+    body.theme-dark .badge-amber { color: #F5C96B; }
+    body.theme-dark .badge-violet { color: #A6C8EB; }
+
+    .nav-tab {
+      padding: 8px 15px; font-size: 13.5px; font-weight: 700; border-radius: 8px;
+      border: 1px solid transparent; background: transparent; color: var(--muted); box-shadow: none;
+    }
+    .nav-tab:hover { background: var(--surface); color: var(--text); border-color: var(--border); }
+    .nav-tab.active {
+      background: var(--surface) !important; color: var(--primary) !important;
+      border-color: var(--border-strong) !important; box-shadow: var(--cap-lift) !important;
+    }
+
+    .privacy-bar {
+      background: #EEF6F3 !important;
+      border: 1px solid rgba(15, 94, 86, 0.24) !important;
+      color: #15443C !important;
+      padding: 11px 18px;
+      font-size: 13.5px;
+    }
+    body.theme-dark .privacy-bar {
+      background: rgba(31, 110, 87, 0.18) !important;
+      color: #CBEBE0 !important;
+    }
+
+    .card {
+      background: var(--surface) !important;
+      border: 1px solid var(--border) !important;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card.map-card { overflow: visible !important; }
+    .card.map-card .card-header { border-radius: 12px 12px 0 0; }
+    .card.map-card .legend { border-radius: 0 0 12px 12px; }
+    .card-header {
+      background: var(--surface-alt) !important;
+      border-bottom: 1px solid var(--border) !important;
+      padding: 13px 18px;
+    }
+    .card-title { font-size: 16px; font-weight: 700; color: var(--text); letter-spacing: 0.015em; }
+    body.theme-dark .card-title { color: var(--gold-bright); }
+
+    .kpi-card {
+      background: var(--surface) !important;
+      border: 1px solid var(--border) !important;
+      border-top: 2px solid var(--primary) !important;
+      box-shadow: var(--shadow);
+    }
+    .kpi-value { color: var(--text); font-size: 27px; }
+    body.theme-dark .kpi-value { color: var(--gold-bright); }
+    .kpi-value.positive { color: var(--emerald); }
+
+    .alert-item, .alert-item.mental, .alert-item.clinical,
+    .stop-item, .stop-item.status-done, .stop-item.status-arrived, .stop-item.status-noanswer,
+    .transit-chip, .rsw-scene-card, .rsw-scene-card.done, .tut-step, .rsw-thought {
+      border-left-width: 1px !important;
+    }
+    .alert-board { background: var(--surface) !important; border: 1px solid var(--border-strong) !important; }
+    .alert-item {
+      background: var(--surface-alt) !important;
+      border: 1px solid var(--border) !important;
+      font-size: 13.5px;
+    }
+    .stop-item {
+      background: var(--surface) !important;
+      border: 1px solid var(--border) !important;
+      padding: 13px 15px;
+    }
+    .stop-item:hover { background: var(--surface-alt) !important; border-color: var(--primary) !important; }
+    .stop-item.status-done { border-color: var(--emerald) !important; background: var(--emerald-soft) !important; }
+    .stop-item.status-arrived { border-color: var(--amber) !important; background: var(--amber-soft) !important; }
+    .stop-item.status-noanswer { border-color: var(--rose) !important; background: var(--rose-soft) !important; }
+    .stop-title { font-size: 15px; color: var(--text); }
+    .stop-meta { font-size: 13px; color: var(--muted); }
+
+    .reminder-box {
+      background: var(--rose-soft) !important;
+      border: 1px solid rgba(168, 36, 36, 0.35) !important;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .reminder-box.mental {
+      background: var(--violet-soft) !important;
+      border-color: rgba(30, 58, 95, 0.32) !important;
+    }
+    .alert-dont { color: #991B1B !important; font-weight: 700; }
+    .alert-do { color: #166534 !important; font-weight: 600; }
+    body.theme-dark .alert-dont { color: #FCA5A5 !important; }
+    body.theme-dark .alert-do { color: #6EE7B7 !important; }
+
+    .transit-chip {
+      background: var(--surface-alt) !important;
+      border: 1px solid var(--border) !important;
+      font-size: 12.5px;
+      padding: 9px 12px;
+      margin: 0;
+    }
+    .transit-link {
+      background: var(--surface) !important;
+      color: var(--primary) !important;
+      border: 1px solid var(--border-strong) !important;
+      font-size: 12px; padding: 4px 10px; font-weight: 600;
+    }
+    .transit-link:hover { background: var(--primary) !important; color: #FFFFFF !important; }
+
+    .legend {
+      background: var(--surface-alt) !important;
+      border-top: 1px solid var(--border) !important;
+      color: var(--muted) !important;
+      font-size: 12.5px;
+    }
+    #workerSummary, #waOutput, .checkin-btn, .reassign-sel {
+      background: var(--surface-alt) !important;
+      color: var(--text) !important;
+      border-color: var(--border-strong) !important;
+    }
+    .checkin-btn { font-size: 12.5px; padding: 6px 11px; min-height: 36px; }
+    .checkin-btn.active-done { background: var(--emerald) !important; color: #FFFFFF !important; border-color: var(--emerald) !important; }
+    .checkin-btn.active-arrived { background: var(--amber) !important; color: #FFFFFF !important; border-color: var(--amber) !important; }
+    .checkin-btn.active-noanswer { background: var(--rose) !important; color: #FFFFFF !important; border-color: var(--rose) !important; }
+
+    .worker-pill { background: var(--surface-alt); color: var(--text); border-color: var(--border-strong); font-size: 13px; padding: 7px 13px; }
+    .worker-pill.active { background: var(--primary) !important; color: #FFFFFF !important; border-color: var(--primary) !important; }
+    body.theme-dark .worker-pill.active { color: #121519 !important; }
+
+    th { background: var(--surface-alt) !important; color: var(--text) !important; font-size: 13px; border-bottom: 1px solid var(--border-strong); }
+    td { font-size: 13.5px; border-bottom: 1px solid var(--border); }
+
+    .map-seg-track { background: #E9E6DD !important; border-color: var(--border-strong) !important; }
+    body.theme-dark .map-seg-track { background: rgba(0,0,0,0.35) !important; }
+    .map-seg-track .map-tab { color: var(--muted); }
+    .map-seg-track .map-tab.active {
+      background: #FFFFFF !important; color: var(--primary) !important;
+      border-color: var(--border-strong) !important;
+    }
+    body.theme-dark .map-seg-track .map-tab.active {
+      background: var(--gold) !important; color: #121519 !important;
+    }
+    .layers-drawer { background: var(--surface) !important; border-color: var(--border-strong) !important; }
+    .layers-trigger .layers-count { background: var(--primary) !important; color: #FFFFFF !important; }
+    body.theme-dark .layers-trigger .layers-count { background: var(--gold) !important; color: #121519 !important; }
+    .layer-toggle-row.active .layer-pill-state { background: var(--primary) !important; color: #FFFFFF !important; }
+    body.theme-dark .layer-toggle-row.active .layer-pill-state { background: var(--gold) !important; color: #121519 !important; }
+
+    .more-tools-wrap { position: relative; display: inline-block; }
+    .more-tools-menu {
+      position: absolute; right: 0; top: calc(100% + 8px); width: 245px;
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: 10px; padding: 10px; z-index: 2500;
+      box-shadow: 0 14px 34px rgba(24, 27, 32, 0.16);
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    body.theme-dark .more-tools-menu { box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65); }
+    .more-tools-menu button, .more-tools-menu label span {
+      width: 100%; text-align: left; justify-content: flex-start;
+    }
+
+    .modal-box, .modal-head, .auth-box, .attr-float, .attr-float-head, .tour-player-bar {
+      background: var(--surface) !important;
+      color: var(--text) !important;
+      border-color: var(--border-strong) !important;
+    }
+    .attr-float { box-shadow: 0 16px 46px rgba(24, 27, 32, 0.22); }
+    body.theme-dark .attr-float { box-shadow: 0 22px 60px rgba(0, 0, 0, 0.8); }
+    .attr-table th { background: var(--surface-alt) !important; color: var(--primary) !important; font-size: 13px; }
+    .attr-table td { font-size: 13.5px; }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+      background: var(--surface) !important; color: var(--text) !important;
+      border: 1px solid var(--border-strong) !important;
+      box-shadow: 0 8px 24px rgba(24, 27, 32, 0.16) !important;
+    }
+    .float-thumb-btn { min-height: 44px; font-size: 13.5px; }
+    .float-thumb-btn.primary-go { background: var(--primary) !important; color: #FFFFFF !important; border-color: var(--primary) !important; }
+    body.theme-dark .float-thumb-btn.primary-go { color: #121519 !important; }
+    @media (max-width: 640px) {
+      button, select, .nav-tab, .worker-pill, .checkin-btn { min-height: 44px; }
+      header { padding: 12px 14px; }
+      .container { padding: 14px 14px 36px; }
+    }
   </style>
 </head>
 <body>
@@ -552,16 +896,21 @@
     <div>
       <h1>
         CareRoute 3D
-        <span class="badge badge-teal">零私隱 Zero-PII</span>
-        <span class="badge badge-violet">社工個案安全提醒</span>
+        <span id="badgeZeroPii" class="badge badge-teal">零私隱 Zero-PII</span>
+        <span id="badgeSafety" class="badge badge-violet">社工安全提醒</span>
       </h1>
-      <p>香港社福上門照顧 3D 排班引擎 ＋ 精神健康／臨床禁忌自動提醒系統（v5.0 · 商業試點就緒版（本機持久化 × 權限審計 × WhatsApp AI 零私隱入機 × 營運指標視覺化））</p>
+      <p id="brandSubtitle">香港社福上門照顧 3D 排班與臨床安全提醒平台 · 全港 18 區</p>
     </div>
   </div>
   <div class="header-actions">
+    <select id="langSelect" title="切換語言 / 切换语言 / Switch Language" aria-label="Language">
+      <option value="zh-HK">繁體中文（香港）</option>
+      <option value="zh-CN">简体中文（普通话）</option>
+      <option value="en">English</option>
+    </select>
     <select id="roleSelect" title="切換系統權限角色">
-      <option value="rsw">👔 主任／註冊社工模式（完整權限）</option>
-      <option value="pcw">🩺 前線照顧員模式（精簡檢視）</option>
+      <option value="rsw">主任／註冊社工模式</option>
+      <option value="pcw">前線照顧員模式</option>
     </select>
     <select id="districtSelect" title="切換全港 18 區服務隊">
       <optgroup label="九龍（5 區）">
@@ -592,26 +941,31 @@
         <option value="hk_all">🇭🇰 全港 18 區綜合示範（港九新界跨區）</option>
       </optgroup>
     </select>
-    <button id="themeToggleBtn" class="btn-outline-teal" title="切換社福日間高對比模式／黑金護眼模式">☀️ 社福日間模式</button>
-    <button id="openTutorialBtn" class="btn-outline-teal">📖 使用教學</button>
-    <button id="scrollAddCaseBtn" class="btn-amber">➕ 社工新增／上載個案</button>
-    <label for="csvUpload" style="display:inline-block;">
-      <span class="btn-outline-teal" style="display:inline-block;padding:8px 12px;border-radius:8px;border:1px solid var(--primary);cursor:pointer;font-size:13px;">📂 匯入 CSV／個案紀錄</span>
-      <input type="file" id="csvUpload" accept=".csv,.txt" class="hidden" />
-    </label>
-    <button id="sickLeaveBtn" class="btn-danger">🚨 模擬 PCW-B 請病假</button>
+    <button id="sickLeaveBtn" class="btn-danger">模擬 PCW-B 請病假</button>
     <button id="exportExcelBtn" class="btn-primary">匯出 Excel 更表</button>
-    <button id="authStatusBtn" class="user-chip" title="登入、註冊或切換機構帳號">🔐 登入／註冊</button>
+    <div class="more-tools-wrap" id="moreToolsWrap">
+      <button id="moreToolsToggleBtn" class="btn-outline-teal" aria-expanded="false" aria-controls="moreToolsMenu">更多工具 ▾</button>
+      <div id="moreToolsMenu" class="more-tools-menu hidden">
+        <button id="scrollAddCaseBtn" class="btn-amber">新增／上載個案</button>
+        <label for="csvUpload" style="display:block;width:100%;">
+          <span id="csvUploadLabel" class="btn-outline-teal" style="display:block;width:100%;padding:8px 13px;border-radius:8px;border:1px solid var(--border-strong);cursor:pointer;font-size:13.5px;min-height:38px;">匯入 CSV／個案紀錄</span>
+          <input type="file" id="csvUpload" accept=".csv,.txt" class="hidden" />
+        </label>
+        <button id="openTutorialBtn" class="btn-outline-teal">使用教學與實境模擬</button>
+        <button id="themeToggleBtn" class="btn-outline-teal" title="切換日間紙墨模式／深色護眼模式">切換深色護眼模式</button>
+      </div>
+    </div>
+    <button id="authStatusBtn" class="user-chip" title="登入、註冊或切換機構帳號">登入／註冊</button>
   </div>
 </header>
-<nav style="background:#101318;border-bottom:1px solid var(--border);padding:10px 26px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-  <button id="tabMainSystem" class="nav-tab active">🗺️ 今日排班工作台</button>
-  <button id="tabCasesMgmt" class="nav-tab">📁 個案管理與入機</button>
-  <button id="tabAnalytics" class="nav-tab">📊 營運數據與審計</button>
-  <span style="width:1px;height:22px;background:var(--border);margin:0 4px;"></span>
-  <button id="startRswSimBtn" class="btn-outline-teal" style="padding:7px 13px;font-size:12.5px;border-color:#38A182;color:#6EE7B7;">👩‍💼 社工實境模擬</button>
-  <button id="tabTutorialGuide" class="btn-amber" style="padding:7px 13px;font-size:12.5px;">📖 圖解教學</button>
-  <button id="startVideoTourBtn" class="btn-outline-teal" style="padding:7px 13px;font-size:12.5px;">🎬 30秒演示</button>
+<nav style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+  <button id="tabMainSystem" class="nav-tab active">今日排班工作台</button>
+  <button id="tabCasesMgmt" class="nav-tab">個案管理與入機</button>
+  <button id="tabAnalytics" class="nav-tab">營運數據與審計</button>
+  <span style="width:1px;height:22px;background:var(--border-strong);margin:0 6px;"></span>
+  <button id="startRswSimBtn" class="btn-outline-teal" style="padding:6px 13px;font-size:13px;">社工實境模擬</button>
+  <button id="tabTutorialGuide" class="btn-outline-teal" style="padding:6px 13px;font-size:13px;">圖解教學</button>
+  <button id="startVideoTourBtn" class="btn-outline-teal" style="padding:6px 13px;font-size:13px;">30 秒系統演示</button>
 </nav>
 
 <div class="container">
@@ -635,9 +989,9 @@
   <div id="paneSchedule">
   <!-- Main Workspace -->
   <div class="workspace">
-    <div class="card">
+    <div class="card map-card">
       <div class="card-header">
-        <div class="card-title">🗺️ 香港互動地圖與 3D 動線</div>
+        <div id="mapCardTitle" class="card-title">香港互動地圖與 3D 動線</div>
         <div class="map-controls">
           <div class="map-seg-track" role="tablist" aria-label="排班路線檢視模式">
             <button id="viewOptimizedBtn" class="map-tab active">3D 優化路線</button>
@@ -683,7 +1037,7 @@
 
     <div class="card">
       <div class="card-header">
-        <div class="card-title">📋 個人照顧員（PCW）更表與安全提醒</div>
+        <div id="pcwCardTitle" class="card-title">個人照顧員（PCW）更表與安全提醒</div>
         <span id="unassignedBadge" class="badge badge-emerald">全部個案已配對</span>
       </div>
       <div class="card-body">
@@ -3396,19 +3750,207 @@
     document.getElementById("viewManualBtn").classList.remove("active");
     renderMap(); renderWorkerPanel(); renderCaseTable();
   };
-  function applyTheme(mode, silent = false) {
-    const isLight = (mode === "light");
-    document.body.classList.toggle("theme-light", isLight);
-    const tb = document.getElementById("themeToggleBtn");
-    if (tb) tb.textContent = isLight ? "🌙 黑金護眼模式" : "☀️ 社福日間模式";
+  const I18N = {
+    "zh-HK": {
+      htmlLang: "zh-Hant-HK",
+      badgeZeroPii: "零私隱 Zero-PII",
+      badgeSafety: "社工安全提醒",
+      brandSubtitle: "香港社福上門照顧 3D 排班與臨床安全提醒平台 · 全港 18 區",
+      roleRsw: "主任／註冊社工模式",
+      rolePcw: "前線照顧員模式",
+      sickLeave: "模擬 PCW-B 請病假",
+      exportExcel: "匯出 Excel 更表",
+      moreTools: "更多工具 ▾",
+      addCase: "新增／上載個案",
+      importCsv: "匯入 CSV／個案紀錄",
+      tutorial: "使用教學與實境模擬",
+      themeToDark: "切換深色護眼模式",
+      themeToLight: "切換日間紙墨模式",
+      authDefault: "登入／註冊",
+      tabMain: "今日排班工作台",
+      tabCases: "個案管理與入機",
+      tabAnalytics: "營運數據與審計",
+      btnRswSim: "社工實境模擬",
+      btnGuide: "圖解教學",
+      btnTour: "30 秒系統演示",
+      privacyHtml: "<strong>🛡️ PDPO 零私隱本機保護：</strong>所有個案紀錄分析、精神健康提醒與排班運算均於本機瀏覽器執行，自動攔截姓名／身份證／電話／門牌室號，<strong>資料絕不上傳任何外部伺服器</strong>。",
+      exportEnc: "🔐 一鍵加密備份",
+      importEnc: "🔓 跨機還原備份",
+      resetDemo: "重置示範數據",
+      mapTitle: "香港互動地圖與 3D 動線",
+      viewOpt: "3D 優化路線",
+      viewMan: "原人手排班",
+      layersBtn: "🗂️ 圖層與底圖",
+      pcwTitle: "個人照顧員（PCW）更表與安全提醒",
+      copyWa: "📲 一鍵複製當前 PCW WhatsApp 更表",
+      copyAllWa: "📋 複製全隊 WhatsApp 派更總表",
+      fullGmap: "🧭 開啟全日 Google Maps 導航",
+      footer: "CareRoute 3D v5.1 · 城大社會工作學系 × 理大土地測量及地理資訊學系（PolyU LSGS）· 支援全港 18 區互動地圖及 Google Maps 交通導航"
+    },
+    "zh-CN": {
+      htmlLang: "zh-Hans",
+      badgeZeroPii: "零隐私 Zero-PII",
+      badgeSafety: "社工安全提醒",
+      brandSubtitle: "香港社福上门照护 3D 排班与临床安全提醒平台 · 全港 18 区",
+      roleRsw: "主任／注册社工模式",
+      rolePcw: "一线照护员模式",
+      sickLeave: "模拟 PCW-B 请病假",
+      exportExcel: "导出 Excel 排班表",
+      moreTools: "更多工具 ▾",
+      addCase: "新增／上传个案",
+      importCsv: "导入 CSV／个案记录",
+      tutorial: "使用教学与实境模拟",
+      themeToDark: "切换深色护眼模式",
+      themeToLight: "切换日间纸墨模式",
+      authDefault: "登录／注册",
+      tabMain: "今日排班工作台",
+      tabCases: "个案管理与录入",
+      tabAnalytics: "运营数据与审计",
+      btnRswSim: "社工实境模拟",
+      btnGuide: "图解教学",
+      btnTour: "30 秒系统演示",
+      privacyHtml: "<strong>🛡️ PDPO 零隐私本地保护：</strong>所有个案记录分析、精神健康提醒与排班运算均在本地浏览器执行，自动拦截姓名／身份证／电话／门牌室号，<strong>数据绝不上传任何外部服务器</strong>。",
+      exportEnc: "🔐 一键加密备份",
+      importEnc: "🔓 跨机还原备份",
+      resetDemo: "重置示范数据",
+      mapTitle: "香港互动地图与 3D 动线",
+      viewOpt: "3D 优化路线",
+      viewMan: "原人工排班",
+      layersBtn: "🗂️ 图层与底图",
+      pcwTitle: "个人照护员（PCW）排班表与安全提醒",
+      copyWa: "📲 一键复制当前 PCW WhatsApp 排班",
+      copyAllWa: "📋 复制全队 WhatsApp 派班总表",
+      fullGmap: "🧭 开启全日 Google Maps 导航",
+      footer: "CareRoute 3D v5.1 · 香港城大社会工作学系 × 香港理大土地测量及地理资讯学系（PolyU LSGS）· 支持全港 18 区互动地图及 Google Maps 导航"
+    },
+    "en": {
+      htmlLang: "en",
+      badgeZeroPii: "Zero-PII Local",
+      badgeSafety: "Clinical Safety Alerts",
+      brandSubtitle: "Hong Kong 3D Home-Care Scheduling & Clinical Safety Platform · All 18 Districts",
+      roleRsw: "Supervisor / RSW Mode",
+      rolePcw: "Frontline PCW Mode",
+      sickLeave: "Simulate PCW-B Sick Leave",
+      exportExcel: "Export Excel Roster",
+      moreTools: "More Tools ▾",
+      addCase: "Add / Upload Case",
+      importCsv: "Import CSV / Case Notes",
+      tutorial: "Guide & RSW Simulation",
+      themeToDark: "Switch to Dark Mode",
+      themeToLight: "Switch to Daylight Paper",
+      authDefault: "Sign In / Up",
+      tabMain: "Today's Roster",
+      tabCases: "Case Intake & Records",
+      tabAnalytics: "Analytics & Audit",
+      btnRswSim: "RSW Shift Sim",
+      btnGuide: "Visual Guide",
+      btnTour: "30s Tour",
+      privacyHtml: "<strong>🛡️ PDPO Zero-PII Local Protection:</strong> All clinical notes, mental-health alerts, and 3D scheduling run locally in your browser. Names, HKIDs, phone numbers, and flat numbers are blocked automatically and <strong>never uploaded to external servers</strong>.",
+      exportEnc: "🔐 Encrypted Backup",
+      importEnc: "🔓 Restore Backup",
+      resetDemo: "Reset Demo",
+      mapTitle: "Hong Kong Interactive Map & 3D Routes",
+      viewOpt: "3D Optimized",
+      viewMan: "Manual Roster",
+      layersBtn: "🗂️ Layers & Map",
+      pcwTitle: "Personal Care Worker (PCW) Schedule & Alerts",
+      copyWa: "📲 Copy PCW WhatsApp Roster",
+      copyAllWa: "📋 Copy Full Team WhatsApp Roster",
+      fullGmap: "🧭 Open Full-Day Google Maps",
+      footer: "CareRoute 3D v5.1 · CityU Social Work × PolyU LSGS · All 18 Hong Kong Districts 3D Routing & Google Maps Transit"
+    }
+  };
+
+  let currentLang = "zh-HK";
+  function applyLanguage(lang, silent = false) {
+    const dict = I18N[lang] || I18N["zh-HK"];
+    currentLang = I18N[lang] ? lang : "zh-HK";
+    document.documentElement.lang = dict.htmlLang;
+    const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    setTxt("badgeZeroPii", dict.badgeZeroPii);
+    setTxt("badgeSafety", dict.badgeSafety);
+    setTxt("brandSubtitle", dict.brandSubtitle);
+    const roleSel = document.getElementById("roleSelect");
+    if (roleSel && roleSel.options.length >= 2) {
+      roleSel.options[0].textContent = dict.roleRsw;
+      roleSel.options[1].textContent = dict.rolePcw;
+    }
+    const wSick = currentWorkers.find(w => w.id === "PCW-B") || currentWorkers[1];
+    if (!wSick || !wSick.sick) setTxt("sickLeaveBtn", dict.sickLeave);
+    setTxt("exportExcelBtn", dict.exportExcel);
+    setTxt("moreToolsToggleBtn", dict.moreTools);
+    setTxt("scrollAddCaseBtn", dict.addCase);
+    setTxt("csvUploadLabel", dict.importCsv);
+    setTxt("openTutorialBtn", dict.tutorial);
+    const isDark = document.body.classList.contains("theme-dark");
+    setTxt("themeToggleBtn", isDark ? dict.themeToLight : dict.themeToDark);
+    if (!currentUser) setTxt("authStatusBtn", dict.authDefault);
+    setTxt("tabMainSystem", dict.tabMain);
+    setTxt("tabCasesMgmt", dict.tabCases);
+    setTxt("tabAnalytics", dict.tabAnalytics);
+    setTxt("startRswSimBtn", dict.btnRswSim);
+    setTxt("tabTutorialGuide", dict.btnGuide);
+    setTxt("startVideoTourBtn", dict.btnTour);
+    const privDiv = document.querySelector("#privacyBanner > div:first-child");
+    if (privDiv) privDiv.innerHTML = dict.privacyHtml;
+    setTxt("exportEncryptedBtn", dict.exportEnc);
+    const impSpan = document.querySelector('label[for="importEncryptedInput"] span');
+    if (impSpan) impSpan.textContent = dict.importEnc;
+    setTxt("resetStorageBtn", dict.resetDemo);
+    setTxt("mapCardTitle", dict.mapTitle);
+    setTxt("viewOptimizedBtn", dict.viewOpt);
+    setTxt("viewManualBtn", dict.viewMan);
+    const lBtn = document.getElementById("mapLayersToggleBtn");
+    const lCnt = document.getElementById("layersActiveCount")?.textContent || "1";
+    if (lBtn) lBtn.innerHTML = `${dict.layersBtn} <span id="layersActiveCount" class="layers-count">${lCnt}</span> ▾`;
+    setTxt("pcwCardTitle", dict.pcwTitle);
+    setTxt("copyWorkerWaBtn", dict.copyWa);
+    setTxt("copyAllWaBtn", dict.copyAllWa);
+    setTxt("openFullGmapBtn", dict.fullGmap);
+    const foot = document.querySelector(".footer-note");
+    if (foot) foot.textContent = dict.footer;
+    const langSel = document.getElementById("langSelect");
+    if (langSel) langSel.value = currentLang;
     if (!silent) {
-      logAudit("切換介面主題", isLight ? "社福醫療日間高對比模式" : "黑金深色護眼模式");
+      logAudit("切換介面語言", currentLang === "en" ? "English" : (currentLang === "zh-CN" ? "简体中文（普通话）" : "繁體中文（香港）"));
+      saveStateToLocal();
+    }
+  }
+  const langSelEl = document.getElementById("langSelect");
+  if (langSelEl) langSelEl.onchange = (e) => applyLanguage(e.target.value);
+
+  function applyTheme(mode, silent = false) {
+    const isDark = (mode === "dark");
+    document.body.classList.toggle("theme-dark", isDark);
+    document.body.classList.remove("theme-light");
+    const dict = I18N[currentLang] || I18N["zh-HK"];
+    const tb = document.getElementById("themeToggleBtn");
+    if (tb) tb.textContent = isDark ? dict.themeToLight : dict.themeToDark;
+    if (!silent) {
+      logAudit("切換介面主題", isDark ? "深色護眼模式" : "日間紙墨高對比模式");
       saveStateToLocal();
     }
   }
   document.getElementById("themeToggleBtn").onclick = () => {
-    applyTheme(document.body.classList.contains("theme-light") ? "dark" : "light");
+    applyTheme(document.body.classList.contains("theme-dark") ? "light" : "dark");
   };
+
+  const moreToolsMenu = document.getElementById("moreToolsMenu");
+  const moreToolsBtn = document.getElementById("moreToolsToggleBtn");
+  if (moreToolsBtn && moreToolsMenu) {
+    moreToolsBtn.onclick = (e) => {
+      e.stopPropagation();
+      const willOpen = moreToolsMenu.classList.contains("hidden");
+      moreToolsMenu.classList.toggle("hidden", !willOpen);
+      moreToolsBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    };
+    document.addEventListener("click", (e) => {
+      if (!moreToolsMenu.classList.contains("hidden") && !e.target.closest("#moreToolsWrap")) {
+        moreToolsMenu.classList.add("hidden");
+        moreToolsBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
 
   const layersDrawer = document.getElementById("mapLayersDrawer");
   const layersTriggerBtn = document.getElementById("mapLayersToggleBtn");
@@ -3424,7 +3966,7 @@
 
   function updateLayersBadge() {
     const activeCnt = (is3DMapMode ? 1 : 0) + (showRiskHeatmap ? 1 : 0) + (showAccessLayer ? 1 : 0) + (!showAllWorkersOnMap ? 1 : 0);
-    if (layersCountBadge) layersCountBadge.textContent = String(activeCnt);
+    const cb = document.getElementById("layersActiveCount"); if (cb) cb.textContent = String(activeCnt);
   }
 
   function setLayersDrawerOpen(open) {
@@ -3632,7 +4174,8 @@
         prioritizeBarrierFree: document.getElementById("prioritizeBarrierFree").checked,
         basemap: document.getElementById("basemapSelect").value,
         role: document.getElementById("roleSelect").value,
-        theme: document.body.classList.contains("theme-light") ? "light" : "dark",
+        theme: document.body.classList.contains("theme-dark") ? "dark" : "light",
+        lang: currentLang,
         savedAt: now.toISOString()
       };
       localStorage.setItem(getActiveStorageKey(), JSON.stringify(payload));
@@ -3677,8 +4220,9 @@
         document.getElementById("roleSelect").value = st.role;
         applyRoleMode(st.role, true);
       }
-      if (st.theme === "light") applyTheme("light", true);
-      else if (st.theme === "dark") applyTheme("dark", true);
+      if (st.theme === "dark") applyTheme("dark", true);
+      else applyTheme("light", true);
+      if (st.lang && I18N[st.lang]) applyLanguage(st.lang, true);
       const wSick = currentWorkers.find(w => w.id === "PCW-B") || currentWorkers[1];
       if (wSick) {
         document.getElementById("sickLeaveBtn").textContent = wSick.sick ? `✅ 恢復 ${wSick.id} 出勤` : `🚨 模擬 ${wSick.id} 請病假`;
