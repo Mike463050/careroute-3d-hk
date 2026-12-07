@@ -10,8 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <!-- MapLibre GL JS v4.7.1 is lazy-loaded on demand when 3D view is enabled -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -410,6 +409,123 @@
 
 
 
+
+    /* === Impeccable "Paper & Instruments" + Taste-Skill UI Polish === */
+    :root {
+      --cap-lift: inset 0 1px 0 rgba(255,255,255,0.08), 0 1px 2px rgba(0,0,0,0.35), 0 3px 8px rgba(0,0,0,0.22);
+      --cap-press: inset 0 1px 3px rgba(0,0,0,0.45);
+      --track-recess: inset 0 1px 3px rgba(0,0,0,0.42), inset 0 -1px 0 rgba(255,255,255,0.05);
+    }
+    body.theme-light {
+      --bg: #F7F7F5;
+      --surface: #FFFFFF;
+      --surface-alt: #F1F1EE;
+      --border: rgba(20, 23, 26, 0.1);
+      --border-strong: rgba(20, 23, 26, 0.22);
+      --text: #181A1C;
+      --muted: #5A626A;
+      --gold: #0F766E;
+      --gold-bright: #0B5D56;
+      --primary: #0F766E;
+      --primary-hover: #0B5D56;
+      --cap-lift: inset 0 1px 0 rgba(255,255,255,0.92), 0 1px 0 rgba(20,23,26,0.12), 0 2px 4px rgba(20,23,26,0.06);
+      --cap-press: inset 0 1px 2px rgba(20,23,26,0.16);
+      --track-recess: inset 0 1px 3px rgba(20,23,26,0.12), inset 0 -1px 0 rgba(255,255,255,0.8);
+      --shadow: 0 1px 2px rgba(20,23,26,0.04), 0 6px 20px rgba(20,23,26,0.05);
+    }
+    body { font-variant-numeric: tabular-nums; }
+    header { padding: 14px 24px; gap: 12px; }
+    .card { transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+    button { box-shadow: var(--cap-lift); }
+    button:active { transform: translateY(1px); box-shadow: var(--cap-press); }
+    .map-seg-track {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 3px; border-radius: 8px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--border);
+      box-shadow: var(--track-recess);
+    }
+    body.theme-light .map-seg-track { background: #EAEAE6; }
+    .map-seg-track .map-tab {
+      border: 1px solid transparent; background: transparent; box-shadow: none;
+      padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 700;
+    }
+    .map-seg-track .map-tab.active {
+      background: var(--gold); color: #0B0D10; box-shadow: var(--cap-lift);
+    }
+    body.theme-light .map-seg-track .map-tab.active {
+      background: #FFFFFF !important; color: #0F766E !important; border-color: rgba(15,118,110,0.22) !important;
+    }
+    .layers-wrap { position: relative; display: inline-block; }
+    .layers-trigger {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
+      border: 1px solid var(--border-strong); background: var(--surface-alt); color: var(--text);
+    }
+    .layers-trigger .layers-count {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 700; background: var(--gold); color: #0B0D10;
+    }
+    body.theme-light .layers-trigger .layers-count { background: #0F766E; color: #FFFFFF; }
+    .layers-drawer {
+      position: absolute; right: 0; top: calc(100% + 8px); width: 296px;
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: 12px; padding: 14px; z-index: 2200;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    body.theme-light .layers-drawer { box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16); }
+    .layers-drawer-title {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+      color: var(--muted); text-transform: uppercase; margin-bottom: 2px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .layers-drawer select { width: 100%; font-size: 12.5px; padding: 7px 10px; }
+    .layer-toggle-row {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+      text-align: left;
+    }
+    .layer-toggle-row.active {
+      border-color: var(--gold); background: var(--primary-soft); color: var(--gold-bright);
+    }
+    .layer-pill-state {
+      font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      background: rgba(128,128,128,0.18); color: var(--muted); flex-shrink: 0;
+    }
+    .layer-toggle-row.active .layer-pill-state {
+      background: var(--gold); color: #0B0D10;
+    }
+    body.theme-light .layer-toggle-row.active .layer-pill-state {
+      background: #0F766E; color: #FFFFFF;
+    }
+    .float-thumb-bar {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px;
+    }
+    .float-thumb-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      min-height: 42px; padding: 8px 10px; border-radius: 9px; font-size: 12.5px; font-weight: 700;
+      text-decoration: none; border: 1px solid var(--border-strong);
+      background: var(--surface-alt); color: var(--text); cursor: pointer;
+    }
+    .float-thumb-btn:hover { border-color: var(--gold); }
+    .float-thumb-btn.primary-go { background: var(--emerald); color: #FFFFFF; border-color: var(--emerald); }
+    .float-secondary-details {
+      margin-top: 10px; border: 1px solid var(--border); border-radius: 9px;
+      background: var(--surface-alt); padding: 9px 12px;
+    }
+    .float-secondary-details summary {
+      cursor: pointer; font-size: 12px; font-weight: 700; color: var(--gold-bright);
+      user-select: none;
+    }
+    .stop-item { transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease; }
+    .stop-item:hover { transform: translateY(-1px); }
+    @media (max-width: 640px) {
+      .layers-drawer { width: min(296px, 86vw); right: 0; }
+      .checkin-btn, .nav-tab, .worker-pill { min-height: 38px; }
+    }
   </style>
 </head>
 <body>
@@ -523,19 +639,41 @@
       <div class="card-header">
         <div class="card-title">🗺️ 香港互動地圖與 3D 動線</div>
         <div class="map-controls">
-          <select id="basemapSelect" title="切換線上地圖底圖 API">
-            <option value="hkgov">香港政府官方地圖（地政總署 LandsD）</option>
-            <option value="esri_street">清晰日間街道圖（Esri World Street）</option>
-            <option value="esri_dark">典雅暗黑街道圖（Esri Dark Gray）</option>
-            <option value="hksat">香港政府航拍衛星圖（地政總署）</option>
-            <option value="esri_sat">全球高清衛星圖（Esri World Imagery）</option>
-          </select>
-          <button id="viewOptimizedBtn" class="map-tab active">3D 優化路線</button>
-          <button id="viewManualBtn" class="map-tab">原人手排班</button>
-          <button id="toggleAllWorkersBtn" class="map-tab" title="切換只顯示當前所選社工路線或全部路線">👁️ 僅顯示所選社工</button>
-          <button id="toggleHeatmapBtn" class="map-tab" title="聚合無人應門、精神健康禁忌及配對中斷，顯示零私隱社區隱蔽風險熱力圖">🔥 隱蔽風險熱力圖</button>
-          <button id="toggleAccessLayerBtn" class="map-tab" title="實時顯示附近公眾升降機、輪椅斜道及無障礙洗手間">♿ 升降機／無障礙</button>
-          <button id="toggle3DMapBtn" class="map-tab" title="切換 360° 可旋轉香港真 3D 立體建築視角">🏙️ 3D 立體建築</button>
+          <div class="map-seg-track" role="tablist" aria-label="排班路線檢視模式">
+            <button id="viewOptimizedBtn" class="map-tab active">3D 優化路線</button>
+            <button id="viewManualBtn" class="map-tab">原人手排班</button>
+          </div>
+          <div class="layers-wrap" id="mapLayersWrap">
+            <button id="mapLayersToggleBtn" class="layers-trigger" aria-expanded="false" aria-controls="mapLayersDrawer" title="開啟底圖、3D 立體建築、風險熱力圖及無障礙圖層">
+              🗂️ 圖層與底圖 <span id="layersActiveCount" class="layers-count">1</span> ▾
+            </button>
+            <div id="mapLayersDrawer" class="layers-drawer hidden">
+              <div class="layers-drawer-title">
+                <span>底圖樣式</span>
+                <button id="closeLayersDrawerBtn" style="padding:2px 7px;font-size:11px;box-shadow:none;">✕</button>
+              </div>
+              <select id="basemapSelect" title="切換線上地圖底圖">
+                <option value="hkgov">香港標準街道圖（地政總署 LandsD）</option>
+                <option value="esri_street">清晰日間街道圖（Esri World Street）</option>
+                <option value="esri_dark">典雅暗黑街道圖（Esri Dark Gray）</option>
+                <option value="hksat">香港航拍衛星圖（地政總署）</option>
+                <option value="esri_sat">全球高清衛星圖（Esri World Imagery）</option>
+              </select>
+              <div class="layers-drawer-title" style="margin-top:4px;"><span>地圖圖層與視角</span></div>
+              <button id="toggle3DMapBtn" class="layer-toggle-row" title="切換 360° 可旋轉香港真 3D 立體建築視角（按需載入省記憶體）">
+                <span>🏙️ 3D 立體建築視角</span><span class="layer-pill-state">關閉</span>
+              </button>
+              <button id="toggleHeatmapBtn" class="layer-toggle-row" title="聚合無人應門、精神健康禁忌及配對中斷，顯示零私隱社區隱蔽風險熱力圖">
+                <span>🔥 隱蔽風險熱力圖</span><span class="layer-pill-state">關閉</span>
+              </button>
+              <button id="toggleAccessLayerBtn" class="layer-toggle-row" title="實時顯示附近公眾升降機、輪椅斜道及無障礙洗手間">
+                <span>♿ 升降機／輪椅無障礙</span><span class="layer-pill-state">關閉</span>
+              </button>
+              <button id="toggleAllWorkersBtn" class="layer-toggle-row active" title="切換只顯示當前所選社工路線或全部路線">
+                <span>👁️ 僅顯示所選社工</span><span class="layer-pill-state">開啟</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
       <div id="map"></div>
@@ -2309,19 +2447,62 @@
     }
   }
 
-  function initOrShow3DMap() {
+  let mlLoadPromise = null;
+  function ensureMapLibreLoaded() {
+    if (window.maplibregl) return Promise.resolve(true);
+    if (mlLoadPromise) return mlLoadPromise;
+    mlLoadPromise = new Promise((resolve) => {
+      if (!document.getElementById("cr-maplibre-css")) {
+        const lnk = document.createElement("link");
+        lnk.id = "cr-maplibre-css";
+        lnk.rel = "stylesheet";
+        lnk.href = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css";
+        document.head.appendChild(lnk);
+      }
+      const scr = document.createElement("script");
+      scr.src = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js";
+      scr.async = true;
+      scr.onload = () => resolve(Boolean(window.maplibregl));
+      scr.onerror = () => { mlLoadPromise = null; resolve(false); };
+      document.head.appendChild(scr);
+    });
+    return mlLoadPromise;
+  }
+
+  function destroy3DMapInstance() {
+    mlRouteToken++;
+    try { mlMarkers.forEach(m => m.remove()); } catch (e) {}
+    mlMarkers = [];
+    if (mlMap) {
+      try { mlMap.remove(); } catch (e) {}
+      mlMap = null;
+    }
+    mlStyleReady = false;
+    const map3dEl = document.getElementById("map3d");
+    if (map3dEl) map3dEl.innerHTML = "";
+  }
+
+  async function initOrShow3DMap() {
     const map2dEl = document.getElementById("map");
     const map3dEl = document.getElementById("map3d");
     map2dEl.classList.toggle("hidden", is3DMapMode);
     map3dEl.classList.toggle("hidden", !is3DMapMode);
 
     if (!is3DMapMode) {
+      // Immediately release WebGL context & GPU memory on mobile/iOS Safari when returning to 2D
+      destroy3DMapInstance();
       setTimeout(() => map.invalidateSize(false), 80);
       return;
     }
     if (!window.maplibregl) {
-      map3dEl.innerHTML = `<div style="padding:40px;text-align:center;color:var(--gold-bright);">⚠️ 3D 引擎載入中或離線，請稍候再試，或直接開啟 <a href="https://3d.map.gov.hk/" target="_blank" style="color:#6EE7B7;">香港 Open3Dhk 實景 3D 地圖</a>。</div>`;
-      return;
+      map3dEl.innerHTML = `<div style="padding:56px 24px;text-align:center;color:var(--gold-bright);font-size:14px;">⏳ 正在按需載入 3D 立體建築引擎（省電防閃退模式）...</div>`;
+      const ok = await ensureMapLibreLoaded();
+      if (!is3DMapMode) return;
+      if (!ok || !window.maplibregl) {
+        map3dEl.innerHTML = `<div style="padding:40px;text-align:center;color:var(--gold-bright);">⚠️ 3D 引擎離線或載入逾時，請稍候重試，或直接開啟 <a href="https://3d.map.gov.hk/" target="_blank" style="color:#6EE7B7;">香港 Open3Dhk 實景 3D 地圖</a>。</div>`;
+        return;
+      }
+      map3dEl.innerHTML = "";
     }
     const dist = DISTRICTS[currentDistrictKey] || DISTRICTS.ssp;
     if (!mlMap) {
@@ -2632,38 +2813,75 @@
         </div>`
       : `<div style="padding:8px 10px;border-radius:6px;background:rgba(56,161,130,0.12);border:1px solid rgba(56,161,130,0.35);margin-bottom:10px;font-size:12px;color:#7EE2BE;">✅ 常規探訪個案（無特殊精神健康或臨床禁忌）</div>`;
 
+    const floatAlertPinned = alerts.length > 0
+      ? `<div class="reminder-box ${alerts[0].type === "mental" ? "mental" : ""}" style="margin-top:0;margin-bottom:12px;border-width:1.5px;">
+          <div style="font-weight:700;font-size:13px;">🚨 探訪前高危臨床警示：${alerts.map(a => a.badge).join(" · ")}</div>
+          <div class="alert-dont">⛔ 切勿：${escapeHtml(alerts[0].dont)}</div>
+          <div class="alert-do">✅ 建議：${escapeHtml(alerts[0].doTip)}</div>
+        </div>`
+      : `<div style="padding:8px 10px;border-radius:8px;background:var(--emerald-soft);border:1px solid rgba(56,161,130,0.35);margin-bottom:12px;font-size:12px;color:#6EE7B7;">✅ 常規探訪個案（無特殊精神健康或臨床禁忌）</div>`;
+
+    const curSt = c.visitStatus || "";
     document.getElementById("caseAttrFloatBody").innerHTML = `
+      ${floatAlertPinned}
+      <div class="float-thumb-bar">
+        <button id="floatQuickArrived" class="float-thumb-btn ${curSt === "arrived" ? "primary-go" : ""}">📍 ${curSt === "arrived" ? "已到步 ✓" : "一鍵已到步"}</button>
+        <button id="floatQuickDone" class="float-thumb-btn ${curSt === "done" ? "primary-go" : ""}">✅ ${curSt === "done" ? "已完成 ✓" : "標記已完成"}</button>
+        <a class="float-thumb-btn" href="${walkUrl}" target="_blank" rel="noopener">🚶 步行導航</a>
+        <a class="float-thumb-btn" href="${transitUrl}" target="_blank" rel="noopener">🚌 巴士／港鐵</a>
+      </div>
       <table class="attr-table">
         <tr><th>匿名編號</th><td><strong>${escapeHtml(c.id)}</strong>（${c.isCentreActivity ? "🏛️ 固定返中心帶活動" : "🏠 上門照顧"}）</td></tr>
         <tr><th>屋邨／地點</th><td>${escapeHtml(c.estate)}</td></tr>
-        <tr><th>3D 地形／座標</th><td>海拔 <strong>${c.elev}m</strong> ｜ ${c.liftAccess ? "🛗 有無障礙升降機" : "⚠️ 斜坡／無升降機"}<div style="font-size:11px;color:var(--muted);">(${c.lat}, ${c.lng})</div></td></tr>
-        <tr><th>指派照顧員</th><td>${ownerW ? `<strong>${escapeHtml(ownerW.label)}</strong>（第 ${stopIdx + 1} 站）` : '<span style="color:var(--rose)">未分配</span>'}</td></tr>
         <tr><th>預計時間 (ETA)</th><td>${leg ? `🕒 <strong>${leg.etaStart}–${leg.etaEnd}</strong>（${leg.lateMin > 0 ? `<span style="color:var(--rose)">遲${leg.lateMin}分</span>` : `<span style="color:#6EE7B7">準時</span>`}）` : "—"}</td></tr>
+        <tr><th>3D 地形／無障礙</th><td>海拔 <strong>${c.elev}m</strong> ｜ ${c.liftAccess ? "🛗 有升降機" : "⚠️ 斜坡無升降機"}</td></tr>
+        <tr><th>指派照顧員</th><td>${ownerW ? `<strong>${escapeHtml(ownerW.label)}</strong>（第 ${stopIdx + 1} 站）` : '<span style="color:var(--rose)">未分配</span>'}</td></tr>
         <tr><th>服務類別／時長</th><td>${escapeHtml(c.service)}（${c.duration} 分鐘 · ${c.slot === "AM" ? "上午" : "下午"}）</td></tr>
         <tr><th>原配對信任度</th><td>${escapeHtml(c.continuity || "中")} ｜ 原跟進：${escapeHtml(c.preferredWorker || "—")} ${ownerW && c.preferredWorker === ownerW.id ? '<span class="badge badge-emerald">🔒 原配對留任</span>' : ""}</td></tr>
         <tr><th>個案紀錄摘要</th><td>${escapeHtml(c.careNotes || "無特別備註")}</td></tr>
       </table>
-      ${alertBlock}
-      ${sug ? `<div style="padding:8px 10px;border-radius:7px;background:#141820;border:1px solid var(--border);margin-bottom:8px;">
-        <div style="font-weight:700;color:var(--gold-bright);margin-bottom:3px;">🧭 前往此站交通建議：${escapeHtml(sug.mode)}</div>
-        <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;">${escapeHtml(sug.detail)}</div>
-        <div class="transit-links">
-          <a class="transit-link" href="${walkUrl}" target="_blank" rel="noopener">🚶 Google Maps 步行導航</a>
-          <a class="transit-link" href="${transitUrl}" target="_blank" rel="noopener">🚌 Google Maps 巴士／港鐵</a>
-        </div>
+      ${sug ? `<div style="padding:8px 10px;border-radius:7px;background:var(--surface-alt);border:1px solid var(--border);margin-bottom:8px;font-size:12px;">
+        <div style="font-weight:700;color:var(--gold-bright);">🧭 交通建議：${escapeHtml(sug.mode)}</div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${escapeHtml(sug.detail)}</div>
       </div>` : ""}
-      <div style="padding:10px 12px;border-radius:8px;background:rgba(201,168,106,0.08);border:1px solid var(--gold);margin-top:8px;">
-        <div style="font-weight:700;color:var(--gold-bright);margin-bottom:5px;">💎 家屬自費支援服務＋居家風險評估簡報</div>
-        <select id="floatSelfPaySel" style="width:100%;margin-bottom:7px;font-size:12px;">
-          ${SELF_PAY_CATALOG.map(p => `<option value="${p.id}">${escapeHtml(p.label)}</option>`).join("")}
-        </select>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button id="floatCopyFamilyReportBtn" class="btn-primary" style="flex:1;padding:6px 10px;font-size:11.5px;">📲 複製家屬風險報告＋FPS預約</button>
-          <button id="floatBookSelfPayBtn" class="btn-outline-teal" style="padding:6px 10px;font-size:11.5px;">💰 記錄成單</button>
+      <details class="float-secondary-details">
+        <summary>▸ 社工覆核簽署與家屬自費報告（進階行政）</summary>
+        <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
+          ${alerts.length > 0 ? `<div>
+            <button id="floatVerifyBtn" class="${c.rswVerified ? "btn-primary" : "btn-outline-teal"}" style="width:100%;padding:6px 10px;font-size:12px;">
+              ${c.rswVerified ? `✓ 註冊社工已覆核簽署 (${c.rswVerifiedAt})` : "✍️ 註冊社工覆核確認"}
+            </button>
+          </div>` : ""}
+          <div>
+            <div style="font-weight:700;color:var(--gold-bright);margin-bottom:5px;font-size:12px;">💎 家屬自費支援服務＋居家風險評估簡報</div>
+            <select id="floatSelfPaySel" style="width:100%;margin-bottom:7px;font-size:12px;">
+              ${SELF_PAY_CATALOG.map(p => `<option value="${p.id}">${escapeHtml(p.label)}</option>`).join("")}
+            </select>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button id="floatCopyFamilyReportBtn" class="btn-primary" style="flex:1;padding:6px 10px;font-size:11.5px;">📲 複製家屬風險報告＋FPS預約</button>
+              <button id="floatBookSelfPayBtn" class="btn-outline-teal" style="padding:6px 10px;font-size:11.5px;">💰 記錄成單</button>
+            </div>
+            <div id="floatSelfPayMsg" style="font-size:11px;color:#6EE7B7;margin-top:5px;"></div>
+          </div>
         </div>
-        <div id="floatSelfPayMsg" style="font-size:11px;color:#6EE7B7;margin-top:5px;"></div>
-      </div>
+      </details>
     `;
+
+    const qaBtn = document.getElementById("floatQuickArrived");
+    const qdBtn = document.getElementById("floatQuickDone");
+    const applyQuickStatus = (act) => {
+      const now = new Date();
+      const hhmm = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+      c.visitStatus = (c.visitStatus === act) ? "" : act;
+      c.visitStatusTime = c.visitStatus ? hhmm : "";
+      logAudit("前線快捷打卡", `${c.id} ${c.visitStatus === "arrived" ? "已到步" : (c.visitStatus === "done" ? "已完成服務" : "清除打卡")}`);
+      saveStateToLocal();
+      renderWorkerPanel();
+      if (showRiskHeatmap) renderRiskHeatmap();
+      openCaseAttributeFloat(caseId);
+    };
+    if (qaBtn) qaBtn.onclick = () => applyQuickStatus("arrived");
+    if (qdBtn) qdBtn.onclick = () => applyQuickStatus("done");
 
     const vfBtn = document.getElementById("floatVerifyBtn");
     if (vfBtn) {
@@ -3192,14 +3410,51 @@
     applyTheme(document.body.classList.contains("theme-light") ? "dark" : "light");
   };
 
+  const layersDrawer = document.getElementById("mapLayersDrawer");
+  const layersTriggerBtn = document.getElementById("mapLayersToggleBtn");
+  const layersCountBadge = document.getElementById("layersActiveCount");
+
+  function setLayerRowState(btn, isOn, labelText) {
+    if (!btn) return;
+    btn.classList.toggle("active", isOn);
+    const spans = btn.querySelectorAll("span");
+    if (spans[0] && labelText) spans[0].textContent = labelText;
+    if (spans[1]) spans[1].textContent = isOn ? "開啟" : "關閉";
+  }
+
+  function updateLayersBadge() {
+    const activeCnt = (is3DMapMode ? 1 : 0) + (showRiskHeatmap ? 1 : 0) + (showAccessLayer ? 1 : 0) + (!showAllWorkersOnMap ? 1 : 0);
+    if (layersCountBadge) layersCountBadge.textContent = String(activeCnt);
+  }
+
+  function setLayersDrawerOpen(open) {
+    if (!layersDrawer || !layersTriggerBtn) return;
+    layersDrawer.classList.toggle("hidden", !open);
+    layersTriggerBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+
+  if (layersTriggerBtn) {
+    layersTriggerBtn.onclick = (e) => {
+      e.stopPropagation();
+      setLayersDrawerOpen(layersDrawer.classList.contains("hidden"));
+    };
+  }
+  const closeLayersBtn = document.getElementById("closeLayersDrawerBtn");
+  if (closeLayersBtn) closeLayersBtn.onclick = () => setLayersDrawerOpen(false);
+  document.addEventListener("click", (e) => {
+    if (layersDrawer && !layersDrawer.classList.contains("hidden") && !e.target.closest("#mapLayersWrap")) {
+      setLayersDrawerOpen(false);
+    }
+  });
+
   const toggleAccessBtn = document.getElementById("toggleAccessLayerBtn");
   toggleAccessBtn.onclick = () => {
     showAccessLayer = !showAccessLayer;
-    toggleAccessBtn.classList.toggle("active", showAccessLayer);
-    toggleAccessBtn.textContent = showAccessLayer ? "♿ 隱藏升降機圖層" : "♿ 升降機／無障礙";
+    setLayerRowState(toggleAccessBtn, showAccessLayer);
+    updateLayersBadge();
     if (showAccessLayer) loadAccessibilityLayer();
     if (is3DMapMode) sync3DMapData();
-    else {
+    else if (!showAccessLayer) {
       accessLayerGroup.clearLayers();
       const baseLbl = BASEMAP_LABELS[document.getElementById("basemapSelect").value] || BASEMAP_LABELS.hkgov;
       document.getElementById("mapStatusBadge").textContent = baseLbl;
@@ -3214,17 +3469,17 @@
   const toggle3DBtn = document.getElementById("toggle3DMapBtn");
   toggle3DBtn.onclick = () => {
     is3DMapMode = !is3DMapMode;
-    toggle3DBtn.classList.toggle("active", is3DMapMode);
-    toggle3DBtn.textContent = is3DMapMode ? "🗺️ 返回 2D 路線圖" : "🏙️ 3D 立體建築";
+    setLayerRowState(toggle3DBtn, is3DMapMode);
+    updateLayersBadge();
     initOrShow3DMap();
-    logAudit("切換 3D 建築視角", is3DMapMode ? "開啟真 3D 立體建築模型" : "返回 2D 地圖");
+    logAudit("切換 3D 建築視角", is3DMapMode ? "按需載入真 3D 立體建築模型" : "返回 2D 地圖並釋放 3D 記憶體");
   };
 
   const toggleHeatBtn = document.getElementById("toggleHeatmapBtn");
   toggleHeatBtn.onclick = () => {
     showRiskHeatmap = !showRiskHeatmap;
-    toggleHeatBtn.classList.toggle("active", showRiskHeatmap);
-    toggleHeatBtn.textContent = showRiskHeatmap ? "🔥 關閉風險熱力圖" : "🔥 隱蔽風險熱力圖";
+    setLayerRowState(toggleHeatBtn, showRiskHeatmap);
+    updateLayersBadge();
     if (!showRiskHeatmap) {
       riskHeatmapLayerGroup.clearLayers();
       const baseLbl = BASEMAP_LABELS[document.getElementById("basemapSelect").value] || BASEMAP_LABELS.hkgov;
@@ -3236,13 +3491,13 @@
   };
 
   const toggleAllBtn = document.getElementById("toggleAllWorkersBtn");
-  toggleAllBtn.classList.add("active");
   toggleAllBtn.onclick = () => {
     showAllWorkersOnMap = !showAllWorkersOnMap;
-    toggleAllBtn.textContent = showAllWorkersOnMap ? "👥 顯示全部社工" : "👁️ 僅顯示所選社工";
-    toggleAllBtn.classList.toggle("active", !showAllWorkersOnMap);
+    setLayerRowState(toggleAllBtn, !showAllWorkersOnMap, showAllWorkersOnMap ? "👥 顯示全部社工路線" : "👁️ 僅顯示所選社工");
+    updateLayersBadge();
     renderMap();
   };
+  updateLayersBadge();
 
   document.getElementById("viewManualBtn").onclick = () => {
     viewMode = "manual";
@@ -3790,6 +4045,7 @@
     if (document.getElementById("paneCases")?.contains(el)) switchWorkspaceTab("cases");
     else if (document.getElementById("paneAnalytics")?.contains(el)) switchWorkspaceTab("analytics");
     else if (document.getElementById("paneSchedule")?.contains(el)) switchWorkspaceTab("schedule");
+    if (document.getElementById("mapLayersDrawer")?.contains(el)) setLayersDrawerOpen(true);
     el.scrollIntoView({ behavior: "smooth", block: "center" });
     el.classList.add("spotlight-active");
     spotlightEl = el;
