@@ -503,7 +503,7 @@
     </div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
       <span id="saveStatusBadge" class="badge badge-emerald">💾 本機自動存檔就緒</span>
-      <div id="mapStatusBadge" class="badge badge-teal">底圖：香港地政總署官方地圖 (LandsD)</div>
+      <div id="mapStatusBadge" class="badge badge-teal">🗺️ 全港 18 區 3D 行走地圖</div>
       <button id="exportEncryptedBtn" class="btn-outline-teal" style="padding:4px 10px;font-size:11.5px;" title="以 AES-256-GCM 加密匯出完整更表、社工覆核及審計日誌，方便存入 OneDrive／內聯網">🔐 一鍵加密備份</button>
       <label for="importEncryptedInput" style="display:inline-block;">
         <span class="btn-amber" style="display:inline-block;padding:4px 10px;border-radius:6px;border:1px solid rgba(201,168,106,0.45);cursor:pointer;font-size:11.5px;">🔓 跨機還原備份</span>
@@ -1484,11 +1484,11 @@
 
   const BASEMAPS = { hkgov: hkGovGroup, esri_street: esriStreetLayer, esri_dark: esriDarkGroup, hksat: hkSatGroup, esri_sat: esriSatLayer };
   const BASEMAP_LABELS = {
-    hkgov: "底圖：香港地政總署官方地圖 (LandsD)",
-    esri_street: "底圖：清晰日間街道圖 (Esri World Street)",
-    esri_dark: "底圖：典雅暗黑街道圖 (Esri Dark Gray)",
-    hksat: "底圖：香港地政總署航拍衛星圖 (LandsD)",
-    esri_sat: "底圖：全球高清衛星圖 (Esri World Imagery)"
+    hkgov: "🗺️ 香港標準街道地圖",
+    esri_street: "🗺️ 清晰日間街道地圖",
+    esri_dark: "🗺️ 典雅暗黑街道地圖",
+    hksat: "🛰️ 香港高空衛星圖",
+    esri_sat: "🛰️ 全球高清衛星圖"
   };
   let activeBasemap = hkGovGroup.addTo(map);
 
@@ -2200,8 +2200,8 @@
     if (badge && !showRiskHeatmap) {
       const baseLbl = BASEMAP_LABELS[document.getElementById("basemapSelect").value] || BASEMAP_LABELS.hkgov;
       badge.textContent = usedWalkinApi
-        ? `${baseLbl} · 🚶 Walkin'HK 3D 行走路線`
-        : `${baseLbl} · 🗺️ 已自動切換 2D 估算街道動線`;
+        ? `${baseLbl} · 🚶 實時無障礙步行路線`
+        : `${baseLbl} · 🗺️ 街道估算動線`;
     }
   }
 
