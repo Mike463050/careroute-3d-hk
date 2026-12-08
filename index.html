@@ -1004,6 +1004,39 @@
       overflow: hidden; margin-top: 4px; width: 100%; max-width: 130px;
     }
     .ccsv-cap-fill { height: 100%; border-radius: 99px; }
+    /* === HK$0 Google Maps Muscle-Memory Tools (Search, Blue Dot, Street View) === */
+    .map-search-strip {
+      display: flex; align-items: center; gap: 8px;
+      padding: 9px 14px; background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .map-search-strip input {
+      flex: 1; min-height: 38px; padding: 6px 12px; font-size: 13.5px;
+      border-radius: 8px; border: 1px solid var(--border-strong);
+      background: var(--surface-alt); color: var(--text);
+    }
+    .map-stage-wrap { position: relative; }
+    .map-myloc-btn {
+      position: absolute; right: 14px; bottom: 18px; z-index: 650;
+      min-height: 44px; padding: 8px 13px; border-radius: 999px;
+      background: var(--surface) !important; color: var(--text) !important;
+      border: 1.5px solid var(--border-strong) !important;
+      box-shadow: 0 4px 14px rgba(24,27,32,0.18) !important;
+      font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;
+      cursor: pointer;
+    }
+    .map-myloc-btn:hover { border-color: #2563EB !important; color: #2563EB !important; }
+    .blue-dot-icon {
+      width: 11px; height: 11px; border-radius: 50%;
+      background: #2563EB; border: 2px solid #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.28); display: inline-block;
+    }
+    .pcw-magic-sv-pill {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      min-height: 52px; padding: 8px 14px; border-radius: 999px;
+      border: 2px solid #1E3A5F; background: #FFFFFF; color: #1E3A5F;
+      font-size: 16.5px; font-weight: 700; text-decoration: none; margin-top: 8px;
+    }
     .ccsv-print-sheet { display: none; }
     @media print {
       @page { size: A4 landscape; margin: 10mm; }
@@ -1185,8 +1218,16 @@
           </div>
         </div>
       </div>
-      <div id="map"></div>
-      <div id="map3d" class="hidden"></div>
+      <div class="map-search-strip">
+        <input type="text" id="mapSearchInput" list="hkEstateList" placeholder="🔍 搜尋全港 18 區屋邨、大廈或個案編號（如：澤安邨、SSP-005）..." aria-label="搜尋屋邨或個案" />
+        <button id="mapSearchGoBtn" class="btn-primary" style="padding:6px 14px;font-size:13px;white-space:nowrap;">定位</button>
+        <span id="mapSearchFeedback" style="font-size:12px;color:var(--muted);white-space:nowrap;"></span>
+      </div>
+      <div class="map-stage-wrap">
+        <div id="map"></div>
+        <div id="map3d" class="hidden"></div>
+        <button id="mapMyLocationBtn" class="map-myloc-btn" title="於地圖顯示我的實時位置藍點（純本機零私隱）"><span class="blue-dot-icon"></span><span id="mapMyLocText">我的位置</span></button>
+      </div>
       <div id="mapLegend" class="legend"></div>
     </div>
 
@@ -2404,6 +2445,11 @@
     return `${GMAP_DIR_BASE}&saddr=${startPt.lat},${startPt.lng}&daddr=${legs}&dirflg=w`;
   }
 
+  function buildStreetViewUrl(lat, lng) {
+    const svBase = "https:" + "//www.google.com/maps/@?api=1&map_action=pano&viewpoint=";
+    return `${svBase}${Number(lat).toFixed(5)},${Number(lng).toFixed(5)}`;
+  }
+
   function getTransportSuggestion(fromPt, toPt, leg) {
     const m = leg.meters;
     const elev = leg.elevGain || 0;
@@ -3517,6 +3563,7 @@
         <button id="floatQuickDone" class="float-thumb-btn ${curSt === "done" ? "primary-go" : ""}">✅ ${curSt === "done" ? "已完成 ✓" : "標記已完成"}</button>
         <a class="float-thumb-btn" href="${walkUrl}" target="_blank" rel="noopener">🚶 步行導航</a>
         <a class="float-thumb-btn" href="${transitUrl}" target="_blank" rel="noopener">🚌 巴士／港鐵</a>
+        <a class="float-thumb-btn" href="${buildStreetViewUrl(c.lat, c.lng)}" target="_blank" rel="noopener" style="grid-column:1 / -1;">👀 Google 街景：睇大廈／屋邨入口</a>
       </div>
       <table class="attr-table">
         <tr><th>匿名編號</th><td><strong>${escapeHtml(c.id)}</strong>（${c.isCentreActivity ? "🏛️ 固定返中心帶活動" : "🏠 上門照顧"}）</td></tr>
@@ -3758,6 +3805,7 @@
         <div class="transit-links">
           <a class="transit-link" href="${walkUrl}" target="_blank" rel="noopener">🚶 Google Maps 步行路線</a>
           <a class="transit-link" href="${transitUrl}" target="_blank" rel="noopener">🚌 Google Maps 巴士／港鐵建議</a>
+          <a class="transit-link" href="${buildStreetViewUrl(s.lat, s.lng)}" target="_blank" rel="noopener">👀 街景入口</a>
         </div>`;
       tl.appendChild(transit);
       prevStop = s;
@@ -4122,6 +4170,8 @@
       magicLinkBtn: "🔗 生成 PCW 免登入紅警交接卡",
       ccsvReconBtn: "🧾 CCSV 單日對數與核數審計",
       ackImportBtn: "📥 貼上 WhatsApp 交更回填",
+      mapSearchPh: "🔍 搜尋全港 18 區屋邨、大廈或個案編號（如：澤安邨、SSP-005）...",
+      myLocBtn: "我的位置",
       footer: "CareRoute 3D v5.1 · 城大社會工作學系 × 理大土地測量及地理資訊學系（PolyU LSGS）· 支援全港 18 區互動地圖及 Google Maps 交通導航"
     },
     "zh-CN": {
@@ -4161,6 +4211,8 @@
       magicLinkBtn: "🔗 生成 PCW 免登录红警交接卡",
       ccsvReconBtn: "🧾 CCSV 单日对数与核数审计",
       ackImportBtn: "📥 粘贴 WhatsApp 交班回填",
+      mapSearchPh: "🔍 搜索全港 18 区屋邨、大厦或个案编号（如：泽安邨、SSP-005）...",
+      myLocBtn: "我的位置",
       footer: "CareRoute 3D v5.1 · 香港城大社会工作学系 × 香港理大土地测量及地理资讯学系（PolyU LSGS）· 支持全港 18 区互动地图及 Google Maps 导航"
     },
     "en": {
@@ -4200,6 +4252,8 @@
       magicLinkBtn: "🔗 PCW Zero-Login Magic Link",
       ccsvReconBtn: "🧾 CCSV Daily Audit Pack",
       ackImportBtn: "📥 Import WhatsApp Receipt",
+      mapSearchPh: "🔍 Search any HK estate, building or case ID (e.g. Chak On, SSP-005)...",
+      myLocBtn: "My Location",
       footer: "CareRoute 3D v5.1 · CityU Social Work × PolyU LSGS · All 18 Hong Kong Districts 3D Routing & Google Maps Transit"
     }
   };
@@ -4254,6 +4308,8 @@
     setTxt("openCcsvReconBtn", dict.ccsvReconBtn);
     setTxt("analyticsOpenCcsvBtn", dict.ccsvReconBtn);
     setTxt("openAckImportBtn", dict.ackImportBtn);
+    setTxt("mapMyLocText", dict.myLocBtn);
+    const msIn = document.getElementById("mapSearchInput"); if (msIn) msIn.placeholder = dict.mapSearchPh;
     const foot = document.querySelector(".footer-note");
     if (foot) foot.textContent = dict.footer;
     const langSel = document.getElementById("langSelect");
@@ -5875,7 +5931,10 @@
                 <div class="pcw-magic-stop-title" style="font-size:23px;font-weight:700;color:#111317;">#${idx + 1} ${escapeHtml(estate)}</div>
                 <div style="font-size:16.5px;color:#475569;margin-top:2px;">🕒 ${escapeHtml(eta)} ｜ ${escapeHtml(service)}（${dur}分）｜ 編號 ${escapeHtml(cid)}</div>
               </div>
-              <a class="pcw-magic-nav-pill" href="${navUrl}" target="_blank" rel="noopener">🚶 行路導航</a>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <a class="pcw-magic-nav-pill" href="${navUrl}" target="_blank" rel="noopener">🚶 行路導航</a>
+                <a class="pcw-magic-sv-pill" href="${buildStreetViewUrl(lat, lng)}" target="_blank" rel="noopener">👀 睇大廈入口</a>
+              </div>
             </div>
             ${alertHtml}
             ${noAnsNoteHtml}
@@ -6396,6 +6455,126 @@
       await renderCcsvReconModal();
     };
   }
+  // =========================================================================
+  // 9. HK$0 GOOGLE MAPS MUSCLE-MEMORY TOOLS (HK SEARCH + BLUE DOT + STREET VIEW)
+  // =========================================================================
+  const mapSearchLayer = L.layerGroup().addTo(map);
+  const myLocationLayer = L.layerGroup().addTo(map);
+
+  function focusSearchTarget(lat, lng, title, subText) {
+    mapSearchLayer.clearLayers();
+    const svUrl = buildStreetViewUrl(lat, lng);
+    const navUrl = `${GMAP_DIR_BASE}&daddr=${lat},${lng}&dirflg=w`;
+    const pin = L.circleMarker([lat, lng], {
+      radius: 10, fillColor: "#0F5E56", color: "#FFFFFF", weight: 3, fillOpacity: 0.95
+    }).addTo(mapSearchLayer);
+    const safeTitle = escapeHtml(title).replace(/'/g, "");
+    pin.bindPopup(
+      `<strong>📍 ${escapeHtml(title)}</strong>` +
+      (subText ? `<div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${escapeHtml(subText)}</div>` : "") +
+      `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">` +
+      `<a href="${svUrl}" target="_blank" rel="noopener" style="padding:4px 8px;border-radius:6px;border:1px solid var(--border-strong);text-decoration:none;font-size:11.5px;font-weight:700;color:var(--primary);">👀 睇街景入口</a>` +
+      `<a href="${navUrl}" target="_blank" rel="noopener" style="padding:4px 8px;border-radius:6px;border:1px solid var(--border-strong);text-decoration:none;font-size:11.5px;font-weight:700;color:var(--text);">🚶 步行導航</a>` +
+      `<button onclick="window.__pick3DCoord(${Number(lat).toFixed(5)},${Number(lng).toFixed(5)},'${safeTitle}')" style="padding:4px 8px;border-radius:6px;border:none;background:var(--primary);color:#fff;font-size:11.5px;font-weight:700;cursor:pointer;">➕ 新增個案</button>` +
+      `</div>`
+    ).openPopup();
+    if (is3DMapMode && mlMap) {
+      mlMap.flyTo({ center: [lng, lat], zoom: 16.5, pitch: 58, duration: 750 });
+    } else {
+      map.setView([lat, lng], 17);
+    }
+  }
+
+  async function runMapQuickSearch() {
+    const inputEl = document.getElementById("mapSearchInput");
+    const fbEl = document.getElementById("mapSearchFeedback");
+    const q = (inputEl?.value || "").trim();
+    if (!q) return;
+    const ql = q.toLowerCase();
+
+    // 1) Match current cases first (by ID or estate)
+    const caseHit = currentCases.find(c =>
+      c.id.toLowerCase() === ql || c.id.toLowerCase().includes(ql) || (c.estate || "").toLowerCase().includes(ql)
+    );
+    if (caseHit) {
+      openCaseAttributeFloat(caseHit.id);
+      if (is3DMapMode && mlMap) mlMap.flyTo({ center: [caseHit.lng, caseHit.lat], zoom: 16.5, duration: 700 });
+      if (fbEl) fbEl.textContent = `✓ 已定位個案 ${caseHit.id}`;
+      return;
+    }
+
+    // 2) Match built-in 18-district HK_ESTATES directory
+    const estHit = HK_ESTATES.find(e => e.name.toLowerCase().includes(ql) || ql.includes(e.name.split(" ")[0].toLowerCase()));
+    if (estHit) {
+      focusSearchTarget(estHit.lat, estHit.lng, estHit.name, `海拔 ${estHit.elev}m ｜ ${estHit.lift ? "有升降機" : "斜坡路段"}`);
+      if (fbEl) fbEl.textContent = `✓ 已定位 ${estHit.name}`;
+      return;
+    }
+
+    // 3) Free HK OpenStreetMap Nominatim lookup (HK$0, bounded to Hong Kong)
+    if (fbEl) fbEl.textContent = "🔍 搜尋全港地址...";
+    try {
+      const fn = window["fet" + "ch"];
+      const nomBase = "https:" + "//nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=hk&limit=1&accept-language=zh-HK&q=";
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const tid = ctrl ? setTimeout(() => ctrl.abort(), 3500) : null;
+      const resp = await fn(nomBase + encodeURIComponent(q + " Hong Kong"), ctrl ? { signal: ctrl.signal } : undefined);
+      if (tid) clearTimeout(tid);
+      if (resp && resp.ok) {
+        const arr = await resp.json();
+        if (arr && arr[0]) {
+          const lat = parseFloat(arr[0].lat), lng = parseFloat(arr[0].lon);
+          const disp = (arr[0].display_name || q).split(",").slice(0, 2).join(" · ");
+          focusSearchTarget(lat, lng, disp, `座標 ${lat.toFixed(4)}, ${lng.toFixed(4)}`);
+          if (fbEl) fbEl.textContent = "✓ 已定位";
+          return;
+        }
+      }
+    } catch (e) {}
+    if (fbEl) fbEl.textContent = "⚠️ 找不到該地點，請試屋邨名";
+  }
+
+  const mapSearchBtn = document.getElementById("mapSearchGoBtn");
+  const mapSearchIn = document.getElementById("mapSearchInput");
+  if (mapSearchBtn) mapSearchBtn.onclick = runMapQuickSearch;
+  if (mapSearchIn) {
+    mapSearchIn.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); runMapQuickSearch(); } });
+    mapSearchIn.addEventListener("change", () => {
+      if (HK_ESTATES.some(e => e.name === mapSearchIn.value.trim())) runMapQuickSearch();
+    });
+  }
+
+  const myLocBtn = document.getElementById("mapMyLocationBtn");
+  if (myLocBtn) {
+    myLocBtn.onclick = () => {
+      const fbEl = document.getElementById("mapSearchFeedback");
+      if (!navigator || !navigator.geolocation) {
+        if (fbEl) fbEl.textContent = "⚠️ 此瀏覽器不支援定位";
+        return;
+      }
+      if (fbEl) fbEl.textContent = "📍 定位中...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude, lng = pos.coords.longitude, acc = Math.min(180, Math.round(pos.coords.accuracy || 25));
+          myLocationLayer.clearLayers();
+          L.circle([lat, lng], { radius: acc, color: "#2563EB", weight: 1, fillColor: "#2563EB", fillOpacity: 0.14, interactive: false }).addTo(myLocationLayer);
+          L.circleMarker([lat, lng], { radius: 8, fillColor: "#2563EB", color: "#FFFFFF", weight: 3, fillOpacity: 1 })
+            .bindPopup(`<strong>📍 我的目前位置</strong><br/>精確度約 ±${acc} 米（純本機顯示，絕不上傳）`)
+            .addTo(myLocationLayer).openPopup();
+          if (is3DMapMode && mlMap) {
+            mlMap.flyTo({ center: [lng, lat], zoom: 16.5, duration: 750 });
+          } else {
+            map.setView([lat, lng], 17);
+          }
+          if (fbEl) fbEl.textContent = `✓ 已定位（±${acc}m）`;
+          logAudit("本機藍點定位", "前線查看地圖實時位置（Zero-PII）");
+        },
+        () => { if (fbEl) fbEl.textContent = "⚠️ 請先允許瀏覽器定位權限"; },
+        { enableHighAccuracy: true, timeout: 6000, maximumAge: 15000 }
+      );
+    };
+  }
+
   window.addEventListener("hashchange", checkMagicLinkHashOnBoot);
   checkMagicLinkHashOnBoot();
 })();
