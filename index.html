@@ -1842,6 +1842,7 @@
           </label>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="ccsvDemoFillBtn" class="btn-amber" style="padding:7px 12px;font-size:12.5px;">⚡ 模擬半日實績（4完成＋1無人應門）</button>
           <button id="ccsvExportCsvBtn" class="btn-primary" style="padding:7px 14px;font-size:12.5px;">📥 匯出核數 CSV（UTF-8 BOM）</button>
           <button id="ccsvPrintAuditBtn" class="btn-outline-teal" style="padding:7px 14px;font-size:12.5px;">🖨️ 列印 A4 橫向黑白核數表</button>
         </div>
@@ -5577,7 +5578,7 @@
         return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
       }
     } catch (e) {}
-    return sha256SyncFallback(unescape(encodeURIComponent(str)));
+    const b = typeof TextEncoder !== "undefined" ? Array.from(new TextEncoder().encode(str)).map(x => String.fromCharCode(x)).join("") : str; return sha256SyncFallback(b);
   }
 
   function toUrlSafeBase64(str) {
@@ -6286,6 +6287,29 @@
     buildPcwMagicPayload, buildPcwMagicLinkUrl, fromUrlSafeBase64, computeSha256Hex,
     buildCcsvAuditData, parseAckTokensFromText, getServiceReferenceRate
   };
+  const demoFillBtn = document.getElementById("ccsvDemoFillBtn");
+  if (demoFillBtn) {
+    demoFillBtn.onclick = async () => {
+      const homeCases = currentCases.filter(c => !c.isCentreActivity && !c.paused);
+      homeCases.slice(0, 4).forEach((c, idx) => {
+        c.visitStatus = "done";
+        c.visitStatusTime = ["09:45", "10:20", "11:15", "12:05"][idx] || "11:30";
+        c.rswVerified = true;
+        c.rswVerifiedAt = "08:30";
+      });
+      if (homeCases[4]) {
+        homeCases[4].visitStatus = "noanswer";
+        homeCases[4].visitStatusTime = "11:40";
+        homeCases[4].noAnswerNote = "無人應聲・屋內安靜（已拍門 3 次並通報當值 RSW）";
+      }
+      logAudit("載入 CCSV 半日實績示範", "已模擬 4 宗已完成（可計費）及 1 宗無人應門紅警核查");
+      saveStateToLocal();
+      renderWorkerPanel();
+      if (showRiskHeatmap) renderRiskHeatmap();
+      await renderCcsvReconModal();
+    };
+  }
+  window.addEventListener("hashchange", checkMagicLinkHashOnBoot);
   checkMagicLinkHashOnBoot();
 })();
 </script>
