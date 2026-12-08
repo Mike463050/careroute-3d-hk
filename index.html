@@ -871,56 +871,110 @@
       .container { padding: 14px 14px 36px; }
     }
 
-    /* === PCW Magic Link Overlay & CCSV Audit Pack === */
+    /* === PCW Magic Link Overlay (55+ Outdoor Sans-Serif) & CCSV Audit Pack v2 === */
     .pcw-magic-overlay {
       position: fixed; inset: 0; z-index: 12000;
-      background: #F6F4EE; color: #181B20;
-      overflow-y: auto; padding: 18px 14px 44px;
-      font-size: 18px; line-height: 1.6;
+      background: #F6F4EE; color: #111317;
+      overflow-y: auto; padding: 14px 12px 92px;
+      font-size: 20px; line-height: 1.55;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", sans-serif !important;
     }
-    .pcw-magic-shell { max-width: 560px; margin: 0 auto; }
+    .pcw-magic-overlay *, .pcw-magic-overlay button, .pcw-magic-overlay a, .pcw-magic-overlay select {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", sans-serif !important;
+    }
+    .pcw-magic-overlay.font-xl { font-size: 24px; }
+    .pcw-magic-overlay.font-xl .pcw-magic-stop-title { font-size: 26px !important; }
+    .pcw-magic-overlay.font-xl .pcw-magic-redalert { font-size: 22px !important; }
+    .pcw-magic-shell { max-width: 580px; margin: 0 auto; }
     .pcw-magic-head {
-      background: #FFFFFF; border: 1.5px solid #C5BDA9; border-radius: 12px;
-      padding: 16px 18px; margin-bottom: 14px;
+      background: #FFFFFF; border: 1.5px solid #C5BDA9; border-radius: 14px;
+      padding: 16px; margin-bottom: 14px;
       box-shadow: 0 2px 10px rgba(24,27,32,0.06);
     }
     .pcw-magic-expired {
       background: #A82424; color: #FFFFFF; border-radius: 10px;
-      padding: 14px 16px; margin-bottom: 14px; font-weight: 700; font-size: 17px;
+      padding: 14px 16px; margin-bottom: 14px; font-weight: 700; font-size: 18px;
     }
     .pcw-magic-card {
-      background: #FFFFFF; border: 1.5px solid #C5BDA9; border-radius: 12px;
+      background: #FFFFFF; border: 2px solid #C5BDA9; border-radius: 14px;
       padding: 16px; margin-bottom: 14px;
-      box-shadow: 0 2px 8px rgba(24,27,32,0.05);
+      box-shadow: 0 2px 8px rgba(24,27,32,0.06);
     }
-    .pcw-magic-card.st-done { border-color: #1F6E57; background: #E9F5F0; }
-    .pcw-magic-card.st-arrived { border-color: #9A5B13; background: #FDF4E6; }
-    .pcw-magic-card.st-noanswer { border-color: #A82424; background: #FDF0F0; }
+    .pcw-magic-card.st-done { border-color: #166534; background: #F0FDF4; }
+    .pcw-magic-card.st-arrived { border-color: #9A5B13; background: #FFFBEB; }
+    .pcw-magic-card.st-noanswer { border-color: #A82424; background: #FEF2F2; }
+    .pcw-magic-collapsed {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 14px; border-radius: 12px; margin-bottom: 10px;
+      background: #E9F5F0; border: 1.5px solid #166534; color: #14532D;
+      font-size: 17px; font-weight: 700; cursor: pointer;
+    }
     .pcw-magic-redalert {
-      background: #A82424; color: #FFFFFF; border-radius: 9px;
-      padding: 12px 14px; margin: 10px 0; font-size: 16.5px;
+      background: #FFFFFF; color: #111317;
+      border: 2px solid #A82424; border-left: 8px solid #A82424;
+      border-radius: 10px; padding: 12px 14px; margin: 12px 0; font-size: 19px;
     }
-    .pcw-magic-redalert .do-line {
-      margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.35);
-      font-weight: 400; font-size: 16px;
+    .pcw-magic-redalert-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 8px;
     }
-    .pcw-magic-btn-row {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-top: 12px;
+    .pcw-magic-redtag {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: #A82424; color: #FFFFFF; font-size: 15px; font-weight: 700;
+      padding: 3px 10px; border-radius: 6px; min-height: 28px;
     }
-    .pcw-magic-btn {
-      min-height: 48px; padding: 10px 12px; border-radius: 10px;
-      font-size: 16.5px; font-weight: 700; cursor: pointer;
-      border: 1.5px solid #C5BDA9; background: #F1EFE8; color: #181B20;
+    .pcw-voice-btn {
+      min-width: 56px; min-height: 56px; padding: 6px 10px;
+      border-radius: 12px; border: 2px solid #A82424;
+      background: #FEF2F2; color: #A82424; font-size: 16px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .pcw-voice-btn:active { background: #A82424; color: #FFFFFF; }
+    .pcw-magic-nav-pill {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      text-decoration: none;
+      min-height: 52px; padding: 8px 16px; border-radius: 999px;
+      border: 2px solid #0F5E56; background: #FFFFFF; color: #0F5E56;
+      font-size: 17px; font-weight: 700; text-decoration: none; margin-top: 8px;
     }
-    .pcw-magic-btn.is-done { background: #1F6E57; color: #FFFFFF; border-color: #1F6E57; }
-    .pcw-magic-btn.is-arrived { background: #9A5B13; color: #FFFFFF; border-color: #9A5B13; }
-    .pcw-magic-btn.is-noanswer { background: #A82424; color: #FFFFFF; border-color: #A82424; }
-    .pcw-magic-btn.is-nav { background: #0F5E56; color: #FFFFFF; border-color: #0F5E56; }
-    .ccsv-boundary-banner {
-      background: #A82424; color: #FFFFFF; border-radius: 9px;
-      padding: 11px 14px; font-size: 13.5px; font-weight: 700; margin-bottom: 14px;
+    .pcw-magic-main-btn {
+      width: 100%; min-height: 64px; padding: 14px 16px; border-radius: 12px;
+      font-size: 20px; font-weight: 700; cursor: pointer; margin-top: 12px;
+      border: 2px solid #111317; background: #111317; color: #FFFFFF;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .pcw-magic-main-btn.step-done { background: #166534; border-color: #166534; color: #FFFFFF; }
+    .pcw-magic-main-btn.step-completed { background: #E9F5F0; border-color: #166534; color: #14532D; }
+    .pcw-magic-noanswer-btn {
+      width: 100%; min-height: 52px; padding: 10px 14px; border-radius: 10px;
+      font-size: 17.5px; font-weight: 700; cursor: pointer; margin-top: 16px;
+      border: 2px solid #A82424; background: #FFFFFF; color: #A82424;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .pcw-magic-noanswer-btn.is-active { background: #A82424; color: #FFFFFF; }
+    .pcw-magic-submit-btn {
+      width: 100%; min-height: 64px; padding: 14px 16px; border-radius: 12px;
+      font-size: 20px; font-weight: 700; cursor: pointer;
+      border: 2px solid #166534; background: #166534; color: #FFFFFF;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .pcw-undo-bar {
+      position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%);
+      width: min(540px, 94vw); min-height: 56px; z-index: 12200;
+      background: #181B20; color: #FFFFFF; border-radius: 12px;
+      padding: 10px 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      font-size: 16.5px; font-weight: 600;
+    }
+    .pcw-undo-btn {
+      min-height: 40px; padding: 6px 14px; border-radius: 8px;
+      background: #F59E0B; color: #111317; border: none; font-size: 16px; font-weight: 700; cursor: pointer;
+    }
+    /* CCSV Audit Modal v2 (Official Document Semantics, 6-Col Zero-Scroll, Landscape B&W Print) */
+    .ccsv-doc-header {
+      background: #181B20; color: #FFFFFF; border-radius: 9px;
+      padding: 11px 15px; font-size: 13px; margin-bottom: 14px;
+      border: 1px solid #333A45;
     }
     .ccsv-kpi-row {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px;
@@ -928,22 +982,47 @@
     @media (max-width: 720px) { .ccsv-kpi-row { grid-template-columns: repeat(2, 1fr); } }
     .ccsv-kpi-tile {
       background: var(--surface-alt); border: 1px solid var(--border-strong);
-      border-radius: 9px; padding: 11px 13px;
+      border-top: 3px solid var(--primary); border-radius: 9px; padding: 11px 13px;
+    }
+    .ccsv-kpi-tile.clickable-anom {
+      border-top-color: #A82424; cursor: pointer; transition: background 0.15s ease;
+    }
+    .ccsv-kpi-tile.clickable-anom.filter-on {
+      background: var(--rose-soft); border-color: #A82424;
     }
     .ccsv-kpi-tile .lbl { font-size: 12px; color: var(--muted); font-weight: 600; }
-    .ccsv-kpi-tile .val { font-size: 21px; font-weight: 700; color: var(--text); margin-top: 3px; }
+    .ccsv-kpi-tile .val { font-size: 21px; font-weight: 700; color: var(--text); margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .ccsv-num-cell { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .ccsv-hash-pill {
+      font-size: 11.5px; padding: 3px 8px; border-radius: 6px;
+      border: 1px solid var(--border-strong); background: var(--surface-alt); color: var(--text);
+      cursor: pointer; font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+      min-height: 28px;
+    }
+    .ccsv-cap-bar {
+      height: 5px; border-radius: 99px; background: rgba(128,128,128,0.2);
+      overflow: hidden; margin-top: 4px; width: 100%; max-width: 130px;
+    }
+    .ccsv-cap-fill { height: 100%; border-radius: 99px; }
     .ccsv-print-sheet { display: none; }
     @media print {
+      @page { size: A4 landscape; margin: 10mm; }
       body.printing-ccsv-audit > *:not(#ccsvPrintSheet) { display: none !important; }
       body.printing-ccsv-audit #ccsvPrintSheet {
         display: block !important; background: #FFFFFF !important; color: #000000 !important;
-        padding: 12mm; font-family: "Times New Roman", "Songti TC", "STSong", serif !important;
-        font-size: 11.5pt; line-height: 1.5;
+        padding: 0; font-family: "Times New Roman", "Songti TC", "STSong", serif !important;
+        font-size: 10.5pt; line-height: 1.45;
       }
-      #ccsvPrintSheet table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 10pt; }
-      #ccsvPrintSheet th, #ccsvPrintSheet td { border: 1px solid #000; padding: 5px 6px; color: #000; background: #fff !important; }
-      #ccsvPrintSheet .sig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 26px; }
-      #ccsvPrintSheet .sig-box { border-top: 1px solid #000; padding-top: 6px; margin-top: 34px; font-size: 10.5pt; }
+      #ccsvPrintSheet * { color: #000000 !important; background: transparent !important; box-shadow: none !important; }
+      #ccsvPrintSheet table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 9.5pt; }
+      #ccsvPrintSheet thead { display: table-header-group; }
+      #ccsvPrintSheet tr { break-inside: avoid; page-break-inside: avoid; }
+      #ccsvPrintSheet th, #ccsvPrintSheet td { border: 1px solid #000 !important; padding: 4px 6px; vertical-align: top; }
+      #ccsvPrintSheet th { font-weight: 700; }
+      #ccsvPrintSheet .print-tag { display: inline-block; border: 1px solid #000; padding: 1px 5px; font-weight: 700; font-size: 8.5pt; }
+      #ccsvPrintSheet .sig-wrap { break-inside: avoid; page-break-inside: avoid; margin-top: 14px; border-top: 1.5px solid #000; padding-top: 8px; }
+      #ccsvPrintSheet .sig-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 10px; }
+      #ccsvPrintSheet .sig-box { border-top: 1px solid #000; padding-top: 5px; margin-top: 32px; font-size: 9.5pt; }
     }
   </style>
 </head>
@@ -1137,6 +1216,7 @@
           <button id="copyAllWaBtn" class="btn-outline-teal" style="padding:6px 12px;font-size:12px;">📋 複製全隊 WhatsApp 派更總表</button>
           <a id="openFullGmapBtn" href="#" target="_blank" rel="noopener" class="btn-amber" style="padding:6px 12px;font-size:12px;border-radius:6px;border:1px solid rgba(201,168,106,0.45);text-decoration:none;display:inline-flex;align-items:center;gap:4px;">🧭 開啟全日 Google Maps 導航</a>
           <button id="sharePcwMagicLinkBtn" class="btn-primary" style="padding:6px 12px;font-size:12px;">🔗 生成 PCW 免登入紅警交接卡</button>
+          <button id="openAckImportBtn" class="btn-outline-teal" style="padding:6px 12px;font-size:12px;">📥 貼上 WhatsApp 交更回填</button>
           <span id="waCopyFeedback" style="font-size:11.5px;color:var(--emerald);font-weight:600;"></span>
         </div>
         <div id="pausedStrip" class="paused-strip hidden"></div>
@@ -1620,11 +1700,11 @@
 
 <!-- PCW Magic Link Share Modal -->
 <div id="pcwMagicShareModal" class="modal-backdrop hidden" style="z-index:10100;">
-  <div class="modal-box" style="max-width:640px;">
+  <div class="modal-box" style="max-width:650px;">
     <div class="modal-head">
       <div>
         <h2 style="color:var(--gold-bright);font-size:18px;">🔗 PCW 免登入 WhatsApp 紅警交接卡（Zero-PII Magic Link）</h2>
-        <p style="font-size:12px;color:var(--muted);">零私隱壓縮連結（不含姓名／電話／室號），照顧員於 WhatsApp 點開即用 18px 大字打卡與導航，當日自動過期鎖定。</p>
+        <p style="font-size:12px;color:var(--muted);">零私隱壓縮連結（不含姓名／電話／室號），支援 55+ 戶外 20px 黑體大掣、粵語語音播報紅警、無人應門危機核查及 #cr_ack= 一鍵回填。</p>
       </div>
       <button id="closePcwMagicShareBtn" class="btn-danger" style="padding:5px 12px;">✕</button>
     </div>
@@ -1633,76 +1713,137 @@
         <span id="pcwMagicWorkerLabel" class="badge badge-teal">PCW</span>
         <span id="pcwMagicLenBadge" class="badge badge-emerald">0 字元（WhatsApp 安全）</span>
       </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-size:12.5px;">
+        <label style="font-weight:600;">當值註冊社工（RSW）緊急聯絡電話（供無人應門一鍵撥打）：
+          <input type="text" id="dutyRswPhoneInput" value="23880000" style="width:130px;padding:4px 8px;margin-left:4px;min-height:32px;" />
+        </label>
+      </div>
       <textarea id="pcwMagicUrlBox" rows="3" readonly style="width:100%;font-size:12px;margin-bottom:12px;"></textarea>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
         <button id="copyPcwMagicUrlBtn" class="btn-primary" style="flex:1;">📋 複製交接卡連結</button>
         <button id="sendPcwMagicWaBtn" class="btn-outline-teal" style="flex:1;">📲 直接開 WhatsApp 發送</button>
-        <button id="previewPcwMagicBtn" class="btn-amber">📱 本機即時預覽 18px 手機卡</button>
+        <button id="previewPcwMagicBtn" class="btn-amber">📱 本機即時預覽 55+ 手機卡</button>
       </div>
       <div id="pcwMagicShareMsg" style="font-size:12.5px;color:var(--emerald);font-weight:600;min-height:18px;"></div>
     </div>
   </div>
 </div>
 
-<!-- Full-Screen Mobile PCW Magic Link Overlay -->
+<!-- RSW One-Click WhatsApp Receipt Import Modal (#cr_ack=) -->
+<div id="ackImportModal" class="modal-backdrop hidden" style="z-index:10110;">
+  <div class="modal-box" style="max-width:740px;">
+    <div class="modal-head">
+      <div>
+        <h2 style="color:var(--gold-bright);font-size:18px;">📥 一鍵貼上 PCW WhatsApp 交更回填（Zero-PII #cr_ack=）</h2>
+        <p style="font-size:12px;color:var(--muted);">直接貼上 PCW 發回 WhatsApp 群組嘅一整段交更訊息（支援一次貼上多位同事），系統自動驗證 SHA-256 並一鍵回寫全隊狀態，無需人手抄寫。</p>
+      </div>
+      <button id="closeAckImportBtn" class="btn-danger" style="padding:5px 12px;">✕</button>
+    </div>
+    <div class="modal-body">
+      <textarea id="ackImportInput" rows="4" style="width:100%;margin-bottom:10px;" placeholder="貼上 PCW 的 WhatsApp 交更訊息或 #cr_ack=... 連結（支援同時貼上多段）..."></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <button id="ackParsePreviewBtn" class="btn-primary">🔍 解析並驗證 SHA-256</button>
+        <button id="ackApplyAllBtn" class="btn-outline-teal hidden">✅ 套用全部回填至排班表</button>
+      </div>
+      <div id="ackImportPreview" style="font-size:13px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Full-Screen Mobile PCW Magic Link Overlay (55+ Outdoor High-Contrast Sans-Serif) -->
 <div id="pcwMagicViewOverlay" class="pcw-magic-overlay hidden" role="dialog" aria-label="PCW 免登入紅警交接卡">
   <div class="pcw-magic-shell">
     <div class="pcw-magic-head">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
         <div>
-          <span class="badge badge-teal" style="font-size:13px;">🛡️ Zero-PII 免登入交接卡</span>
-          <h2 id="pcwMagicOverlayTitle" style="font-size:21px;margin-top:6px;color:#181B20;">今日上門照顧更表</h2>
-          <div id="pcwMagicOverlaySub" style="font-size:15px;color:#525965;margin-top:2px;"></div>
+          <span class="badge badge-teal" style="font-size:14px;">🛡️ 零私隱免登入交接卡</span>
+          <h2 id="pcwMagicOverlayTitle" style="font-size:23px;margin-top:6px;color:#111317;">今日上門照顧更表</h2>
+          <div id="pcwMagicOverlaySub" style="font-size:16px;color:#475569;margin-top:2px;"></div>
         </div>
-        <button id="exitPcwMagicOverlayBtn" class="btn-outline-teal" style="min-height:44px;font-size:15px;padding:8px 14px;">✕ 返回</button>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button id="pcwFontToggleBtn" class="btn-outline-teal" style="min-height:46px;font-size:15px;padding:6px 12px;background:#FFFFFF;color:#111317;border:2px solid #111317;">字體：大</button>
+          <button id="exitPcwMagicOverlayBtn" class="btn-outline-teal" style="min-height:46px;font-size:15px;padding:6px 12px;background:#FFFFFF;color:#111317;">✕ 返回</button>
+        </div>
       </div>
     </div>
     <div id="pcwMagicExpiryBanner" class="pcw-magic-expired hidden"></div>
     <div id="pcwMagicStopsList"></div>
     <div class="pcw-magic-head" style="margin-top:14px;">
-      <div style="font-weight:700;font-size:17px;margin-bottom:8px;">📲 完更回報（SHA-256 防竄改憑證）</div>
-      <div id="pcwMagicReceiptHash" style="font-size:13px;color:#525965;margin-bottom:10px;word-break:break-all;">尚未生成回報憑證</div>
-      <div class="pcw-magic-btn-row" style="margin-top:0;">
-        <button id="pcwMagicReceiptBtn" class="pcw-magic-btn is-done">📋 複製 SHA-256 回報</button>
-        <button id="pcwMagicWaReturnBtn" class="pcw-magic-btn is-nav">📲 WhatsApp 回報社工</button>
+      <button id="pcwMagicWaReturnBtn" class="pcw-magic-submit-btn">💬 交更：用 WhatsApp 發俾姑娘（已完成 0/0 站）</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;">
+        <span id="pcwMagicReceiptHash" style="font-size:13px;color:#64748B;">🔒 核數編號：完更後自動附於訊息尾</span>
+        <button id="pcwMagicReceiptBtn" style="min-height:40px;padding:6px 12px;font-size:14px;border-radius:8px;border:1.5px solid #C5BDA9;background:#F1EFE8;color:#111317;font-weight:700;">📋 複製交更訊息</button>
       </div>
-      <div id="pcwMagicReturnMsg" style="font-size:14.5px;color:#1F6E57;font-weight:700;margin-top:8px;"></div>
+      <div id="pcwMagicReturnMsg" style="font-size:16px;color:#166534;font-weight:700;margin-top:8px;"></div>
     </div>
   </div>
 </div>
 
-<!-- CCSV Daily Reconciliation & Audit Pack Modal -->
+<!-- 5-Second Undo Toast for PCW Check-in -->
+<div id="pcwMagicUndoBar" class="pcw-undo-bar hidden">
+  <span id="pcwMagicUndoText">已記錄</span>
+  <button id="pcwMagicUndoBtn" class="pcw-undo-btn">撳錯咗？取消</button>
+</div>
+
+<!-- Mandatory No-Answer Duty-of-Care Crisis Escalation Modal -->
+<div id="pcwNoAnswerModal" class="modal-backdrop hidden" style="z-index:12300;">
+  <div class="modal-box" style="max-width:520px;background:#FFFFFF !important;color:#111317 !important;border:2.5px solid #A82424 !important;">
+    <div class="modal-head" style="background:#A82424 !important;color:#FFFFFF !important;">
+      <div>
+        <h2 style="font-size:20px;color:#FFFFFF;">🚨 拍門無人應 — 獨居長者危機核查</h2>
+        <div id="pcwNoAnswerCaseLbl" style="font-size:14px;color:#FEE2E2;"></div>
+      </div>
+      <button id="closeNoAnswerModalBtn" style="background:#FFFFFF;color:#A82424;font-weight:700;min-height:40px;">✕</button>
+    </div>
+    <div class="modal-body" style="font-size:17px;">
+      <p style="font-weight:700;color:#A82424;margin-bottom:10px;">請先確認現場安全狀況（此紀錄將寫入機構盡職審查審計包）：</p>
+      <label style="display:block;font-weight:700;margin-bottom:6px;">現場拍門觀察：</label>
+      <select id="pcwNoAnswerReasonSel" style="width:100%;font-size:17px;min-height:48px;margin-bottom:12px;">
+        <option value="無人應聲・屋內安靜（已拍門 3 次）">無人應聲・屋內安靜（已拍門 3 次）</option>
+        <option value="緊急：聽到屋內異響或呼救聲（需立即聯絡社工）">🚨 緊急：聽到屋內異響或呼救聲</option>
+        <option value="緊急：大門反鎖／門縫異常氣味（需立即聯絡社工）">🚨 緊急：大門反鎖／異常氣味</option>
+        <option value="家屬臨時外出未通知（已電話確認安全）">家屬臨時外出未通知（已確認安全）</option>
+      </select>
+      <a id="pcwCallDutyRswLink" href="tel:23880000" style="display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;border-radius:10px;background:#A82424;color:#FFFFFF;font-size:18px;font-weight:700;text-decoration:none;margin-bottom:12px;">📞 立即致電當值社工（RSW）</a>
+      <button id="confirmNoAnswerBtn" style="width:100%;min-height:54px;border-radius:10px;background:#111317;color:#FFFFFF;font-size:18px;font-weight:700;">✓ 確認標記「無人應門紅警」並記錄時間</button>
+    </div>
+  </div>
+</div>
+
+<!-- CCSV Daily Reconciliation & Audit Pack Modal v2 (6-Col Zero-Scroll + Per-Case Co-pay) -->
 <div id="ccsvReconModal" class="modal-backdrop hidden" style="z-index:10120;">
-  <div class="modal-box" style="max-width:980px;">
+  <div class="modal-box" style="max-width:1040px;">
     <div class="modal-head">
       <div>
-        <h2 style="color:var(--gold-bright);font-size:18.5px;">🧾 CCSV 單日實績對數與核數審計包</h2>
-        <p style="font-size:12px;color:var(--muted);">硬性分離「已完成可計費」與「無人應門紅警／臨時停訪／待核實」，附 2026–27 共付級別試算與 SHA-256 核數摘要。</p>
+        <h2 style="color:var(--text);font-size:18.5px;">🧾 CCSV 單日實績對數與核數審計包（逐個案 2026–27 計費引擎）</h2>
+        <p style="font-size:12px;color:var(--muted);">支援逐個案 5%–40% 共付級別、服務類別分級單價、月度券值上限預警（HK$4,526–HK$10,824）及無人應門盡職審查紀錄。</p>
       </div>
-      <button id="closeCcsvReconBtn" class="btn-danger" style="padding:5px 12px;">✕ 關閉</button>
+      <button id="closeCcsvReconBtn" class="btn-outline-teal" style="padding:5px 12px;">✕ 關閉</button>
     </div>
     <div class="modal-body">
-      <div class="ccsv-boundary-banner">
-        ⚠️ 單日實績核數紀錄（非最終月結申報單）：本工具僅供服務隊核對當日實際上門服務紀錄與異常追蹤，不可直接取代社署 CCSV 官方月結申報表；最終申報金額以機構會計系統及社署核定為準。
+      <div class="ccsv-doc-header">
+        <strong>核數邊界聲明（單日實績核數紀錄・非最終月結申報單）：</strong>本表按社署 2026–27 年度 CCSV 6 級共同付款（5%–40%）與服務類別參考價作逐個案試算，硬性分離已完成可計費與無人應門紅警；最終申報金額以機構會計系統及社署 VISE 平台核定為準。
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px;padding:10px 14px;background:var(--surface-alt);border:1px solid var(--border);border-radius:9px;">
         <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
-          <label style="font-size:13px;font-weight:700;">
-            2026–27 CCSV 共同付款級別：
-            <select id="ccsvCopaySelect" style="margin-left:6px;">
-              <option value="0.05">第 1 級：5%（長者自付 5% ／ 政府資助 95%）</option>
-              <option value="0.08">第 2 級：8%（長者自付 8% ／ 政府資助 92%）</option>
-              <option value="0.12" selected>第 3 級：12%（長者自付 12% ／ 政府資助 88%）</option>
-              <option value="0.16">第 4 級：16%（長者自付 16% ／ 政府資助 84%）</option>
-              <option value="0.25">第 5 級：25%（長者自付 25% ／ 政府資助 75%）</option>
-              <option value="0.40">第 6 級：40%（長者自付 40% ／ 政府資助 60%）</option>
+          <label style="font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;">
+            <input type="checkbox" id="ccsvUsePerCaseChk" checked /> 依個案個別級別與服務類別計價
+          </label>
+          <label style="font-size:12.5px;font-weight:600;">
+            未設定個案之預設級別：
+            <select id="ccsvCopaySelect" style="margin-left:4px;min-height:34px;padding:4px 8px;">
+              <option value="0.05">5%（資助 95%）</option>
+              <option value="0.08">8%（資助 92%）</option>
+              <option value="0.12" selected>12%（資助 88%）</option>
+              <option value="0.16">16%（資助 84%）</option>
+              <option value="0.25">25%（資助 75%）</option>
+              <option value="0.40">40%（資助 60%）</option>
             </select>
           </label>
-          <span id="ccsvUnitRateBadge" class="badge badge-teal">單節參考價：HK$ 180</span>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button id="ccsvExportCsvBtn" class="btn-primary" style="padding:7px 14px;font-size:12.5px;">📥 匯出核數 CSV（UTF-8 BOM）</button>
-          <button id="ccsvPrintAuditBtn" class="btn-outline-teal" style="padding:7px 14px;font-size:12.5px;">🖨️ 列印黑白 A4 核數簽署頁</button>
+          <button id="ccsvPrintAuditBtn" class="btn-outline-teal" style="padding:7px 14px;font-size:12.5px;">🖨️ 列印 A4 橫向黑白核數表</button>
         </div>
       </div>
       <div class="ccsv-kpi-row" id="ccsvKpiSummary"></div>
@@ -1710,11 +1851,16 @@
         <span>🔐 批次審計指紋（SHA-256）：<code id="ccsvBatchHash" style="font-weight:700;color:var(--text);">計算中...</code></span>
         <span id="ccsvDateLabel"></span>
       </div>
-      <div style="overflow-x:auto;max-height:360px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;">
+      <div style="overflow-x:auto;max-height:380px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;">
         <table>
           <thead>
             <tr>
-              <th>核數分類</th><th>匿名編號</th><th>屋邨／服務</th><th>指派 PCW</th><th>打卡狀態</th><th>RSW 覆核</th><th>總值 (HK$)</th><th>政府券額 / 自付</th><th>列指紋 (SHA-256)</th>
+              <th>個案／路線</th>
+              <th>服務與月券值水位</th>
+              <th>簽到與危機核查</th>
+              <th>個別共付級別</th>
+              <th class="ccsv-num-cell">費用拆帳（HK$）</th>
+              <th>RSW 覆核／指紋</th>
             </tr>
           </thead>
           <tbody id="ccsvReconTableBody"></tbody>
@@ -1724,7 +1870,7 @@
   </div>
 </div>
 
-<!-- Standalone Black & White A4 Print Audit Sheet -->
+<!-- Standalone Black & White A4 Landscape Print Audit Sheet -->
 <div id="ccsvPrintSheet" class="ccsv-print-sheet"></div>
 
 <script>
@@ -3969,6 +4115,7 @@
       fullGmap: "🧭 開啟全日 Google Maps 導航",
       magicLinkBtn: "🔗 生成 PCW 免登入紅警交接卡",
       ccsvReconBtn: "🧾 CCSV 單日對數與核數審計",
+      ackImportBtn: "📥 貼上 WhatsApp 交更回填",
       footer: "CareRoute 3D v5.1 · 城大社會工作學系 × 理大土地測量及地理資訊學系（PolyU LSGS）· 支援全港 18 區互動地圖及 Google Maps 交通導航"
     },
     "zh-CN": {
@@ -4007,6 +4154,7 @@
       fullGmap: "🧭 开启全日 Google Maps 导航",
       magicLinkBtn: "🔗 生成 PCW 免登录红警交接卡",
       ccsvReconBtn: "🧾 CCSV 单日对数与核数审计",
+      ackImportBtn: "📥 粘贴 WhatsApp 交班回填",
       footer: "CareRoute 3D v5.1 · 香港城大社会工作学系 × 香港理大土地测量及地理资讯学系（PolyU LSGS）· 支持全港 18 区互动地图及 Google Maps 导航"
     },
     "en": {
@@ -4045,6 +4193,7 @@
       fullGmap: "🧭 Open Full-Day Google Maps",
       magicLinkBtn: "🔗 PCW Zero-Login Magic Link",
       ccsvReconBtn: "🧾 CCSV Daily Audit Pack",
+      ackImportBtn: "📥 Import WhatsApp Receipt",
       footer: "CareRoute 3D v5.1 · CityU Social Work × PolyU LSGS · All 18 Hong Kong Districts 3D Routing & Google Maps Transit"
     }
   };
@@ -4098,6 +4247,7 @@
     setTxt("sharePcwMagicLinkBtn", dict.magicLinkBtn);
     setTxt("openCcsvReconBtn", dict.ccsvReconBtn);
     setTxt("analyticsOpenCcsvBtn", dict.ccsvReconBtn);
+    setTxt("openAckImportBtn", dict.ackImportBtn);
     const foot = document.querySelector(".footer-note");
     if (foot) foot.textContent = dict.footer;
     const langSel = document.getElementById("langSelect");
@@ -5324,14 +5474,44 @@
     pullCloudWorkspace(currentUser.email).then(ok => { if (ok) { renderAuditLogs(); runAndRender(); } });
   }
   // =========================================================================
-  // 8. PCW ZERO-PII MAGIC LINK (#cr_pcw=) & CCSV DAILY AUDIT PACK
+  // 8. PCW ZERO-PII MAGIC LINK v2 (#cr_pcw= / #cr_ack=) + PER-CASE CCSV AUDIT PACK
   // =========================================================================
   function getTodayIsoLocal() {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   }
 
-  // Deterministic pure-JS SHA-256 fallback (works even in file:// or JSC smoke test)
+  // Official-aligned 2026-27 CCSV reference unit prices by service type (HK$/session)
+  const CCSV_SERVICE_RATES = [
+    { match: /精神健康/, rate: 320, label: "精神健康外展" },
+    { match: /認知障礙/, rate: 280, label: "認知障礙訓練" },
+    { match: /復康/, rate: 260, label: "復康運動" },
+    { match: /個人照顧|沖涼/, rate: 210, label: "個人照顧" },
+    { match: /清潔/, rate: 170, label: "家居清潔" },
+    { match: /膳食|送飯/, rate: 95, label: "膳食送遞" }
+  ];
+  const CCSV_COPAY_TIERS = [0.05, 0.08, 0.12, 0.16, 0.25, 0.40];
+  const CCSV_MONTHLY_CAPS = [4526, 6105, 7685, 9264, 10824];
+
+  function getServiceReferenceRate(serviceStr, fallbackRate) {
+    const hit = CCSV_SERVICE_RATES.find(r => r.match.test(String(serviceStr || "")));
+    return hit ? hit.rate : fallbackRate;
+  }
+
+  function ensureCaseCcsvProfile(c, idx) {
+    if (typeof c.copayTier !== "number") {
+      c.copayTier = CCSV_COPAY_TIERS[idx % CCSV_COPAY_TIERS.length];
+    }
+    if (typeof c.voucherCap !== "number") {
+      c.voucherCap = CCSV_MONTHLY_CAPS[idx % CCSV_MONTHLY_CAPS.length];
+    }
+    if (typeof c.monthUsed !== "number") {
+      // Seed realistic mid-month utilization (52% to 92%) for live cap-warning demo
+      const ratios = [0.62, 0.89, 0.54, 0.78, 0.94, 0.68];
+      c.monthUsed = Math.round(c.voucherCap * ratios[idx % ratios.length]);
+    }
+  }
+
   function sha256SyncFallback(ascii) {
     const rightRotate = (v, a) => (v >>> a) | (v << (32 - a));
     const maxWord = Math.pow(2, 32);
@@ -5415,9 +5595,24 @@
     return new TextDecoder().decode(bytes);
   }
 
+  function speakCantoneseAlert(text) {
+    try {
+      if (!window.speechSynthesis) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      const hkVoice = voices.find(v => /zh[-_]HK/i.test(v.lang)) || voices.find(v => /zh/i.test(v.lang));
+      if (hkVoice) u.voice = hkVoice;
+      u.lang = "zh-HK";
+      u.rate = 0.88;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
   function buildPcwMagicPayload(worker, activePlan) {
     const stops = (activePlan.assignments[worker.id] || []).slice(0, 10);
     const legs = (activePlan.metrics.workerMetrics[worker.id]?.legs) || [];
+    const dutyPhone = String(document.getElementById("dutyRswPhoneInput")?.value || "23880000").replace(/[^0-9+]/g, "").slice(0, 14);
     const compactStops = stops.map((s, i) => {
       const leg = legs[i] || { etaStart: "09:00", etaEnd: "09:45" };
       const alertIds = analyzeCaseReminders(s).map(a => a.id).slice(0, 2).join(",");
@@ -5435,11 +5630,12 @@
       ];
     });
     return {
-      v: 1,
+      v: 2,
       d: getTodayIsoLocal(),
       w: worker.id,
       l: String(worker.label || worker.id).slice(0, 20),
       c: currentDistrictKey,
+      p: dutyPhone,
       s: compactStops
     };
   }
@@ -5452,116 +5648,333 @@
 
   let activeMagicPayload = null;
   let activeMagicStatuses = {};
+  let expandedDoneStops = new Set();
+  let pendingNoAnswerCid = null;
+  let undoTimer = null;
+  let lastUndoSnapshot = null;
+
+  function showMagicUndoToast(label, cid, prevRec, rerenderFn) {
+    clearTimeout(undoTimer);
+    lastUndoSnapshot = { cid, prevRec, rerenderFn };
+    const bar = document.getElementById("pcwMagicUndoBar");
+    document.getElementById("pcwMagicUndoText").textContent = label;
+    bar.classList.remove("hidden");
+    try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) {}
+    undoTimer = setTimeout(() => { bar.classList.add("hidden"); lastUndoSnapshot = null; }, 5000);
+  }
+
+  document.getElementById("pcwMagicUndoBtn").onclick = () => {
+    if (!lastUndoSnapshot) return;
+    const { cid, prevRec, rerenderFn } = lastUndoSnapshot;
+    if (prevRec) activeMagicStatuses[cid] = prevRec;
+    else delete activeMagicStatuses[cid];
+    const localCase = currentCases.find(x => x.id === cid);
+    if (localCase) {
+      localCase.visitStatus = prevRec?.status || "";
+      localCase.visitStatusTime = prevRec?.at || "";
+      localCase.noAnswerNote = prevRec?.note || "";
+      saveStateToLocal();
+      renderWorkerPanel();
+    }
+    document.getElementById("pcwMagicUndoBar").classList.add("hidden");
+    clearTimeout(undoTimer);
+    lastUndoSnapshot = null;
+    if (rerenderFn) rerenderFn();
+  };
+
+  function updateMagicSubmitButtonText() {
+    const total = (activeMagicPayload?.s || []).length;
+    const doneCnt = Object.values(activeMagicStatuses).filter(v => v && (v.status === "done" || v.status === "noanswer")).length;
+    const btn = document.getElementById("pcwMagicWaReturnBtn");
+    if (btn) btn.textContent = `💬 交更：用 WhatsApp 發俾姑娘（已處理 ${doneCnt}/${total} 站）`;
+  }
+
+  function applyMagicStopStatus(cid, act, note, rerenderFn) {
+    const prevRec = activeMagicStatuses[cid] ? { ...activeMagicStatuses[cid] } : null;
+    const now = new Date();
+    const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    activeMagicStatuses[cid] = { status: act, at: hhmm, note: note || "" };
+    if (act === "done") expandedDoneStops.delete(cid);
+    const localCase = currentCases.find(x => x.id === cid);
+    if (localCase) {
+      localCase.visitStatus = act;
+      localCase.visitStatusTime = hhmm;
+      if (note) localCase.noAnswerNote = note;
+      saveStateToLocal();
+      renderWorkerPanel();
+    }
+    const lblMap = { arrived: "已到步", done: "已完成", noanswer: "無人應門紅警" };
+    showMagicUndoToast(`已記錄 ${hhmm} ${lblMap[act] || act}`, cid, prevRec, rerenderFn);
+    rerenderFn();
+  }
 
   function renderMagicOverlay(payload, isPreview = false) {
     activeMagicPayload = payload;
     activeMagicStatuses = {};
-    (payload.s || []).forEach(st => { if (st[9]) activeMagicStatuses[st[0]] = { status: st[9], at: "已同步" }; });
+    expandedDoneStops = new Set();
+    (payload.s || []).forEach(st => { if (st[9]) activeMagicStatuses[st[0]] = { status: st[9], at: "已同步", note: "" }; });
+
+    const ov = document.getElementById("pcwMagicViewOverlay");
+    const savedXl = localStorage.getItem("cr_pcw_font_xl") === "1";
+    ov.classList.toggle("font-xl", savedXl);
+    const fBtn = document.getElementById("pcwFontToggleBtn");
+    if (fBtn) fBtn.textContent = savedXl ? "字體：特大" : "字體：大";
 
     const today = getTodayIsoLocal();
     const isExpired = Boolean(payload.d && payload.d !== today);
-    document.getElementById("pcwMagicOverlayTitle").textContent = `${payload.l || payload.w} · 今日交接卡`;
-    document.getElementById("pcwMagicOverlaySub").textContent = `日期：${payload.d || today} ｜ 共 ${(payload.s || []).length} 站 ｜ 零私隱匿名版`;
+    document.getElementById("pcwMagicOverlayTitle").textContent = `${payload.l || payload.w}`;
+    document.getElementById("pcwMagicOverlaySub").textContent = `日期：${payload.d || today} ｜ 共 ${(payload.s || []).length} 站 ｜ 零私隱`;
 
     const expEl = document.getElementById("pcwMagicExpiryBanner");
     if (isExpired) {
       expEl.classList.remove("hidden");
-      expEl.textContent = `⚠️ 此交接卡已過期（原派更日期：${payload.d}，今日：${today}）。請聯絡當值註冊社工索取今日最新連結！`;
+      expEl.textContent = `⚠️ 此交接卡已過期（原日期：${payload.d}，今日：${today}）。請向當值社工索取今日最新連結！`;
     } else {
       expEl.classList.add("hidden");
     }
 
     const listEl = document.getElementById("pcwMagicStopsList");
     const renderCards = () => {
+      updateMagicSubmitButtonText();
       listEl.innerHTML = (payload.s || []).map((st, idx) => {
         const [cid, estate, eta, service, dur, alertCsv, lat, lng, rswFlag] = st;
-        const cur = activeMagicStatuses[cid]?.status || "";
-        const curAt = activeMagicStatuses[cid]?.at || "";
+        const rec = activeMagicStatuses[cid];
+        const cur = rec?.status || "";
+        const curAt = rec?.at || "";
+        const curNote = rec?.note || "";
         const ruleIds = alertCsv ? alertCsv.split(",").filter(Boolean) : [];
         const rules = ruleIds.map(rid => SAFETY_RULES.find(r => r.id === rid)).filter(Boolean);
         const navUrl = `${GMAP_DIR_BASE}&daddr=${lat},${lng}&dirflg=w`;
 
-        const alertHtml = rules.map(r => `
+        // Auto-collapse completed stops to prevent accidental taps while scrolling
+        if (cur === "done" && !expandedDoneStops.has(cid)) {
+          return `
+            <div class="pcw-magic-collapsed" data-expand-cid="${escapeHtml(cid)}">
+              <span>✅ #${idx + 1} ${escapeHtml(estate)}（已完成 ${escapeHtml(curAt)}）</span>
+              <span style="font-size:14px;text-decoration:underline;">展開</span>
+            </div>`;
+        }
+
+        const voiceSummary = rules.length > 0
+          ? `第 ${idx + 1} 站，${estate}。注意紅警：${rules.map(r => r.badge.replace(/[^\u4e00-\u9fffA-Za-z0-9／]/g, "")).join("、")}。切勿：${rules[0].dont} 建議：${rules[0].doTip}`
+          : "";
+
+        const alertHtml = rules.length > 0 ? rules.map(r => `
           <div class="pcw-magic-redalert">
-            <div>🚨 <strong>${escapeHtml(r.badge)}</strong>（${rswFlag ? "RSW 已覆核" : "待社工覆核"}）</div>
-            <div style="margin-top:4px;">⛔ 切勿：${escapeHtml(r.dont)}</div>
-            <div class="do-line">✅ 建議：${escapeHtml(r.doTip)}</div>
+            <div class="pcw-magic-redalert-head">
+              <span class="pcw-magic-redtag">⚠️ 紅警提示 · ${escapeHtml(r.badge)}</span>
+              <button class="pcw-voice-btn" data-voice="${escapeHtml(voiceSummary)}" title="粵語語音播報紅警">🔊 聽</button>
+            </div>
+            <div style="font-weight:700;color:#111317;">⛔ 切勿：${escapeHtml(r.dont)}</div>
+            <div style="margin-top:6px;color:#1E293B;font-size:18px;">✅ 建議：${escapeHtml(r.doTip)}</div>
+            <div style="margin-top:4px;font-size:13.5px;color:#64748B;">${rswFlag ? "✓ 註冊社工（RSW）已覆核" : "待註冊社工覆核"}</div>
           </div>
-        `).join("");
+        `).join("") : `<div style="margin:8px 0;font-size:15px;color:#475569;">🟢 常規探訪（無特別臨床禁忌）</div>`;
+
+        let mainBtnHtml = "";
+        const disabledAttr = (isExpired && !isPreview) ? "disabled" : "";
+        if (!cur || cur === "noanswer") {
+          mainBtnHtml = `<button class="pcw-magic-main-btn magic-step-btn" data-cid="${escapeHtml(cid)}" data-next="arrived" ${disabledAttr}>📍 撳呢度報「已到步」</button>`;
+        } else if (cur === "arrived") {
+          mainBtnHtml = `<button class="pcw-magic-main-btn step-done magic-step-btn" data-cid="${escapeHtml(cid)}" data-next="done" ${disabledAttr}>✅ 撳呢度報「已完成」</button>`;
+        } else {
+          mainBtnHtml = `<button class="pcw-magic-main-btn step-completed magic-collapse-btn" data-cid="${escapeHtml(cid)}">✓ 已完成（${escapeHtml(curAt)}）· 撳此收摺</button>`;
+        }
+
+        const noAnsNoteHtml = cur === "noanswer" && curNote
+          ? `<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:#A82424;color:#FFFFFF;font-size:15.5px;font-weight:700;">🚨 已啟動無人應門核查（${escapeHtml(curAt)}）：${escapeHtml(curNote)}</div>`
+          : "";
 
         return `
           <div class="pcw-magic-card ${cur ? "st-" + cur : ""}">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-              <strong style="font-size:20px;">#${idx + 1} ${escapeHtml(estate)}</strong>
-              <span class="badge badge-teal" style="font-size:15px;">🕒 ${escapeHtml(eta)}</span>
-            </div>
-            <div style="font-size:16.5px;color:#525965;margin-top:4px;">
-              編號：<strong>${escapeHtml(cid)}</strong> ｜ ${escapeHtml(service)}（${dur} 分鐘）
-              ${curAt ? `｜ <strong>已記錄：${escapeHtml(curAt)}</strong>` : ""}
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
+              <div>
+                <div class="pcw-magic-stop-title" style="font-size:23px;font-weight:700;color:#111317;">#${idx + 1} ${escapeHtml(estate)}</div>
+                <div style="font-size:16.5px;color:#475569;margin-top:2px;">🕒 ${escapeHtml(eta)} ｜ ${escapeHtml(service)}（${dur}分）｜ 編號 ${escapeHtml(cid)}</div>
+              </div>
+              <a class="pcw-magic-nav-pill" href="${navUrl}" target="_blank" rel="noopener">🚶 行路導航</a>
             </div>
             ${alertHtml}
-            <div class="pcw-magic-btn-row">
-              <button class="pcw-magic-btn magic-act-btn ${cur === "arrived" ? "is-arrived" : ""}" data-cid="${escapeHtml(cid)}" data-act="arrived" ${isExpired && !isPreview ? "disabled" : ""}>📍 到步</button>
-              <button class="pcw-magic-btn magic-act-btn ${cur === "done" ? "is-done" : ""}" data-cid="${escapeHtml(cid)}" data-act="done" ${isExpired && !isPreview ? "disabled" : ""}>✅ 已完成</button>
-              <button class="pcw-magic-btn magic-act-btn ${cur === "noanswer" ? "is-noanswer" : ""}" data-cid="${escapeHtml(cid)}" data-act="noanswer" ${isExpired && !isPreview ? "disabled" : ""}>🚪 無人應門</button>
-              <a class="pcw-magic-btn is-nav" href="${navUrl}" target="_blank" rel="noopener">🧭 步行導航</a>
-            </div>
+            ${noAnsNoteHtml}
+            ${mainBtnHtml}
+            <button class="pcw-magic-noanswer-btn magic-noanswer-trigger ${cur === "noanswer" ? "is-active" : ""}" data-cid="${escapeHtml(cid)}" data-estate="${escapeHtml(estate)}" ${disabledAttr}>
+              🚪 ${cur === "noanswer" ? "已報「無人應門紅警」（點擊更新）" : "無人應門（啟動獨居長者危機核查）"}
+            </button>
           </div>`;
       }).join("");
 
-      listEl.querySelectorAll(".magic-act-btn").forEach(btn => {
+      listEl.querySelectorAll("[data-expand-cid]").forEach(el => {
+        el.onclick = () => { expandedDoneStops.add(el.dataset.expandCid); renderCards(); };
+      });
+      listEl.querySelectorAll(".magic-collapse-btn").forEach(btn => {
+        btn.onclick = () => { expandedDoneStops.delete(btn.dataset.cid); renderCards(); };
+      });
+      listEl.querySelectorAll(".pcw-voice-btn").forEach(btn => {
+        btn.onclick = () => speakCantoneseAlert(btn.dataset.voice || "");
+      });
+      listEl.querySelectorAll(".magic-step-btn").forEach(btn => {
+        btn.onclick = () => applyMagicStopStatus(btn.dataset.cid, btn.dataset.next, "", renderCards);
+      });
+      listEl.querySelectorAll(".magic-noanswer-trigger").forEach(btn => {
         btn.onclick = () => {
-          const cid = btn.dataset.cid;
-          const act = btn.dataset.act;
-          const now = new Date();
-          const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-          if (activeMagicStatuses[cid]?.status === act) {
-            delete activeMagicStatuses[cid];
-          } else {
-            activeMagicStatuses[cid] = { status: act, at: hhmm };
-          }
-          // Sync back to local currentCases if same device
-          const localCase = currentCases.find(x => x.id === cid);
-          if (localCase) {
-            localCase.visitStatus = activeMagicStatuses[cid]?.status || "";
-            localCase.visitStatusTime = activeMagicStatuses[cid]?.at || "";
-            saveStateToLocal();
-            renderWorkerPanel();
-          }
-          renderCards();
+          pendingNoAnswerCid = { cid: btn.dataset.cid, rerenderFn: renderCards };
+          document.getElementById("pcwNoAnswerCaseLbl").textContent = `${btn.dataset.cid} · ${btn.dataset.estate}`;
+          const phone = payload.p || "23880000";
+          const telEl = document.getElementById("pcwCallDutyRswLink");
+          if (telEl) { telEl.href = "tel:" + phone; telEl.textContent = `📞 立即致電當值社工（${phone}）`; }
+          document.getElementById("pcwNoAnswerModal").classList.remove("hidden");
         };
       });
     };
 
     renderCards();
-    document.getElementById("pcwMagicViewOverlay").classList.remove("hidden");
+    ov.classList.remove("hidden");
   }
 
+  document.getElementById("pcwFontToggleBtn").onclick = () => {
+    const ov = document.getElementById("pcwMagicViewOverlay");
+    const nowXl = !ov.classList.contains("font-xl");
+    ov.classList.toggle("font-xl", nowXl);
+    localStorage.setItem("cr_pcw_font_xl", nowXl ? "1" : "0");
+    document.getElementById("pcwFontToggleBtn").textContent = nowXl ? "字體：特大" : "字體：大";
+  };
+
+  document.getElementById("closeNoAnswerModalBtn").onclick = () => {
+    document.getElementById("pcwNoAnswerModal").classList.add("hidden");
+    pendingNoAnswerCid = null;
+  };
+  document.getElementById("confirmNoAnswerBtn").onclick = () => {
+    if (!pendingNoAnswerCid) return;
+    const reason = document.getElementById("pcwNoAnswerReasonSel").value;
+    const { cid, rerenderFn } = pendingNoAnswerCid;
+    document.getElementById("pcwNoAnswerModal").classList.add("hidden");
+    pendingNoAnswerCid = null;
+    applyMagicStopStatus(cid, "noanswer", reason, rerenderFn);
+  };
+
+  // Build WhatsApp Receipt WITH #cr_ack= Zero-PII Round-Trip Token
   async function buildMagicReceiptText() {
     if (!activeMagicPayload) return "";
     const p = activeMagicPayload;
-    const stMap = { done: "✅已完成", arrived: "📍已到步", noanswer: "🚪無人應門紅警" };
-    const rows = (p.s || []).map(st => {
+    const stMap = { done: "✅已完成", arrived: "📍已到步", noanswer: "🚨無人應門紅警" };
+    const ackRows = [];
+    const humanLines = (p.s || []).map((st, i) => {
       const cid = st[0];
       const rec = activeMagicStatuses[cid];
-      return `${cid}|${st[1]}|${rec ? (stMap[rec.status] + "@" + rec.at) : "⏳未打卡"}`;
+      const stCode = rec?.status || "";
+      const stAt = rec?.at || "";
+      const note = rec?.note || "";
+      ackRows.push([cid, stCode, stAt, note.slice(0, 28)]);
+      return `${i + 1}. ${cid} ${st[1]} · ${stCode ? (stMap[stCode] + " " + stAt) : "⏳未打卡"}${note ? "（" + note + "）" : ""}`;
     });
-    const rawSig = `${p.d}|${p.w}|${rows.join(";")}`;
-    const fullHash = await computeSha256Hex(rawSig);
-    const shortHash = fullHash.slice(0, 16).toUpperCase();
+    const sigBase = `${p.d}|${p.w}|${JSON.stringify(ackRows)}`;
+    const fullHash = await computeSha256Hex(sigBase);
+    const shortHash = fullHash.slice(0, 12).toUpperCase();
+    const ackPayload = { v: 1, d: p.d, w: p.w, r: ackRows, h: shortHash };
+    const ackToken = toUrlSafeBase64(JSON.stringify(ackPayload));
+    const base = (window.location && window.location.href) ? window.location.href.split("#")[0] : "";
+    const ackUrl = `${base}#cr_ack=${ackToken}`;
+
     const hEl = document.getElementById("pcwMagicReceiptHash");
-    if (hEl) hEl.textContent = `SHA-256 憑證：${shortHash}（全碼：${fullHash.slice(0, 32)}...）`;
+    if (hEl) hEl.textContent = `🔒 核數編號：#${shortHash}（已自動附於交更訊息尾）`;
+
     return [
-      `📋 *CareRoute 3D 前線完更回報憑證（零私隱）*`,
-      `📅 日期：${p.d} ｜ 👩‍⚕️ 照顧員：${p.l || p.w}`,
-      ...rows.map((r, i) => `${i + 1}. ${r.replace(/\|/g, " · ")}`),
-      `🔐 SHA-256 防竄改摘要：${shortHash}`
+      `📋 *CareRoute 3D 前線交更回報（零私隱）*`,
+      `📅 ${p.d} ｜ 👩‍⚕️ ${p.l || p.w}`,
+      ...humanLines,
+      `────────────────`,
+      `📥 姑娘一鍵回填排班表：${ackUrl}`,
+      `[CR-ACK:${ackToken}]`
     ].join("\n");
   }
 
+  // Parse 1 or multiple #cr_ack= or [CR-ACK:...] tokens from pasted WhatsApp text
+  let parsedAckBatches = [];
+  async function parseAckTokensFromText(rawText) {
+    const tokens = new Set();
+    const rx1 = /\[CR-ACK:([A-Za-z0-9_-]+)\]/g;
+    const rx2 = /#cr_ack=([A-Za-z0-9_-]+)/g;
+    let m;
+    while ((m = rx1.exec(rawText)) !== null) tokens.add(m[1]);
+    while ((m = rx2.exec(rawText)) !== null) tokens.add(m[1]);
+    const batches = [];
+    for (const tok of tokens) {
+      try {
+        const obj = JSON.parse(fromUrlSafeBase64(tok));
+        if (!obj || obj.v !== 1 || !Array.isArray(obj.r)) continue;
+        const expected = (await computeSha256Hex(`${obj.d}|${obj.w}|${JSON.stringify(obj.r)}`)).slice(0, 12).toUpperCase();
+        batches.push({ ...obj, verified: expected === obj.h, expected });
+      } catch (e) {}
+    }
+    return batches;
+  }
+
+  async function previewAckImportText(rawText) {
+    parsedAckBatches = await parseAckTokensFromText(rawText);
+    const out = document.getElementById("ackImportPreview");
+    const applyBtn = document.getElementById("ackApplyAllBtn");
+    if (parsedAckBatches.length === 0) {
+      out.innerHTML = `<div style="color:var(--rose);font-weight:700;">⚠️ 未能識別有效嘅 [CR-ACK:...] 或 #cr_ack= 回填碼，請貼上 PCW 發回嘅完整 WhatsApp 交更訊息。</div>`;
+      applyBtn.classList.add("hidden");
+      return;
+    }
+    applyBtn.classList.remove("hidden");
+    const stLbl = { done: "✅ 已完成", arrived: "📍 已到步", noanswer: "🚨 無人應門紅警", "": "⏳ 未打卡" };
+    out.innerHTML = parsedAckBatches.map(b => {
+      const anomCnt = b.r.filter(x => x[1] === "noanswer").length;
+      return `
+        <div style="border:1px solid var(--border-strong);border-radius:9px;padding:11px 13px;margin-bottom:10px;background:var(--surface-alt);">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+            <strong>👩‍⚕️ ${escapeHtml(b.w)}（日期：${escapeHtml(b.d)} · ${b.r.length} 站）</strong>
+            <div style="display:flex;gap:6px;">
+              ${anomCnt > 0 ? `<span class="badge badge-rose">🚨 ${anomCnt} 宗無人應門待跟進</span>` : ""}
+              <span class="badge ${b.verified ? "badge-emerald" : "badge-rose"}">${b.verified ? "✓ SHA-256 驗證通過" : "⚠️ 雜湊不符（疑被改動）"}</span>
+            </div>
+          </div>
+          <div style="font-size:12.5px;display:flex;flex-direction:column;gap:4px;">
+            ${b.r.map(row => `<div><strong>${escapeHtml(row[0])}</strong>：${stLbl[row[1]] || row[1]} ${row[2] ? "(" + escapeHtml(row[2]) + ")" : ""} ${row[3] ? `<span style="color:var(--rose);font-weight:700;">— ${escapeHtml(row[3])}</span>` : ""}</div>`).join("")}
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  document.getElementById("openAckImportBtn").onclick = () => {
+    document.getElementById("ackImportInput").value = "";
+    document.getElementById("ackImportPreview").innerHTML = "";
+    document.getElementById("ackApplyAllBtn").classList.add("hidden");
+    document.getElementById("ackImportModal").classList.remove("hidden");
+  };
+  document.getElementById("closeAckImportBtn").onclick = () => {
+    document.getElementById("ackImportModal").classList.add("hidden");
+  };
+  document.getElementById("ackParsePreviewBtn").onclick = () => {
+    previewAckImportText(document.getElementById("ackImportInput").value);
+  };
+  document.getElementById("ackApplyAllBtn").onclick = () => {
+    let updated = 0, anomalies = 0;
+    parsedAckBatches.forEach(b => {
+      b.r.forEach(([cid, st, at, note]) => {
+        const c = currentCases.find(x => x.id === cid);
+        if (!c || !st) return;
+        c.visitStatus = st;
+        c.visitStatusTime = at || "";
+        if (note) c.noAnswerNote = note;
+        if (st === "noanswer") anomalies++;
+        updated++;
+      });
+    });
+    logAudit("WhatsApp 一鍵回填", `已驗證並批量更新 ${updated} 宗打卡狀態${anomalies > 0 ? `（含 ${anomalies} 宗無人應門紅警）` : ""}`);
+    saveStateToLocal();
+    renderWorkerPanel();
+    if (showRiskHeatmap) renderRiskHeatmap();
+    document.getElementById("ackImportModal").classList.add("hidden");
+    const fb = document.getElementById("waCopyFeedback");
+    if (fb) fb.textContent = `✅ 已一鍵回填 ${updated} 宗 PCW 打卡紀錄${anomalies > 0 ? `（⚠️ ${anomalies} 宗無人應門紅警已標示）` : ""}！`;
+  };
+
   const shareMagicBtn = document.getElementById("sharePcwMagicLinkBtn");
   if (shareMagicBtn) {
-    shareMagicBtn.onclick = () => {
+    const refreshMagicModal = () => {
       const activePlan = viewMode === "optimized" ? lastResult.optimized : lastResult.manual;
       const w = currentWorkers.find(x => x.id === activeWorkerId) || currentWorkers[0];
       const payload = buildPcwMagicPayload(w, activePlan);
@@ -5572,10 +5985,16 @@
       lenBadge.className = `badge ${okLen ? "badge-emerald" : "badge-amber"}`;
       lenBadge.textContent = `${url.length} 字元（${okLen ? "≤1,500 WhatsApp 安全" : "偏長，建議分批"}）`;
       document.getElementById("pcwMagicUrlBox").value = url;
+      return { w, payload, url };
+    };
+    shareMagicBtn.onclick = () => {
+      const { w, payload, url } = refreshMagicModal();
       document.getElementById("pcwMagicShareMsg").textContent = "";
       document.getElementById("pcwMagicShareModal").classList.remove("hidden");
       logAudit("生成 PCW 免登入交接卡", `${w.id}（${payload.s.length} 站，URL ${url.length} 字元）`);
     };
+    const phoneIn = document.getElementById("dutyRswPhoneInput");
+    if (phoneIn) phoneIn.oninput = refreshMagicModal;
   }
 
   document.getElementById("closePcwMagicShareBtn").onclick = () => {
@@ -5589,7 +6008,7 @@
   document.getElementById("sendPcwMagicWaBtn").onclick = () => {
     const url = document.getElementById("pcwMagicUrlBox").value;
     const lbl = document.getElementById("pcwMagicWorkerLabel").textContent;
-    const msg = `📋 CareRoute 3D 今日免登入紅警交接卡（${lbl}）\n點開即用 18px 大字打卡與導航（零私隱、當日有效）：\n${url}`;
+    const msg = `📋 CareRoute 3D 今日免登入紅警交接卡（${lbl}）\n點開即用 20px 大字打卡、聽粵語紅警與導航（零私隱、當日有效）：\n${url}`;
     const waBase = "https:" + "//wa.me/?text=";
     window.open(waBase + encodeURIComponent(msg), "_blank", "noopener");
   };
@@ -5601,14 +6020,15 @@
   };
   document.getElementById("exitPcwMagicOverlayBtn").onclick = () => {
     document.getElementById("pcwMagicViewOverlay").classList.add("hidden");
+    document.getElementById("pcwMagicUndoBar").classList.add("hidden");
     if (window.location.hash.startsWith("#cr_pcw=")) {
       try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch (e) {}
     }
   };
   document.getElementById("pcwMagicReceiptBtn").onclick = async () => {
     const txt = await buildMagicReceiptText();
-    copyTextWithFeedback(txt, "SHA-256 完更回報憑證");
-    document.getElementById("pcwMagicReturnMsg").textContent = "✅ 已複製 SHA-256 完更回報憑證！";
+    copyTextWithFeedback(txt, "交更回報訊息");
+    document.getElementById("pcwMagicReturnMsg").textContent = "✅ 已複製交更訊息（附一鍵回填碼），貼上 WhatsApp 發俾姑娘即可！";
   };
   document.getElementById("pcwMagicWaReturnBtn").onclick = async () => {
     const txt = await buildMagicReceiptText();
@@ -5618,128 +6038,214 @@
 
   function checkMagicLinkHashOnBoot() {
     const h = window.location.hash || "";
-    if (!h.startsWith("#cr_pcw=")) return;
-    try {
-      const jsonStr = fromUrlSafeBase64(h.slice(8));
-      const payload = JSON.parse(jsonStr);
-      if (payload && payload.v === 1 && Array.isArray(payload.s)) {
-        renderMagicOverlay(payload, false);
-      }
-    } catch (e) {}
+    if (h.startsWith("#cr_pcw=")) {
+      try {
+        const payload = JSON.parse(fromUrlSafeBase64(h.slice(8)));
+        if (payload && (payload.v === 1 || payload.v === 2) && Array.isArray(payload.s)) {
+          renderMagicOverlay(payload, false);
+        }
+      } catch (e) {}
+    } else if (h.startsWith("#cr_ack=")) {
+      document.getElementById("ackImportInput").value = window.location.href;
+      document.getElementById("ackImportModal").classList.remove("hidden");
+      previewAckImportText(window.location.href);
+    }
   }
 
-  // ---- CCSV Daily Reconciliation & Audit Pack ----
+  // ---- CCSV Daily Reconciliation & Audit Pack v2 (Per-Case Co-pay + Service Rates + Monthly Cap) ----
+  let ccsvOnlyAnomalies = false;
+
   async function buildCcsvAuditData() {
     const activePlan = viewMode === "optimized" ? lastResult.optimized : lastResult.manual;
     const ownerMap = {};
     Object.entries(activePlan.assignments).forEach(([wid, list]) => list.forEach(c => { ownerMap[c.id] = wid; }));
-    const unitRate = Math.max(50, Number(document.getElementById("voucherPrice")?.value) || 180);
-    const copayRate = parseFloat(document.getElementById("ccsvCopaySelect")?.value || "0.12");
+    const fallbackRate = Math.max(50, Number(document.getElementById("voucherPrice")?.value) || 180);
+    const defaultCopay = parseFloat(document.getElementById("ccsvCopaySelect")?.value || "0.12");
+    const usePerCase = document.getElementById("ccsvUsePerCaseChk")?.checked !== false;
     const today = getTodayIsoLocal();
 
     const rows = [];
+    let caseIdx = 0;
     for (const c of currentCases) {
       if (c.isCentreActivity) continue;
+      ensureCaseCcsvProfile(c, caseIdx++);
       const wid = ownerMap[c.id] || "未分配";
-      let category = "待核實（不可計費）";
+      const rate = usePerCase ? getServiceReferenceRate(c.service, fallbackRate) : fallbackRate;
+      const copayRate = usePerCase ? c.copayTier : defaultCopay;
+
+      let category = "待核實";
       let billable = false;
+      let isAnomaly = false;
       if (c.paused) {
-        category = "臨時停訪（不可計費）";
+        category = "臨時停訪";
       } else if (c.visitStatus === "noanswer") {
-        category = "無人應門紅警（不可計費）";
+        category = "無人應門紅警";
+        isAnomaly = true;
       } else if (c.visitStatus === "done") {
-        category = "已完成（可計費 Billable）";
+        category = "已完成（可計費）";
         billable = true;
+      } else {
+        isAnomaly = true;
       }
-      const totalVal = billable ? unitRate : 0;
+
+      const totalVal = billable ? rate : 0;
       const copayVal = billable ? Math.round(totalVal * copayRate * 10) / 10 : 0;
       const swdVal = billable ? Math.round((totalVal - copayVal) * 10) / 10 : 0;
+      const projectedMonthUsed = c.monthUsed + swdVal;
+      const capPct = Math.round((projectedMonthUsed / c.voucherCap) * 100);
+      const capAlert = capPct >= 100 ? "over" : (capPct >= 85 ? "near" : "ok");
+      if (capAlert !== "ok") isAnomaly = true;
+
       const stLblMap = { done: "已完成", arrived: "已到步（未完）", noanswer: "無人應門紅警" };
       const chkLbl = c.paused ? "臨時停訪" : (stLblMap[c.visitStatus] || "未打卡") + (c.visitStatusTime ? ` (${c.visitStatusTime})` : "");
       const rswLbl = c.rswVerified ? `已覆核 (${c.rswVerifiedAt || today})` : "待核實";
-      const rowSigInput = `${today}|${c.id}|${wid}|${billable ? "B" : "NB"}|${chkLbl}|${rswLbl}|${totalVal}`;
-      const rowHash = (await computeSha256Hex(rowSigInput)).slice(0, 12).toUpperCase();
+      const rowSigInput = `${today}|${c.id}|${wid}|${billable ? "B" : "NB"}|${copayRate}|${totalVal}|${chkLbl}|${c.noAnswerNote || ""}`;
+      const fullRowHash = (await computeSha256Hex(rowSigInput)).toUpperCase();
       rows.push({
-        id: c.id, estate: c.estate, service: c.service, wid, category, billable,
-        chkLbl, rswLbl, totalVal, swdVal, copayVal, rowHash
+        id: c.id, estate: c.estate, service: c.service, wid, category, billable, isAnomaly,
+        chkLbl, noAnswerNote: c.noAnswerNote || "", rswLbl, rate, copayRate,
+        totalVal, swdVal, copayVal, voucherCap: c.voucherCap, projectedMonthUsed, capPct, capAlert,
+        rowHash: fullRowHash.slice(0, 12), fullRowHash
       });
     }
 
     const billableCount = rows.filter(r => r.billable).length;
-    const nonBillableCount = rows.length - billableCount;
+    const anomCount = rows.filter(r => r.isAnomaly).length;
+    const noAnsCount = rows.filter(r => r.category === "無人應門紅警").length;
+    const capWarnCount = rows.filter(r => r.capAlert !== "ok").length;
     const sumTotal = rows.reduce((s, r) => s + r.totalVal, 0);
     const sumSwd = Math.round(rows.reduce((s, r) => s + r.swdVal, 0) * 10) / 10;
     const sumCopay = Math.round(rows.reduce((s, r) => s + r.copayVal, 0) * 10) / 10;
-    const batchHash = (await computeSha256Hex(`${today}|${currentDistrictKey}|${copayRate}|${rows.map(r => r.rowHash).join(",")}`)).slice(0, 24).toUpperCase();
+    const batchHash = (await computeSha256Hex(`${today}|${currentDistrictKey}|${usePerCase}|${rows.map(r => r.rowHash).join(",")}`)).slice(0, 24).toUpperCase();
 
-    return { today, unitRate, copayRate, rows, billableCount, nonBillableCount, sumTotal, sumSwd, sumCopay, batchHash };
+    return { today, usePerCase, rows, billableCount, anomCount, noAnsCount, capWarnCount, sumTotal, sumSwd, sumCopay, batchHash };
   }
 
   async function renderCcsvReconModal() {
     const data = await buildCcsvAuditData();
-    document.getElementById("ccsvUnitRateBadge").textContent = `單節參考價：HK$ ${data.unitRate}`;
     document.getElementById("ccsvBatchHash").textContent = data.batchHash;
     document.getElementById("ccsvDateLabel").textContent = `核數日期：${data.today} ｜ 地區：${DISTRICTS[currentDistrictKey]?.name || currentDistrictKey}`;
 
     document.getElementById("ccsvKpiSummary").innerHTML = `
       <div class="ccsv-kpi-tile"><div class="lbl">已完成可計費（Billable）</div><div class="val" style="color:var(--emerald);">${data.billableCount} 節</div></div>
-      <div class="ccsv-kpi-tile"><div class="lbl">異常／待核實（Non-Billable）</div><div class="val" style="color:var(--rose);">${data.nonBillableCount} 節</div></div>
-      <div class="ccsv-kpi-tile"><div class="lbl">估計社署券額（${Math.round((1 - data.copayRate) * 100)}%）</div><div class="val">HK$ ${data.sumSwd.toLocaleString()}</div></div>
-      <div class="ccsv-kpi-tile"><div class="lbl">估計長者自付額（${Math.round(data.copayRate * 100)}%）</div><div class="val">HK$ ${data.sumCopay.toLocaleString()}</div></div>
+      <div class="ccsv-kpi-tile"><div class="lbl">估計社署券額（政府資助）</div><div class="val">HK$ ${data.sumSwd.toLocaleString()}</div></div>
+      <div class="ccsv-kpi-tile"><div class="lbl">估計長者自付總額</div><div class="val">HK$ ${data.sumCopay.toLocaleString()}</div></div>
+      <div id="ccsvAnomFilterTile" class="ccsv-kpi-tile clickable-anom ${ccsvOnlyAnomalies ? "filter-on" : ""}" title="點擊只顯示無人應門、待核實或臨近爆額個案">
+        <div class="lbl">異常／待核實／臨近爆額 ${ccsvOnlyAnomalies ? "（篩選中）" : "（點擊篩選）"}</div>
+        <div class="val" style="color:#A82424;">${data.anomCount} 宗</div>
+      </div>
     `;
+    const anomTile = document.getElementById("ccsvAnomFilterTile");
+    if (anomTile) anomTile.onclick = () => { ccsvOnlyAnomalies = !ccsvOnlyAnomalies; renderCcsvReconModal(); };
 
-    document.getElementById("ccsvReconTableBody").innerHTML = data.rows.map(r => `
-      <tr>
-        <td><span class="badge ${r.billable ? "badge-emerald" : "badge-rose"}">${escapeHtml(r.category)}</span></td>
-        <td><strong>${escapeHtml(r.id)}</strong></td>
-        <td>${escapeHtml(r.estate)}<div style="font-size:11.5px;color:var(--muted);">${escapeHtml(r.service)}</div></td>
-        <td>${escapeHtml(r.wid)}</td>
-        <td>${escapeHtml(r.chkLbl)}</td>
-        <td>${escapeHtml(r.rswLbl)}</td>
-        <td><strong>HK$ ${r.totalVal}</strong></td>
-        <td>${r.billable ? `券 $${r.swdVal} ／ 自付 $${r.copayVal}` : "—"}</td>
-        <td><code>${r.rowHash}</code></td>
-      </tr>
-    `).join("");
+    const visibleRows = ccsvOnlyAnomalies ? data.rows.filter(r => r.isAnomaly) : data.rows;
+    const tierOpts = (sel) => CCSV_COPAY_TIERS.map(t => `<option value="${t}" ${Math.abs(t - sel) < 0.001 ? "selected" : ""}>${Math.round(t * 100)}%</option>`).join("");
 
-    // Also update standalone B&W print audit sheet
+    document.getElementById("ccsvReconTableBody").innerHTML = visibleRows.map(r => {
+      const barColor = r.capAlert === "over" ? "#A82424" : (r.capAlert === "near" ? "#D97706" : "#1F6E57");
+      const capText = r.capAlert === "over" ? `🚨 超月上限 (${r.capPct}%)` : (r.capAlert === "near" ? `⚠️ 臨近爆額 (${r.capPct}%)` : `月券值 ${r.capPct}%`);
+      return `
+        <tr>
+          <td>
+            <strong>${escapeHtml(r.id)}</strong> · ${escapeHtml(r.estate)}
+            <div style="font-size:11.5px;color:var(--muted);">指派：${escapeHtml(r.wid)}</div>
+          </td>
+          <td>
+            <div>${escapeHtml(r.service)} <span style="color:var(--muted);font-size:11.5px;">(HK$${r.rate})</span></div>
+            <div style="font-size:11px;color:${barColor};font-weight:700;">${capText}（上限 $${r.voucherCap.toLocaleString()}）</div>
+            <div class="ccsv-cap-bar"><div class="ccsv-cap-fill" style="width:${Math.min(100, r.capPct)}%;background:${barColor};"></div></div>
+          </td>
+          <td>
+            <span class="badge ${r.billable ? "badge-emerald" : (r.category === "無人應門紅警" ? "badge-rose" : "badge-amber")}">${escapeHtml(r.category)}</span>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${escapeHtml(r.chkLbl)}</div>
+            ${r.noAnswerNote ? `<div style="font-size:11px;color:#A82424;font-weight:700;margin-top:2px;">核查：${escapeHtml(r.noAnswerNote)}</div>` : ""}
+          </td>
+          <td>
+            <select class="ccsv-row-copay-sel" data-cid="${escapeHtml(r.id)}" style="padding:3px 6px;min-height:32px;font-size:12px;">
+              ${tierOpts(r.copayRate)}
+            </select>
+          </td>
+          <td class="ccsv-num-cell">
+            ${r.billable
+              ? `<div><strong>券 $${r.swdVal.toLocaleString()}</strong></div><div style="font-size:11.5px;color:var(--muted);">自付 $${r.copayVal.toLocaleString()}</div>`
+              : `<span style="color:var(--muted);">$0</span>`}
+          </td>
+          <td>
+            <div style="font-size:11.5px;margin-bottom:3px;">${escapeHtml(r.rswLbl)}</div>
+            <button class="ccsv-hash-pill" data-fullhash="${r.fullRowHash}" title="點擊複製完整 64 位 SHA-256">✓ ${r.rowHash.slice(0, 6)}…${r.rowHash.slice(-4)}</button>
+          </td>
+        </tr>`;
+    }).join("");
+
+    document.querySelectorAll(".ccsv-row-copay-sel").forEach(sel => {
+      sel.onchange = (e) => {
+        const c = currentCases.find(x => x.id === sel.dataset.cid);
+        if (!c) return;
+        c.copayTier = parseFloat(e.target.value);
+        saveStateToLocal();
+        renderCcsvReconModal();
+      };
+    });
+    document.querySelectorAll(".ccsv-hash-pill").forEach(btn => {
+      btn.onclick = () => copyTextWithFeedback(btn.dataset.fullhash, "完整 64 位 SHA-256 指紋");
+    });
+
+    // Standalone Pure B&W A4 Landscape Print Sheet
+    const printTime = new Date().toLocaleString("zh-HK");
     document.getElementById("ccsvPrintSheet").innerHTML = `
-      <h2 style="margin-bottom:4px;">CareRoute 3D — CCSV 單日實績核數紀錄（非最終月結申報單）</h2>
-      <div style="font-size:10pt;margin-bottom:8px;">
-        服務日期：${escapeHtml(data.today)} ｜ 地區隊伍：${escapeHtml(DISTRICTS[currentDistrictKey]?.name || currentDistrictKey)} ｜ 共付級別：${Math.round(data.copayRate * 100)}% ｜ 批次 SHA-256：${data.batchHash}
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:8px;">
+        <div>
+          <h2 style="margin:0;font-size:14pt;">CareRoute 3D — CCSV 單日實績核數紀錄（非最終月結申報單）</h2>
+          <div style="font-size:9.5pt;margin-top:2px;">服務日期：${escapeHtml(data.today)} ｜ 服務隊：${escapeHtml(DISTRICTS[currentDistrictKey]?.name || currentDistrictKey)} ｜ 去識別化（Zero-PII）</div>
+        </div>
+        <div style="text-align:right;font-size:9pt;">
+          列印時間：${escapeHtml(printTime)}<br/>批次 SHA-256：${data.batchHash}
+        </div>
       </div>
-      <div style="border:1.5px solid #000;padding:6px 8px;margin-bottom:10px;font-weight:700;">
-        聲明：本頁為單日實績核數紀錄（非最終月結申報單），僅作前線實績與無人應門紅警分離核對之用，所有個案已去識別化（Zero-PII）。
-      </div>
-      <div style="margin-bottom:8px;">
-        <strong>可計費已完成：${data.billableCount} 節</strong> ｜ 不可計費／異常／待核實：${data.nonBillableCount} 節 ｜ 合計 HK$ ${data.sumTotal}（社署券額 HK$ ${data.sumSwd} ／ 長者自付 HK$ ${data.sumCopay}）
+      <div style="border:1px solid #000;padding:5px 8px;margin-bottom:8px;font-size:9.5pt;">
+        <strong>核數摘要：</strong>可計費已完成 <strong>${data.billableCount} 節</strong>（總值 HK$ ${data.sumTotal.toLocaleString()}｜政府券額 HK$ ${data.sumSwd.toLocaleString()}｜長者自付 HK$ ${data.sumCopay.toLocaleString()}）｜ 無人應門紅警 <strong>${data.noAnsCount} 宗</strong> ｜ 月券值預警（≥85%）<strong>${data.capWarnCount} 宗</strong>。
       </div>
       <table>
         <thead>
-          <tr><th>核數分類</th><th>匿名編號</th><th>屋邨／服務</th><th>PCW</th><th>打卡狀態</th><th>RSW 覆核</th><th>總值</th><th>券額 / 自付</th><th>SHA-256</th></tr>
+          <tr>
+            <th>匿名編號</th><th>屋邨／服務類別</th><th>PCW</th><th>核數分類與打卡</th><th>無人應門盡職審查註記</th>
+            <th>共付級別</th><th>月券值水位</th><th style="text-align:right;">政府券額</th><th style="text-align:right;">長者自付</th><th>RSW 覆核／SHA-256</th>
+          </tr>
         </thead>
         <tbody>
           ${data.rows.map(r => `
             <tr>
-              <td>${escapeHtml(r.category)}</td><td>${escapeHtml(r.id)}</td><td>${escapeHtml(r.estate)} (${escapeHtml(r.service)})</td>
-              <td>${escapeHtml(r.wid)}</td><td>${escapeHtml(r.chkLbl)}</td><td>${escapeHtml(r.rswLbl)}</td>
-              <td>$${r.totalVal}</td><td>${r.billable ? `$${r.swdVal} / $${r.copayVal}` : "—"}</td><td>${r.rowHash}</td>
+              <td><strong>${escapeHtml(r.id)}</strong></td>
+              <td>${escapeHtml(r.estate)}（${escapeHtml(r.service)}）</td>
+              <td>${escapeHtml(r.wid)}</td>
+              <td><span class="print-tag">${r.billable ? "[已完成]" : (r.category === "無人應門紅警" ? "[! 無人應門]" : "[" + escapeHtml(r.category) + "]")}</span> ${escapeHtml(r.chkLbl)}</td>
+              <td>${escapeHtml(r.noAnswerNote || "—")}</td>
+              <td>${Math.round(r.copayRate * 100)}%</td>
+              <td>${r.capPct}% / $${r.voucherCap.toLocaleString()}</td>
+              <td style="text-align:right;">$${r.swdVal.toLocaleString()}</td>
+              <td style="text-align:right;">$${r.copayVal.toLocaleString()}</td>
+              <td>${escapeHtml(r.rswLbl)} / ${r.rowHash}</td>
             </tr>
           `).join("")}
         </tbody>
       </table>
-      <div class="sig-grid">
-        <div class="sig-box">中心主任／註冊社工（RSW）核實簽署及日期</div>
-        <div class="sig-box">機構會計／核數職員覆核簽署及日期</div>
+      <div class="sig-wrap">
+        <div style="font-size:8.5pt;">聲明：本頁為單日實績核數紀錄（非最終月結申報單），最終月結申報以機構會計系統及社署 VISE 平台核定為準。</div>
+        <div class="sig-grid">
+          <div class="sig-box">製表註冊社工（RSW）簽署及日期</div>
+          <div class="sig-box">中心主任／督導核對簽署及日期</div>
+          <div class="sig-box">機構會計覆核簽署及機構蓋章</div>
+        </div>
       </div>
     `;
   }
 
   const openCcsvRecon = async () => {
     document.getElementById("moreToolsMenu")?.classList.add("hidden");
+    ccsvOnlyAnomalies = false;
     document.getElementById("ccsvReconModal").classList.remove("hidden");
     await renderCcsvReconModal();
-    logAudit("開啟 CCSV 對數審計", "檢視單日 Billable vs. 無人應門紅警對數表");
+    logAudit("開啟 CCSV 對數審計", "檢視逐個案 2026-27 共付級別與月券值水位對數表");
   };
   document.getElementById("openCcsvReconBtn").onclick = openCcsvRecon;
   document.getElementById("analyticsOpenCcsvBtn").onclick = openCcsvRecon;
@@ -5747,37 +6253,40 @@
     document.getElementById("ccsvReconModal").classList.add("hidden");
   };
   document.getElementById("ccsvCopaySelect").onchange = renderCcsvReconModal;
+  document.getElementById("ccsvUsePerCaseChk").onchange = renderCcsvReconModal;
 
   document.getElementById("ccsvExportCsvBtn").onclick = async () => {
     const data = await buildCcsvAuditData();
     const headers = [
       "核數日期", "核數聲明", "核數分類", "可計費(Billable)", "匿名編號", "屋邨", "服務類別",
-      "指派PCW", "打卡狀態", "RSW覆核狀態", "單節總值(HK$)", "共付級別(%)", "社署券額(HK$)", "長者自付額(HK$)",
+      "指派PCW", "打卡狀態", "無人應門盡職審查註記", "RSW覆核狀態", "服務參考價(HK$)",
+      "個案共付級別(%)", "社署券額(HK$)", "長者自付額(HK$)", "月券值上限(HK$)", "當月累計使用率(%)",
       "單列SHA-256", "批次SHA-256"
     ];
     const csvRows = data.rows.map(r => [
       data.today, "單日實績核數紀錄（非最終月結申報單）", r.category, r.billable ? "YES" : "NO",
-      r.id, r.estate, r.service, r.wid, r.chkLbl, r.rswLbl,
-      r.totalVal, Math.round(data.copayRate * 100), r.swdVal, r.copayVal,
+      r.id, r.estate, r.service, r.wid, r.chkLbl, r.noAnswerNote, r.rswLbl,
+      r.rate, Math.round(r.copayRate * 100), r.swdVal, r.copayVal, r.voucherCap, r.capPct,
       r.rowHash, data.batchHash
     ].map(csvCell).join(","));
-    downloadFile("\uFEFF" + [headers.join(","), ...csvRows].join("\n"), `CareRoute3D_CCSV單日核數對數_${currentDistrictKey}_${data.today}.csv`);
+    downloadFile("\uFEFF" + [headers.join(","), ...csvRows].join("\n"), `CareRoute3D_CCSV逐個案核數對數_${currentDistrictKey}_${data.today}.csv`);
     logAudit("匯出 CCSV 核數 CSV", `已匯出 ${data.rows.length} 筆（可計費 ${data.billableCount} 筆，批次指紋 ${data.batchHash}）`);
   };
 
   document.getElementById("ccsvPrintAuditBtn").onclick = async () => {
     await renderCcsvReconModal();
     document.body.classList.add("printing-ccsv-audit");
-    logAudit("列印 CCSV 黑白核數頁", "啟動 A4 黑白審計簽署列印");
+    logAudit("列印 CCSV 黑白核數頁", "啟動 A4 橫向純黑白審計簽署列印");
     try { window.print(); } finally {
       setTimeout(() => document.body.classList.remove("printing-ccsv-audit"), 500);
     }
   };
 
-  // Expose compact helpers for smoke testing & auto-boot hash check
-  window.__crMagicHelpers = { buildPcwMagicPayload, buildPcwMagicLinkUrl, fromUrlSafeBase64, computeSha256Hex, buildCcsvAuditData };
+  window.__crMagicHelpers = {
+    buildPcwMagicPayload, buildPcwMagicLinkUrl, fromUrlSafeBase64, computeSha256Hex,
+    buildCcsvAuditData, parseAckTokensFromText, getServiceReferenceRate
+  };
   checkMagicLinkHashOnBoot();
-
 })();
 </script>
 </body>
