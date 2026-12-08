@@ -1735,7 +1735,7 @@
     <div class="modal-head">
       <div>
         <h2 style="color:var(--gold-bright);font-size:18px;">📥 一鍵貼上 PCW WhatsApp 交更回填（Zero-PII #cr_ack=）</h2>
-        <p style="font-size:12px;color:var(--muted);">直接貼上 PCW 發回 WhatsApp 群組嘅一整段交更訊息（支援一次貼上多位同事），系統自動驗證 SHA-256 並一鍵回寫全隊狀態，無需人手抄寫。</p>
+        <p style="font-size:12px;color:var(--muted);">直接貼上 PCW 發回 WhatsApp 群組嘅交更訊息（支援多段貼上）。SHA-256 驗證防甩字與手改；如前線已授權定位，會同步顯示本機 250 米屋邨圍欄布林結果（不存 GPS 座標）。</p>
       </div>
       <button id="closeAckImportBtn" class="btn-danger" style="padding:5px 12px;">✕</button>
     </div>
@@ -1766,6 +1766,11 @@
         </div>
       </div>
     </div>
+    <div id="pcwMagicWebviewBanner" class="hidden" style="background:#FFFBEB;border:2px solid #9A5B13;color:#78350F;border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:16px;font-weight:700;">
+      <div>📱 偵測到 WhatsApp／內置視窗：iOS 內置視窗可能無法播放粵語語音。請按右上角「⋯」改用 Safari／Chrome 開啟（語音僅作輔助，請同時核對紅警文字）。</div>
+      <button id="pcwCopyOpenBrowserBtn" style="margin-top:8px;min-height:42px;padding:6px 12px;border-radius:8px;border:1.5px solid #9A5B13;background:#FFFFFF;color:#78350F;font-size:15px;font-weight:700;">📋 複製連結改用 Safari／Chrome 開啟</button>
+    </div>
+    <div id="pcwMagicVoiceHint" class="hidden" style="background:#FEF2F2;border:1.5px solid #A82424;color:#991B1B;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:15.5px;font-weight:700;"></div>
     <div id="pcwMagicExpiryBanner" class="pcw-magic-expired hidden"></div>
     <div id="pcwMagicStopsList"></div>
     <div class="pcw-magic-head" style="margin-top:14px;">
@@ -1822,7 +1827,7 @@
     </div>
     <div class="modal-body">
       <div class="ccsv-doc-header">
-        <strong>核數邊界聲明（單日實績核數紀錄・非最終月結申報單）：</strong>本表按社署 2026–27 年度 CCSV 6 級共同付款（5%–40%）與服務類別參考價作逐個案試算，硬性分離已完成可計費與無人應門紅警；最終申報金額以機構會計系統及社署 VISE 平台核定為準。
+        <strong>核數邊界與驗證定位聲明（零部署驗證版・非最終月結申報單）：</strong>本表按社署 2026–27 年度 CCSV 6 級共同付款（5%–40%）與服務類別參考價作逐個案試算。本機 SHA-256 僅用於驗證 WhatsApp 回報完整性（防甩字與手改，不含伺服器時間戳）；打卡時如獲前線授權，系統會於本機計算 250 米屋邨圍欄布林核實（不儲存 GPS 座標）。正式商業試點版可接駁雲端伺服器時間戳與社署合規審計日誌；最終月結申報以機構會計系統及社署 VISE 平台為準。
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px;padding:10px 14px;background:var(--surface-alt);border:1px solid var(--border);border-radius:9px;">
         <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
@@ -5596,18 +5601,71 @@
     return new TextDecoder().decode(bytes);
   }
 
+  function isInAppWebView() {
+    const ua = (navigator && navigator.userAgent) ? navigator.userAgent : "";
+    const knownInApp = /WhatsApp|FBAN|FBAV|Instagram|Line\/|MicroMessenger|WeChat/i.test(ua);
+    const isIosWebView = /(iPhone|iPod|iPad).*AppleWebKit(?!.*Safari)/i.test(ua);
+    return knownInApp || isIosWebView;
+  }
+
+  function showVoiceHint(msg) {
+    const el = document.getElementById("pcwMagicVoiceHint");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    setTimeout(() => { if (el.textContent === msg) el.classList.add("hidden"); }, 6000);
+  }
+
   function speakCantoneseAlert(text) {
     try {
-      if (!window.speechSynthesis) return;
+      if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") {
+        showVoiceHint("⚠️ 此瀏覽器不支援粵語語音播報，請改用 Safari／Chrome 開啟，並直接閱讀紅警文字。");
+        return;
+      }
       window.speechSynthesis.cancel();
+      if (window.speechSynthesis.paused && window.speechSynthesis.resume) window.speechSynthesis.resume();
       const u = new SpeechSynthesisUtterance(text);
       const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-      const hkVoice = voices.find(v => /zh[-_]HK/i.test(v.lang)) || voices.find(v => /zh/i.test(v.lang));
-      if (hkVoice) u.voice = hkVoice;
+      const hkVoice = voices.find(v => /zh[-_]HK/i.test(v.lang));
+      const zhVoice = hkVoice || voices.find(v => /zh/i.test(v.lang));
+      if (zhVoice) u.voice = zhVoice;
       u.lang = "zh-HK";
       u.rate = 0.88;
+      u.onerror = () => showVoiceHint("⚠️ 內置視窗未能播放粵語語音，請改用 Safari／Chrome 開啟（語音僅作輔助）。");
+      if (!hkVoice && isInAppWebView()) {
+        showVoiceHint("ℹ️ WhatsApp 內置視窗對粵語語音支援有限，如無聲請改用 Safari／Chrome 開啟。");
+      }
       window.speechSynthesis.speak(u);
-    } catch (e) {}
+    } catch (e) {
+      showVoiceHint("⚠️ 無法啟動語音播報，請直接閱讀紅警大字提示。");
+    }
+  }
+
+  // Zero-PII local 250m estate geofence check: returns "Y" (<=250m), "N" (>250m), or "" (unavailable/denied)
+  // NEVER stores or transmits raw GPS coordinates.
+  function checkLocalEstateGeofence(targetLat, targetLng) {
+    return new Promise((resolve) => {
+      if (!navigator || !navigator.geolocation || isNaN(targetLat) || isNaN(targetLng)) {
+        return resolve("");
+      }
+      let settled = false;
+      const done = (val) => { if (!settled) { settled = true; resolve(val); } };
+      const timer = setTimeout(() => done(""), 2200);
+      try {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            clearTimeout(timer);
+            const distM = haversineMeters(pos.coords.latitude, pos.coords.longitude, targetLat, targetLng);
+            done(distM <= 250 ? "Y" : "N");
+          },
+          () => { clearTimeout(timer); done(""); },
+          { enableHighAccuracy: false, timeout: 2000, maximumAge: 60000 }
+        );
+      } catch (e) {
+        clearTimeout(timer);
+        done("");
+      }
+    });
   }
 
   function buildPcwMagicPayload(worker, activePlan) {
@@ -5694,7 +5752,8 @@
     const prevRec = activeMagicStatuses[cid] ? { ...activeMagicStatuses[cid] } : null;
     const now = new Date();
     const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-    activeMagicStatuses[cid] = { status: act, at: hhmm, note: note || "" };
+    const existingGeo = prevRec?.geo || "";
+    activeMagicStatuses[cid] = { status: act, at: hhmm, note: note || "", geo: existingGeo };
     if (act === "done") expandedDoneStops.delete(cid);
     const localCase = currentCases.find(x => x.id === cid);
     if (localCase) {
@@ -5707,6 +5766,20 @@
     const lblMap = { arrived: "已到步", done: "已完成", noanswer: "無人應門紅警" };
     showMagicUndoToast(`已記錄 ${hhmm} ${lblMap[act] || act}`, cid, prevRec, rerenderFn);
     rerenderFn();
+
+    // Non-blocking Zero-PII 250m local geofence verification (stores only Y/N boolean, never GPS coords)
+    const stopArr = (activeMagicPayload?.s || []).find(st => st[0] === cid);
+    if (stopArr && (act === "arrived" || act === "done" || act === "noanswer")) {
+      checkLocalEstateGeofence(parseFloat(stopArr[6]), parseFloat(stopArr[7])).then((geoFlag) => {
+        if (!geoFlag || !activeMagicStatuses[cid] || activeMagicStatuses[cid].status !== act) return;
+        activeMagicStatuses[cid].geo = geoFlag;
+        if (localCase) {
+          localCase.geoVerified = geoFlag;
+          saveStateToLocal();
+        }
+        rerenderFn();
+      });
+    }
   }
 
   function renderMagicOverlay(payload, isPreview = false) {
@@ -5724,7 +5797,16 @@
     const today = getTodayIsoLocal();
     const isExpired = Boolean(payload.d && payload.d !== today);
     document.getElementById("pcwMagicOverlayTitle").textContent = `${payload.l || payload.w}`;
-    document.getElementById("pcwMagicOverlaySub").textContent = `日期：${payload.d || today} ｜ 共 ${(payload.s || []).length} 站 ｜ 零私隱`;
+    document.getElementById("pcwMagicOverlaySub").textContent = `日期：${payload.d || today} ｜ 共 ${(payload.s || []).length} 站 ｜ 零私隱（語音僅作輔助）`;
+    const wvBanner = document.getElementById("pcwMagicWebviewBanner");
+    if (wvBanner) wvBanner.classList.toggle("hidden", !isInAppWebView());
+    const cpBrowserBtn = document.getElementById("pcwCopyOpenBrowserBtn");
+    if (cpBrowserBtn) {
+      cpBrowserBtn.onclick = () => {
+        copyTextWithFeedback(window.location.href, "交接卡連結");
+        showVoiceHint("✅ 已複製連結！請打開 Safari 或 Chrome 貼上網址即可順暢使用粵語語音。");
+      };
+    }
 
     const expEl = document.getElementById("pcwMagicExpiryBanner");
     if (isExpired) {
@@ -5865,8 +5947,10 @@
       const stCode = rec?.status || "";
       const stAt = rec?.at || "";
       const note = rec?.note || "";
-      ackRows.push([cid, stCode, stAt, note.slice(0, 28)]);
-      return `${i + 1}. ${cid} ${st[1]} · ${stCode ? (stMap[stCode] + " " + stAt) : "⏳未打卡"}${note ? "（" + note + "）" : ""}`;
+      const geo = rec?.geo || "";
+      const geoTxt = geo === "Y" ? " [屋邨≤250m]" : (geo === "N" ? " [距離>250m]" : "");
+      ackRows.push([cid, stCode, stAt, note.slice(0, 28), geo]);
+      return `${i + 1}. ${cid} ${st[1]} · ${stCode ? (stMap[stCode] + " " + stAt + geoTxt) : "⏳未打卡"}${note ? "（" + note + "）" : ""}`;
     });
     const sigBase = `${p.d}|${p.w}|${JSON.stringify(ackRows)}`;
     const fullHash = await computeSha256Hex(sigBase);
@@ -5933,7 +6017,7 @@
             </div>
           </div>
           <div style="font-size:12.5px;display:flex;flex-direction:column;gap:4px;">
-            ${b.r.map(row => `<div><strong>${escapeHtml(row[0])}</strong>：${stLbl[row[1]] || row[1]} ${row[2] ? "(" + escapeHtml(row[2]) + ")" : ""} ${row[3] ? `<span style="color:var(--rose);font-weight:700;">— ${escapeHtml(row[3])}</span>` : ""}</div>`).join("")}
+            ${b.r.map(row => `<div><strong>${escapeHtml(row[0])}</strong>：${stLbl[row[1]] || row[1]} ${row[2] ? "(" + escapeHtml(row[2]) + ")" : ""} ${row[4] === "Y" ? `<span class="badge badge-emerald">📍 屋邨≤250m</span>` : (row[4] === "N" ? `<span class="badge badge-rose">⚠️ 距離>250m</span>` : `<span style="font-size:11px;color:var(--muted);">⚪ 手動打卡</span>`)} ${row[3] ? `<span style="color:var(--rose);font-weight:700;">— ${escapeHtml(row[3])}</span>` : ""}</div>`).join("")}
           </div>
         </div>`;
     }).join("");
@@ -5954,12 +6038,13 @@
   document.getElementById("ackApplyAllBtn").onclick = () => {
     let updated = 0, anomalies = 0;
     parsedAckBatches.forEach(b => {
-      b.r.forEach(([cid, st, at, note]) => {
+      b.r.forEach(([cid, st, at, note, geo]) => {
         const c = currentCases.find(x => x.id === cid);
         if (!c || !st) return;
         c.visitStatus = st;
         c.visitStatusTime = at || "";
         if (note) c.noAnswerNote = note;
+        if (geo) c.geoVerified = geo;
         if (st === "noanswer") anomalies++;
         updated++;
       });
@@ -6102,9 +6187,10 @@
       const rswLbl = c.rswVerified ? `已覆核 (${c.rswVerifiedAt || today})` : "待核實";
       const rowSigInput = `${today}|${c.id}|${wid}|${billable ? "B" : "NB"}|${copayRate}|${totalVal}|${chkLbl}|${c.noAnswerNote || ""}`;
       const fullRowHash = (await computeSha256Hex(rowSigInput)).toUpperCase();
+      const geoLbl = c.geoVerified === "Y" ? "屋邨≤250m" : (c.geoVerified === "N" ? "距離>250m" : "純手動打卡");
       rows.push({
         id: c.id, estate: c.estate, service: c.service, wid, category, billable, isAnomaly,
-        chkLbl, noAnswerNote: c.noAnswerNote || "", rswLbl, rate, copayRate,
+        chkLbl, geoVerified: c.geoVerified || "", geoLbl, noAnswerNote: c.noAnswerNote || "", rswLbl, rate, copayRate,
         totalVal, swdVal, copayVal, voucherCap: c.voucherCap, projectedMonthUsed, capPct, capAlert,
         rowHash: fullRowHash.slice(0, 12), fullRowHash
       });
@@ -6158,7 +6244,7 @@
           </td>
           <td>
             <span class="badge ${r.billable ? "badge-emerald" : (r.category === "無人應門紅警" ? "badge-rose" : "badge-amber")}">${escapeHtml(r.category)}</span>
-            <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${escapeHtml(r.chkLbl)}</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${escapeHtml(r.chkLbl)} · <span style="color:${r.geoVerified === "Y" ? "var(--emerald)" : (r.geoVerified === "N" ? "#A82424" : "var(--muted)")};font-weight:600;">${escapeHtml(r.geoLbl)}</span></div>
             ${r.noAnswerNote ? `<div style="font-size:11px;color:#A82424;font-weight:700;margin-top:2px;">核查：${escapeHtml(r.noAnswerNote)}</div>` : ""}
           </td>
           <td>
@@ -6231,7 +6317,7 @@
         </tbody>
       </table>
       <div class="sig-wrap">
-        <div style="font-size:8.5pt;">聲明：本頁為單日實績核數紀錄（非最終月結申報單），最終月結申報以機構會計系統及社署 VISE 平台核定為準。</div>
+        <div style="font-size:8.5pt;">聲明：本頁為零部署驗證版之單日實績核數紀錄（非最終月結申報單）。SHA-256 僅防回報甩字與手改（不含雲端伺服器時間戳）；正式商業試點版可接駁雲端時間戳與機構審計日誌，最終申報以機構會計系統及社署 VISE 平台為準。</div>
         <div class="sig-grid">
           <div class="sig-box">製表註冊社工（RSW）簽署及日期</div>
           <div class="sig-box">中心主任／督導核對簽署及日期</div>
@@ -6294,6 +6380,7 @@
       homeCases.slice(0, 4).forEach((c, idx) => {
         c.visitStatus = "done";
         c.visitStatusTime = ["09:45", "10:20", "11:15", "12:05"][idx] || "11:30";
+        c.geoVerified = idx < 3 ? "Y" : "";
         c.rswVerified = true;
         c.rswVerifiedAt = "08:30";
       });
