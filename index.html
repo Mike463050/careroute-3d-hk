@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <!-- MapLibre GL JS v4.7.1 is lazy-loaded on demand when 3D view is enabled -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
   <style>
     :root {
       --bg: #0B0D10;
@@ -157,7 +157,7 @@
       margin-bottom: 18px;
     }
     .alert-board-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-    .alert-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 12px; }
+    .alert-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); gap: 12px; }
     .alert-item {
       background: var(--surface-alt);
       border: 1px solid rgba(255, 255, 255, 0.06);
@@ -1057,6 +1057,22 @@
       #ccsvPrintSheet .sig-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 10px; }
       #ccsvPrintSheet .sig-box { border-top: 1px solid #000; padding-top: 5px; margin-top: 32px; font-size: 9.5pt; }
     }
+    /* === Ship Now Mobile & WCAG Touch Hygiene Patch === */
+    .badge, .layers-drawer-title { font-size: 12px; line-height: 1.35; }
+    .stop-num { width: 26px; height: 26px; font-size: 12px; }
+    @media (max-width: 640px) {
+      html, body { overflow-x: clip; }
+      .checkin-btn, .nav-tab, .worker-pill, .ccsv-hash-pill, .restore-paused-btn, .transit-link {
+        min-height: 44px; min-width: 44px; padding: 10px 12px; font-size: 13px;
+      }
+    }
+    @media (max-width: 600px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .kpi-card { padding: 12px; }
+    }
+    @media (max-width: 375px) {
+      .kpi-value { font-size: 22px; }
+    }
   </style>
 </head>
 <body>
@@ -1644,7 +1660,7 @@
       </div>
       <div class="auth-field">
         <label>密碼</label>
-        <input type="password" id="loginPass" placeholder="輸入密碼（示範密碼：care2026）" value="care2026" />
+        <input type="password" id="loginPass" placeholder="請輸入機構密碼" value="" autocomplete="current-password" />
       </div>
       <div id="loginMsg" class="auth-msg" style="color:var(--rose);"></div>
       <button id="loginSubmitBtn" class="btn-primary" style="width:100%;padding:10px;font-size:14px;margin-bottom:10px;">🔑 登入 CareRoute 3D 系統</button>
@@ -2207,17 +2223,17 @@
         { id: "PCW-D", label: "PCW-D（女 · 精神/認知）", gender: "F", color: "#7c3aed", start: { estate: "翠屏南邨服務中心", lat: 22.3136, lng: 114.2305, elev: 22 }, sick: false }
       ],
       cases: [
-        { id: "KT-001", estate: "順天邨 天權樓", lat: 22.3264, lng: 114.2268, elev: 112, liftAccess: true, service: "個人照顧（沖涼）", slot: "AM", duration: 45, genderPref: "F", continuity: "高", careNotes: "思覺失調及焦慮病史，切忌未經同意翻動其物件。" },
+        { id: "KT-001", preferredWorker: "PCW-B", estate: "順天邨 天權樓", lat: 22.3264, lng: 114.2268, elev: 112, liftAccess: true, service: "個人照顧（沖涼）", slot: "AM", duration: 45, genderPref: "F", continuity: "高", careNotes: "思覺失調及焦慮病史，切忌未經同意翻動其物件。" },
         { id: "KT-002", estate: "牛頭角下邨 貴輝樓", lat: 22.3214, lng: 114.2148, elev: 12, liftAccess: true, service: "膳食送遞", slot: "AM", duration: 20, genderPref: "Any", continuity: "低", careNotes: "吞嚥困難，軟餐加凝固粉。" },
         { id: "KT-003", estate: "秀茂坪邨 秀明樓", lat: 22.3198, lng: 114.2325, elev: 128, liftAccess: true, service: "復康運動", slot: "AM", duration: 45, genderPref: "Any", continuity: "中", careNotes: "中風輪椅個案，高跌倒風險。" },
         { id: "KT-004", estate: "翠屏北邨 翠柏樓", lat: 22.3168, lng: 114.2312, elev: 45, liftAccess: true, service: "個人照顧（沖涼）", slot: "AM", duration: 45, genderPref: "F", continuity: "中", careNotes: "一般沖涼協助。" },
-        { id: "KT-005", estate: "寶達邨 達喜樓", lat: 22.3186, lng: 114.2368, elev: 155, liftAccess: false, service: "認知障礙支援", slot: "AM", duration: 60, genderPref: "F", continuity: "高", careNotes: "認知障礙症有遊走風險，離開前務必關好門鎖與爐火。" },
+        { id: "KT-005", preferredWorker: "PCW-B", estate: "寶達邨 達喜樓", lat: 22.3186, lng: 114.2368, elev: 155, liftAccess: false, service: "認知障礙支援", slot: "AM", duration: 60, genderPref: "F", continuity: "高", careNotes: "認知障礙症有遊走風險，離開前務必關好門鎖與爐火。" },
         { id: "KT-006", estate: "坪石邨 藍石樓", lat: 22.3324, lng: 114.2092, elev: 24, liftAccess: true, service: "家居清潔", slot: "AM", duration: 45, genderPref: "Any", continuity: "低", careNotes: "一般家居清潔。" },
         { id: "KT-007", estate: "順利邨 利康樓", lat: 22.3312, lng: 114.2264, elev: 132, liftAccess: false, service: "膳食送遞", slot: "AM", duration: 20, genderPref: "Any", continuity: "低", careNotes: "糖尿病餐。" },
-        { id: "KT-008", estate: "樂華南邨 奐華樓", lat: 22.3212, lng: 114.2215, elev: 62, liftAccess: false, service: "個人照顧（沖涼）", slot: "AM", duration: 45, genderPref: "F", continuity: "高", careNotes: "獨居長者偶有拒門傾向，先致電確認。" },
+        { id: "KT-008", preferredWorker: "PCW-A", estate: "樂華南邨 奐華樓", lat: 22.3212, lng: 114.2215, elev: 62, liftAccess: false, service: "個人照顧（沖涼）", slot: "AM", duration: 45, genderPref: "F", continuity: "高", careNotes: "獨居長者偶有拒門傾向，先致電確認。" },
         { id: "KT-009", estate: "秀茂坪南邨 秀旺樓", lat: 22.3174, lng: 114.2338, elev: 118, liftAccess: true, service: "復康運動", slot: "AM", duration: 45, genderPref: "Any", continuity: "中", careNotes: "一般復康運動。" },
         { id: "KT-010", estate: "啟業邨 啟賢樓", lat: 22.3292, lng: 114.2098, elev: 8, liftAccess: true, service: "膳食送遞", slot: "AM", duration: 20, genderPref: "Any", continuity: "低", careNotes: "一般午膳送遞。" },
-        { id: "KT-011", estate: "順安邨 安逸樓", lat: 22.3278, lng: 114.2275, elev: 118, liftAccess: true, service: "個人照顧（沖涼）", slot: "PM", duration: 45, genderPref: "F", continuity: "高", careNotes: "抑鬱情緒低落，探訪時多加關懷傾聽。" },
+        { id: "KT-011", preferredWorker: "PCW-B", estate: "順安邨 安逸樓", lat: 22.3278, lng: 114.2275, elev: 118, liftAccess: true, service: "個人照顧（沖涼）", slot: "PM", duration: 45, genderPref: "F", continuity: "高", careNotes: "抑鬱情緒低落，探訪時多加關懷傾聽。" },
         { id: "KT-012", estate: "牛頭角上邨 常泰樓", lat: 22.3188, lng: 114.2178, elev: 26, liftAccess: true, service: "認知障礙支援", slot: "PM", duration: 60, genderPref: "F", continuity: "高", careNotes: "認知障礙症，用短句溝通。" },
         { id: "KT-ACT1", estate: "🏛️ 翠屏南邨服務中心（返中心帶活動）", lat: 22.3136, lng: 114.2305, elev: 22, liftAccess: true, service: "中心小組（長者防跌健體操）", slot: "AM", duration: 60, twStart: 630, twEnd: 690, fixedTime: true, isCentreActivity: true, preferredWorker: "PCW-A", genderPref: "F", continuity: "高", careNotes: "固定時段 10:30–11:30 必須返回中心帶領防跌健體小組，留意參加者血壓與跌倒風險。" },
         { id: "KT-ACT2", estate: "🏛️ 翠屏南邨服務中心（返中心帶活動）", lat: 22.3136, lng: 114.2305, elev: 22, liftAccess: true, service: "中心活動（認知障礙懷緬小組）", slot: "PM", duration: 60, twStart: 870, twEnd: 930, fixedTime: true, isCentreActivity: true, preferredWorker: "PCW-D", genderPref: "F", continuity: "高", careNotes: "固定時段 14:30–15:30 必須返回中心帶領認知障礙症懷緬小組。" }
@@ -2560,10 +2576,15 @@
     return { assignments, metrics: evaluatePlan(assignments, workers, prioritizeBarrierFree) };
   }
 
-  function twoOptSlot(startPoint, slotStops, prioritizeBarrierFree) {
-    if (slotStops.length <= 2) return slotStops;
+  function twoOptSlot(startPoint, slotStops, prioritizeBarrierFree, endPoint = null) {
+    if (slotStops.length <= 1) return slotStops;
     let route = [...slotStops];
-    const routeCost = (r) => { let cost = 0, prev = startPoint; for (const s of r) { cost += calc3DWalk(prev, s, prioritizeBarrierFree).minutes; prev = s; } return cost; };
+    const routeCost = (r) => {
+      let cost = 0, prev = startPoint;
+      for (const s of r) { cost += calc3DWalk(prev, s, prioritizeBarrierFree).minutes; prev = s; }
+      if (endPoint && r.length > 0) cost += calc3DWalk(prev, endPoint, prioritizeBarrierFree).minutes;
+      return cost;
+    };
     let bestCost = routeCost(route), improved = true, guard = 0;
     while (improved && guard < 40) {
       improved = false; guard++;
@@ -2581,8 +2602,8 @@
   function calcSwitchPenalty(workerId, c, switchPenalty, activeIds) {
     if (!c.preferredWorker || c.preferredWorker === workerId || !activeIds.has(c.preferredWorker)) return 0;
     if (c.continuity === "高") return switchPenalty * 2;
-    if (c.continuity === "中") return switchPenalty;
-    return switchPenalty * 0.5;
+    if (c.continuity === "中") return switchPenalty * 0.25;
+    return 0;
   }
 
   function routeObjective(worker, stops, prioritizeBarrierFree, switchPenalty, activeIds) {
@@ -2685,36 +2706,10 @@
       }
     });
 
-    let swapped = true, swapIter = 0;
-    while (swapped && swapIter < 25) {
-      swapped = false; swapIter++;
-      for (let a = 0; a < activeWorkers.length; a++) {
-        for (let b = a + 1; b < activeWorkers.length; b++) {
-          const wa = activeWorkers[a], wb = activeWorkers[b];
-          const listA = assignments[wa.id], listB = assignments[wb.id];
-          const baseCost = routeObjective(wa, listA, prioritizeBarrierFree, switchPenalty, activeIds) + routeObjective(wb, listB, prioritizeBarrierFree, switchPenalty, activeIds);
-          for (let i = 0; i < listA.length; i++) {
-            for (let j = 0; j < listB.length; j++) {
-              const ca = listA[i], cb = listB[j];
-              if (ca.slot !== cb.slot || !isWorkerEligible(wa, cb, enforceGender) || !isWorkerEligible(wb, ca, enforceGender)) continue;
-              if (ca.manualWorker || cb.manualWorker) continue;
-              if (lockHighContinuity && ((ca.continuity === "高" && ca.preferredWorker === wa.id) || (cb.continuity === "高" && cb.preferredWorker === wb.id))) continue;
-              const newA = [...listA], newB = [...listB]; newA[i] = cb; newB[j] = ca;
-              if (routeObjective(wa, newA, prioritizeBarrierFree, switchPenalty, activeIds) + routeObjective(wb, newB, prioritizeBarrierFree, switchPenalty, activeIds) + 0.2 < baseCost) {
-                assignments[wa.id] = newA; assignments[wb.id] = newB; swapped = true; break;
-              }
-            }
-            if (swapped) break;
-          }
-        }
-      }
-    }
-
-    function orderWithFixedCentre(startPt, slotStops, baseStartMin) {
+    function orderWithFixedCentre(startPt, slotStops, baseStartMin, endPt = null) {
       const fixed = slotStops.filter(c => c.fixedTime).sort((a, b) => (a.twStart || 0) - (b.twStart || 0));
-      const flex = twoOptSlot(startPt, slotStops.filter(c => !c.fixedTime), prioritizeBarrierFree);
+      const flex = twoOptSlot(startPt, slotStops.filter(c => !c.fixedTime), prioritizeBarrierFree, fixed.length === 0 ? endPt : null);
       if (fixed.length === 0) return flex;
-      // Place flex stops that fit before the fixed centre activity, then the fixed activity, then remaining flex stops
       const before = [], after = [];
       let clk = baseStartMin, prev = startPt;
       const firstFixedStart = fixed[0].twStart || (baseStartMin + 90);
@@ -2729,14 +2724,77 @@
           after.push(c);
         }
       });
-      return [...before, ...fixed, ...after];
+      const optBefore = twoOptSlot(startPt, before, prioritizeBarrierFree, fixed[0]);
+      const optAfter = twoOptSlot(fixed[fixed.length - 1], after, prioritizeBarrierFree, endPt);
+      return [...optBefore, ...fixed, ...optAfter];
     }
 
-    activeWorkers.forEach(w => {
-      const am = orderWithFixedCentre(w.start, assignments[w.id].filter(c => c.slot === "AM"), 540);
-      const pm = orderWithFixedCentre(am.length > 0 ? am[am.length - 1] : w.start, assignments[w.id].filter(c => c.slot === "PM"), 810);
-      assignments[w.id] = [...am, ...pm];
-    });
+    function orderWorkerStops(w, list) {
+      const amRaw = list.filter(c => c.slot === "AM");
+      const pmRaw = list.filter(c => c.slot === "PM");
+      const pmAnchor = pmRaw.find(c => c.fixedTime) || pmRaw[0] || null;
+      const am = orderWithFixedCentre(w.start, amRaw, 540, pmAnchor);
+      const pm = orderWithFixedCentre(am.length > 0 ? am[am.length - 1] : w.start, pmRaw, 810, null);
+      return [...am, ...pm];
+    }
+
+    function isLockedStop(c, workerId) {
+      if (c.manualWorker || c.fixedTime) return true;
+      return Boolean(lockHighContinuity && c.continuity === "高" && c.preferredWorker === workerId);
+    }
+
+    function workerEvalCost(w, list) {
+      const ordered = orderWorkerStops(w, list);
+      const overload = Math.max(0, ordered.length - (targetPerWorker + 1)) * 18;
+      return routeObjective(w, ordered, prioritizeBarrierFree, switchPenalty, activeIds) + overload;
+    }
+
+    activeWorkers.forEach(w => { assignments[w.id] = orderWorkerStops(w, assignments[w.id]); });
+
+    let improved = true, iter = 0;
+    while (improved && iter < 30) {
+      improved = false; iter++;
+      for (let a = 0; a < activeWorkers.length && !improved; a++) {
+        for (let b = a + 1; b < activeWorkers.length && !improved; b++) {
+          const wa = activeWorkers[a], wb = activeWorkers[b];
+          const listA = assignments[wa.id], listB = assignments[wb.id];
+          const baseCost = workerEvalCost(wa, listA) + workerEvalCost(wb, listB);
+          for (let i = 0; i < listA.length && !improved; i++) {
+            for (let j = 0; j < listB.length && !improved; j++) {
+              const ca = listA[i], cb = listB[j];
+              if (ca.slot !== cb.slot || !isWorkerEligible(wa, cb, enforceGender) || !isWorkerEligible(wb, ca, enforceGender)) continue;
+              if (isLockedStop(ca, wa.id) || isLockedStop(cb, wb.id)) continue;
+              const newA = [...listA], newB = [...listB]; newA[i] = cb; newB[j] = ca;
+              if (workerEvalCost(wa, newA) + workerEvalCost(wb, newB) + 0.1 < baseCost) {
+                assignments[wa.id] = orderWorkerStops(wa, newA);
+                assignments[wb.id] = orderWorkerStops(wb, newB);
+                improved = true;
+              }
+            }
+          }
+        }
+      }
+      for (let a = 0; a < activeWorkers.length && !improved; a++) {
+        for (let b = 0; b < activeWorkers.length && !improved; b++) {
+          if (a === b) continue;
+          const wa = activeWorkers[a], wb = activeWorkers[b];
+          const listA = assignments[wa.id], listB = assignments[wb.id];
+          if (listA.length <= 1) continue;
+          const baseCost = workerEvalCost(wa, listA) + workerEvalCost(wb, listB);
+          for (let i = 0; i < listA.length && !improved; i++) {
+            const ca = listA[i];
+            if (isLockedStop(ca, wa.id) || !isWorkerEligible(wb, ca, enforceGender)) continue;
+            const newA = listA.filter((_, idx) => idx !== i);
+            const newB = [...listB, ca];
+            if (workerEvalCost(wa, newA) + workerEvalCost(wb, newB) + 0.1 < baseCost) {
+              assignments[wa.id] = orderWorkerStops(wa, newA);
+              assignments[wb.id] = orderWorkerStops(wb, newB);
+              improved = true;
+            }
+          }
+        }
+      }
+    }
     return { assignments, unassigned, metrics: evaluatePlan(assignments, workers, prioritizeBarrierFree) };
   }
 
@@ -3111,7 +3169,8 @@
         const ring = alerts.length > 0 ? "box-shadow:0 0 0 3px #e11d48,0 4px 12px rgba(0,0,0,0.7);" : "box-shadow:0 4px 12px rgba(0,0,0,0.65);";
         const el = document.createElement("div");
         el.style.cssText = "display:flex;align-items:center;gap:5px;cursor:pointer;z-index:30;pointer-events:auto;";
-        el.innerHTML = `<div style="background:${w.color};color:#fff;width:28px;height:28px;border-radius:50%;border:2px solid #fff;${ring}display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;flex-shrink:0;">${idx + 1}</div>` +
+        const safeColor = /^#[0-9a-fA-F]{3,8}$/.test(String(w.color || "")) ? w.color : "#334155";
+        el.innerHTML = `<div style="background:${safeColor};color:#fff;width:28px;height:28px;border-radius:50%;border:2px solid #fff;${ring}display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;flex-shrink:0;">${idx + 1}</div>` +
           `<div style="background:rgba(11,13,16,0.88);color:var(--text);border:1px solid #C9A86A;border-radius:5px;padding:2px 6px;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,0.6);">${escapeHtml(s.estate)}</div>`;
         el.title = `${s.id} · ${s.estate}（點擊開啟浮動資料視窗）`;
         el.addEventListener("click", (ev) => {
@@ -3232,6 +3291,7 @@
   async function initOrShow3DMap() {
     const map2dEl = document.getElementById("map");
     const map3dEl = document.getElementById("map3d");
+    if (!map2dEl || !map3dEl) return;
     map2dEl.classList.toggle("hidden", is3DMapMode);
     map3dEl.classList.toggle("hidden", !is3DMapMode);
 
@@ -3246,7 +3306,7 @@
       const ok = await ensureMapLibreLoaded();
       if (!is3DMapMode) return;
       if (!ok || !window.maplibregl) {
-        map3dEl.innerHTML = `<div style="padding:40px;text-align:center;color:var(--gold-bright);">⚠️ 3D 引擎離線或載入逾時，請稍候重試，或直接開啟 <a href="https://3d.map.gov.hk/" target="_blank" style="color:var(--emerald);">香港 Open3Dhk 實景 3D 地圖</a>。</div>`;
+        map3dEl.innerHTML = `<div style="padding:40px;text-align:center;color:var(--gold-bright);">⚠️ 3D 引擎離線或載入逾時，請稍候重試，或直接開啟 <a href="https://3d.map.gov.hk/" target="_blank" rel="noopener noreferrer" style="color:var(--emerald);">香港 Open3Dhk 實景 3D 地圖</a>。</div>`;
         return;
       }
       map3dEl.innerHTML = "";
@@ -4753,8 +4813,8 @@
   }
 
   document.getElementById("exportEncryptedBtn").onclick = async () => {
-    const pwd = prompt("🔐 請設定機構加密密碼（建議至少 6 位，用於跨機還原至 OneDrive／另一部電腦）：", "care2026");
-    if (!pwd || pwd.trim().length < 4) return alert("已取消，或密碼長度不足 4 位。");
+    const pwd = prompt("🔐 請設定機構加密密碼（至少 8 位，用於跨機還原至 OneDrive／另一部電腦）：", "");
+    if (!pwd || pwd.trim().length < 8) return alert("已取消，或密碼長度不足 8 位。");
     try {
       const payload = {
         district: currentDistrictKey,
@@ -4788,7 +4848,7 @@
     if (!file) return;
     const reader = new FileReader();
     reader.onload = async (ev) => {
-      const pwd = prompt(`🔓 請輸入備份檔「${file.name}」的機構解密密碼：`, "care2026");
+      const pwd = prompt(`🔓 請輸入備份檔「${file.name}」的機構解密密碼：`, "");
       if (!pwd) { e.target.value = ""; return; }
       try {
         const plainJson = await decryptPayload(ev.target.result, pwd.trim());
@@ -5317,7 +5377,7 @@
     let users = [];
     try { users = JSON.parse(localStorage.getItem(AUTH_USERS_KEY) || "[]"); } catch (e) { users = []; }
     if (!Array.isArray(users) || users.length === 0) {
-      const defaultHash = await hashPassword("care2026");
+      const defaultHash = "__DEMO_QUICK_LOGIN_ONLY__";
       users = [
         { email: "rsw@careroute.hk", passHash: defaultHash, name: "陳姑娘 (RSW)", agency: "深水埗家居照顧及支援服務隊", role: "rsw", district: "ssp" },
         { email: "pcw@careroute.hk", passHash: defaultHash, name: "阿玲 (PCW-A)", agency: "深水埗家居照顧及支援服務隊", role: "pcw", district: "ssp" }
@@ -5436,7 +5496,7 @@
     }
     if (!hit) {
       msg.style.color = "var(--rose)";
-      msg.textContent = "❌ 帳號或密碼錯誤（示範帳號：rsw@careroute.hk / care2026）。";
+      msg.textContent = "❌ 帳號或密碼錯誤，請檢查電郵與密碼（或按下方快捷示範按鈕）。";
       return;
     }
     msg.textContent = "";
